@@ -87,9 +87,8 @@ SENDING (POST /v1/messages)
   open_now covers sending hours only: the hourly new-contact limit, an
   offline line, opt-outs and blocks still apply.
 - The request has no field for the sending line. Unknown fields such as from
-  or line_id are ignored until 2026-12-13 and refused (422
-  validation_error) from then on: send only documented fields. Each
-  contact sticks to one line.
+  or line_id are refused (422 validation_error, naming the field): send
+  only documented fields. Each contact sticks to one line.
   Every message (send response, GET, list) says which line it was on:
   line_id and line_number (the line's E.164 number). "to" is always the
   contact's number, in both directions. Every message.* webhook carries
