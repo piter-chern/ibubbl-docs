@@ -394,7 +394,9 @@ read-only: nothing here places, answers or controls a call)
   a call recording.
 
 RETRIES AND ERRORS
-- Branch on detail.error (the stable code), never on detail.message.
+- Branch on detail.error (the machine-readable code), never on detail.message.
+- Handle status, failed_reason, error codes and event types you don't know:
+  log them and treat them as other; never fail on them.
 - Log the X-Request-Id response header with every error; quote it to
   support@ibubbl.com.
 - Network error, timeout or 5xx: retry with the SAME idempotency_key and

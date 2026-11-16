@@ -1,6 +1,6 @@
 ---
 title: 'Error Reference'
-description: 'Stable error codes and what they mean.'
+description: 'Error codes and what they mean.'
 ---
 
 Every iBubbl API error response uses the same envelope shape:
@@ -14,7 +14,7 @@ Every iBubbl API error response uses the same envelope shape:
 }
 ```
 
-The `error` field is a **stable machine-readable code** — branch your integration's logic on this, not on the HTTP status or `message`. The `message` field is human-readable and may change without notice.
+The `error` field is a **machine-readable code**, which changes only as [Versioning](/versioning) describes — branch your integration's logic on this, not on the HTTP status or `message`. The `message` field is human-readable and may change without notice.
 
 ## Request IDs
 
