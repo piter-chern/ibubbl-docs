@@ -16,7 +16,7 @@ https://api.ibubbl.com/v1/messages
 
 These rules assume your integration follows the [forward-compatibility rules](#build-for-additive-changes): it ignores response fields, enum values and webhook event types it doesn't know, branches on `detail.error` and never on `detail.message`, and relies only on behaviour these docs describe.
 
-**Not breaking.** These can ship on any day, each with a row in the [changelog](/changelog):
+**Not breaking.** These can ship on any day. Each gets a row in the [changelog](/changelog), except new wording:
 
 - New endpoints, new optional request fields and new response fields.
 - New values in an existing enum (`status`, `failed_reason`, `error.code` and others) for a case that had no value before, and new webhook event types. A subscription without `event_types` receives new event types: answer `2xx` to the ones you don't handle.
@@ -35,7 +35,7 @@ These rules assume your integration follows the [forward-compatibility rules](#b
 
 We announce each breaking change at least **30 days** before it takes effect: a **Breaking:** row in the [changelog](/changelog) that gives the date it takes effect, and an entry in [Breaking changes](#breaking-changes) below.
 
-**The one exception.** A fix for a security problem, or a change that Apple or a carrier forces on iMessage or SMS (such as the edit and Undo Send windows), can't wait 30 days. It ships when it has to, with a **Breaking:** row in the changelog the same day saying why.
+**The one exception.** A fix for a security problem, or a change that Apple or a carrier forces on iMessage or SMS (such as the edit and Undo Send windows), can't wait 30 days. It ships when it has to, with a **Breaking:** row in the changelog the same day saying why. Only what the fix needs ships early; the rest of the change waits 30 days.
 
 **Nothing is removed within `/v1`.** We have never removed an endpoint or a response field from `/v1`, and we won't: removals wait for [`/v2`](#version-2).
 
@@ -56,7 +56,6 @@ The breaking changes in `/v1` so far, newest first. Each one is a **Breaking:** 
 | 2026-11-13 | The `failed_reason` for a line that couldn't be reached at send time renamed to `line_unreachable`. | [`message.failed`](/webhooks/events#message-failed) |
 | 2026-11-13 | A PDF the contact's plain SMS refused is reported on `message.part_failed` with `sms_attachment_refused` instead of `imessage_error:4`. | [`message.part_failed`](/webhooks/events#message-part-failed) |
 | 2026-11-13 | A tapback your line refused: `failed_reason` `bb_rejected` renamed to `rejected`. | [Add a tapback](/api-reference/messages/react), [`message.reaction.failed`](/webhooks/events#message-reaction-failed) |
-| 2026-11-13 | A `queued` message carries `failed_reason` `line_offline` (it was `null`), so a non-null `failed_reason` no longer means the message failed. | [Retrieve a message](/api-reference/messages/retrieve) |
 | 2026-11-13 | An account with no active manager gets `422 account_setup_incomplete` instead of `500 no_owner_rep`. | [Errors](/errors#param-account-setup-incomplete) |
 | 2026-11-13 | iMessage lookups turned off for an account answer `403 feature_disabled` instead of `404`. | [Check iMessage availability](/guides/check-imessage-availability) |
 | 2026-11-13 | Every timestamp in an API response has one form, `2026-11-13T15:04:05.123000Z`, where some came as `...+00:00`. | [Changelog](/changelog) |
@@ -75,7 +74,7 @@ The breaking changes in `/v1` so far, newest first. Each one is a **Breaking:** 
 | 2026-10-08 | A message waiting for sending hours is `pending`, not `queued`. | [Sending hours](/concepts/working-hours) |
 | 2026-10-06 | The `failed_reason` for a send your line couldn't make also covers a send not confirmed within 10 minutes. | [`message.failed`](/webhooks/events#message-failed) |
 | 2026-05-31 | `to` on a message is `null` for group messages. | [Group conversations](/concepts/group-conversations) |
-| 2026-05-29 | Webhook signatures use `X-iBubbl-Signature: t=<unix>,v1=<hex>`. | [Signature verification](/guides/webhook-signatures) |
+| 2026-05-29 | The webhook signature header changed from `X-iBubbl-Signature: sha256=<hex>` to `X-iBubbl-Signature: t=<unix>,v1=<hex>`, with a 5-minute replay window. | [Signature verification](/guides/webhook-signatures) |
 
 ## Version 2
 
