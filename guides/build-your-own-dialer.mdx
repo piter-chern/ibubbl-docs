@@ -43,7 +43,7 @@ npm install @ibubbl/dialer-server
 Both `@ibubbl/dialer` and `@ibubbl/dialer-server` depend on `@ibubbl/dialer-protocol`, which npm installs with them.
 
 <Warning>
-During the private beta the packages are not on npm yet. Build them from the [SDK repository](https://github.com/piter-chern/ibubbl-sdk) (`npm ci && npm run build`, then `npm pack` in each folder under `packages/`) and install the tarballs, **`@ibubbl/dialer-protocol` included**, since npm can't fetch it either: `npm install ./ibubbl-dialer-protocol-0.1.0.tgz ./ibubbl-dialer-0.1.0.tgz` in your front-end, and the protocol and `dialer-server` tarballs on your server.
+During the private beta the packages are not on npm yet. The [SDK repository](https://github.com/piter-chern/ibubbl-sdk) is public, so you need no access: build them from its `v0.1.0` tag (`git clone --branch v0.1.0 https://github.com/piter-chern/ibubbl-sdk`, `npm ci && npm run build`, then `npm pack` in each folder under `packages/`). Building needs Node 22.14 or later. Install the tarballs, **`@ibubbl/dialer-protocol` included**, since npm can't fetch it either: `npm install ./ibubbl-dialer-protocol-0.1.0.tgz ./ibubbl-dialer-0.1.0.tgz` in your front-end, and the protocol and `dialer-server` tarballs on your server.
 </Warning>
 
 **The browser packages need a bundler.** `@ibubbl/dialer` is an ES module that imports other packages by name, so a `<script type="module">` can't load it straight from `node_modules`. Any bundler works (Vite, esbuild, webpack, the one your framework uses). For a plain JavaScript page, one esbuild command is enough:
@@ -66,6 +66,8 @@ import { IbubblApiError, mintToken } from '@ibubbl/dialer-server'
 
 const apiKey = process.env.IBUBBL_API_KEY
 if (!apiKey) throw new Error('Set IBUBBL_API_KEY')
+// Comma-separated line IDs. Unset, the mint would send line_ids: [''] and get 422 invalid_line_ids.
+if (!process.env.IBUBBL_LINE_IDS) throw new Error('Set IBUBBL_LINE_IDS')
 const port = Number(process.env.PORT ?? 3000)
 
 // Replace with your own login: who is asking, and which iBubbl lines they may call from.
@@ -113,7 +115,7 @@ Run it with `IBUBBL_API_KEY=… IBUBBL_LINE_IDS=… node server.ts` on Node 22.1
 - **Which lines.** Build `line_ids` from [List lines](/api-reference/lines/list) with `?can_call=true` (`GET /v1/lines?can_call=true`): those are your lines that can make and take calls, and each line has `can_call` too. Pick the ones this user may call from. A line that can't call is refused with `422 line_unavailable`, and its `message` names it.
 - **Pass `sessionId` through.** The page sends its `sessionId` on every refresh; send it back as `session_id`. The session, and the call limits counted per session, are then reused instead of starting over. A session is reused only when the API key, `external_user_id`, lines, default line, origins and `inbound` are all the same as when it started; otherwise iBubbl answers `409 session_mismatch`, and an ended session `409 session_ended`. Mint again without `session_id` in both cases.
 - **Send opaque user ids.** `external_user_id` is your own id for the user (1 to 128 characters). iBubbl stores it with every call the session places or answers, and returns it in [List calls](/api-reference/calls/list), the [`call.*` webhooks](/webhooks/events#call-completed) and the event feed. Use a database id, not an email or a name.
-- **`allowed_origins`** are the origins your page is served from (1 to 10; `https://`, or `http://localhost` or `http://127.0.0.1` while you develop). The browser calls iBubbl directly from those origins; any other origin is refused.
+- **`allowed_origins`** are the origins your page is served from (1 to 10; `https://`, or `http://localhost` or `http://127.0.0.1` while you develop). The browser calls iBubbl directly from those origins; any other origin is refused. `http://localhost:3000` and `http://127.0.0.1:3000` are different origins: list the one in your browser's address bar, or both.
 - **Keep the error code.** Answer errors as `{ "error": { "code", "message" } }` (as above), and have your `tokenProvider` check `res.ok` and throw an `Error` with that `code` ([section 3](#3-create-the-dialer-once-and-start-it-from-a-click)). The SDK then knows whether retrying can help: `rate_limited` yes, `dialer_not_enabled` no.
 - Minting is limited to **30 tokens a minute per account**. Each open tab mints about every 7.5 minutes, so that is room for about 225 tabs.
 
@@ -180,38 +182,69 @@ The provider creates the Dialer in an effect, so `useDialer().dialer` is `null` 
 
 ## 4. "Calling from": the line picker
 
-A session may call from the lines you minted it with (`dialer.lines`). Before placing a call, ask which line it would use, and show it in a "Calling from" picker. **Leave `lineId` out unless the rep changed the picker**: without it, iBubbl already calls from the conversation's line. And keep the Call button disabled until the preview for the current number has answered, so a quick click can't send the call from whatever the picker happened to show:
+A session may call from the lines you minted it with (`dialer.lines`). `dialer.lines` is empty until `start()` resolves, because the lines come from the token: fill the picker in your Go online click, right after `await dialer.start()`.
+
+Before placing a call, ask which line it would use, and show it in the "Calling from" picker. **Leave `lineId` out unless the rep changed the picker, or the preview offered another line**: without it, iBubbl already calls from the conversation's line. And keep the Call button disabled until the preview for the current number has answered, so a quick click can't send the call from whatever the picker happened to show:
 
 ```ts
-let seq = 0
-let pickedLineId: string | null = null // set only when the rep changes the picker
+// Call it after `await dialer.start()`: before that, dialer.lines is empty.
+function fillLinePicker() {
+  const { lines, defaultLineId } = dialer.getSnapshot()
+  lineSelect.replaceChildren(...lines.map((l) => new Option(l.number, l.id, false, l.id === defaultLineId)))
+}
 
-numberInput.oninput = async () => {
+let seq = 0
+let timer: ReturnType<typeof setTimeout> | undefined
+let numberOk = false                   // the preview answered: iBubbl can call this number
+let pickedLineId: string | null = null // the lineId to pass: the rep's pick, or the preview's suggested line
+let repPicked = false                  // the rep chose pickedLineId by hand: it stays until the number is cleared
+
+numberInput.oninput = () => {
   const mine = ++seq
-  pickedLineId = null
+  numberOk = false
   callButton.disabled = true
   hint.textContent = ''
-  try {
-    const preview = await dialer.conversationLineFor(numberInput.value) // writes nothing
-    if (mine !== seq || pickedLineId) return // the number changed, or the rep already picked a line
-    if (preview.line) {
-      lineSelect.value = preview.line.id
+  if (!numberInput.value) repPicked = false
+  if (!repPicked) pickedLineId = null
+  clearTimeout(timer)
+  // Wait for a pause in typing: one lookup per number, not one per key.
+  timer = setTimeout(async () => {
+    try {
+      const preview = await dialer.conversationLineFor(numberInput.value) // writes nothing
+      if (mine !== seq) return // the number changed meanwhile
+      numberOk = true
+      if (repPicked) {
+        // An explicit lineId always decides: keep the rep's line.
+      } else if (preview.line) {
+        lineSelect.value = preview.line.id // the conversation's line (or the texting or default line)
+      } else if (preview.candidate) {
+        // line_not_allowed or line_unusable: the conversation's line can't be used here, and a call
+        // without lineId would be refused. Calling from the suggested line moves the contact to
+        // another number, so say so.
+        lineSelect.value = preview.candidate.id
+        pickedLineId = preview.candidate.id
+        hint.textContent = `This contact's conversation is on ${preview.conversationLine?.number ?? 'another line'}, ` +
+          `which you can't call from here; calling from ${preview.candidate.number ?? 'another line'}.`
+      } else {
+        hint.textContent = 'Pick the line to call from.'
+        return // Call stays disabled until the rep picks
+      }
       callButton.disabled = false
-    } else {
-      // line_not_allowed: the conversation is on a line this session may not use.
-      // line_unusable: the conversation's line can't call right now.
-      hint.textContent = 'Pick the line to call from.'
+    } catch {
+      // invalid_number: not a callable number (yet). Keep Call disabled.
     }
-  } catch {
-    // not a callable number yet (invalid_number): keep Call disabled
-  }
+  }, 300)
 }
 lineSelect.onchange = () => {
   pickedLineId = lineSelect.value
-  callButton.disabled = false
+  repPicked = true
+  hint.textContent = ''
+  callButton.disabled = !numberOk // a picked line doesn't make an unfinished number callable
 }
 callButton.onclick = () => dialer.call(numberInput.value, pickedLineId ? { lineId: pickedLineId } : {})
 ```
+
+`conversationLineFor()` refuses a partial number with `invalid_number`: some partial numbers are refused in the browser, others only once iBubbl sees them. That is why the snippet waits for a 300 ms pause in typing instead of looking up every keystroke.
 
 How the line is chosen:
 
@@ -225,7 +258,8 @@ A call never moves the contact's texting conversation to another line. Show the 
 
 ```ts
 try {
-  const call = await dialer.call('+13475550100', { lineId })
+  // pickedLineId from the §4 picker: pass a lineId only when it is set
+  const call = await dialer.call('+13475550100', pickedLineId ? { lineId: pickedLineId } : {})
   call.on('state', (state) => render(state))           // connecting → ringing → open
   call.on('closed', ({ reason, durationS }) => log(reason, durationS))
   muteButton.onclick = () => call.mute(!call.muted)
@@ -301,6 +335,8 @@ A tab in the background keeps ringing: the SDK renews its tokens at about half t
 
 Warnings are things the rep should know about that don't end anything. A call's warnings arrive on `call.on('warning')` and `call.on('warningCleared')` and are listed in `call.warnings`; the dialer's on `dialer.on('warning')` and `dialer.on('warningCleared')` and in `dialer.getSnapshot().warnings`. A warning stays in the list until it is cleared. The SDK exports both lists, with these texts, as [`CALL_WARNINGS`](/sdk-reference/dialer/variables/CALL_WARNINGS) and [`DIALER_WARNINGS`](/sdk-reference/dialer/variables/DIALER_WARNINGS) (each entry `{ name, meaning, ui }`), so your UI can look a warning up instead of copying this table.
 
+The names come in two styles. The kebab-case call warnings (`high-rtt`, `low-mos`, … `ice-connectivity-lost`) are the voice engine's own call-quality names, passed through unchanged. The snake_case ones (`no_audio`, `input_device_lost`, `output_device_lost` and every dialer warning) are iBubbl's. Match each name exactly as listed.
+
 **Call warnings**
 
 | Warning | What it means | What to show |
@@ -338,7 +374,7 @@ Everything the SDK throws or reports is a `DialerError` with a stable snake_case
 import { CallLimitReachedError, DialerError } from '@ibubbl/dialer'
 
 try {
-  await dialer.call(number, { lineId })
+  await dialer.call(number, pickedLineId ? { lineId: pickedLineId } : {})
 } catch (err) {
   if (err instanceof CallLimitReachedError) show(`Limit reached; try again in ${err.retryInS ?? '?'} s`)
   else if (err instanceof DialerError) show(err.code, err.retryable)
