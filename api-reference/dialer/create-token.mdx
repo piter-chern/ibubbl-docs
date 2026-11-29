@@ -121,6 +121,7 @@ if not res.ok:
 - `max_calls_per_token`: how many calls one token may place (10). The SDK mints again before the next.
 - `play_incoming_ringtone`, `debug_log`: the session's stored settings (a continued session reports its own). The SDK uses its own options instead.
 - `allowance`: your outbound calling limits and how much of each is used (`mode`, `resets_at`, and the session's, account's and each line's `{ used, limit }` counters, as on [Create a dialer session](/api-reference/dialer/create-session)), or `null` when iBubbl couldn't read them in time. The token works either way.
+  `allowance.lines` lists **every calling line on your account**, one entry per phone number, not only this session's `lines`. Each entry has a `line_id`: to show the counters for this session's lines, keep the entries whose `line_id` is in `lines[].id`. If several of your lines share a phone number, they share its limits and `line_id` is the oldest of them.
 
 **401 Unauthorized**: `unauthorized`, a missing, malformed or revoked API key.
 

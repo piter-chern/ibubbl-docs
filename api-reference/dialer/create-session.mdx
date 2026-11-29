@@ -127,6 +127,7 @@ print(data["id"], data["expires_at"])  # load data["url"] in the iframe; don't l
     "lines": [
       {
         "line_number": "+12125550100",
+        "line_id": "0c6f3e9a-2b1d-4f5e-8a7c-9d0e1f2a3b4c",
         "state": "ok",
         "calls_last_minute": { "used": 0, "limit": 4 },
         "calls_last_hour": { "used": 5, "limit": 40 },
@@ -144,7 +145,7 @@ print(data["id"], data["expires_at"])  # load data["url"] in the iframe; don't l
 - `frame_ancestors`: your origins as iBubbl normalized them (lower case, default port dropped, duplicates removed).
 - `play_incoming_ringtone`, `debug_log`: the session's settings, `true` and `false` when you left them out.
 - `edge`: the edges the dialer tries, always as a list (`"ashburn"` comes back as `["ashburn"]`), or `null` when Twilio picks.
-- `allowance`: your outbound [calling limits](/guides/embed-the-dialer#calling-limits) and how much of each is used, as the session starts: `mode`, `resets_at`, the session's, your account's and each calling number's counters (`{ used, limit }`, `limit` `null` when that limit is off). `null` when iBubbl couldn't read them in time; the session works either way.
+- `allowance`: your outbound [calling limits](/guides/embed-the-dialer#calling-limits) and how much of each is used, as the session starts: `mode`, `resets_at`, the session's, your account's and each calling number's counters (`{ used, limit }`, `limit` `null` when that limit is off). `null` when iBubbl couldn't read them in time; the session works either way. `allowance.lines` has one entry per calling number on your account, each with its `line_number` and `line_id` (the oldest of your lines with that number, if several share it).
 
 **401 Unauthorized**
 ```json
