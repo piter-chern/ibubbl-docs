@@ -232,6 +232,7 @@
                 "pages": [
                   "sdk-reference/dialer/type-aliases/AudioDevice",
                   "sdk-reference/dialer/type-aliases/AudioDevices",
+                  "sdk-reference/dialer/type-aliases/AudioInfo",
                   "sdk-reference/dialer/type-aliases/CallAllowance",
                   "sdk-reference/dialer/type-aliases/CallClosedInfo",
                   "sdk-reference/dialer/type-aliases/CallDirection",
@@ -239,6 +240,7 @@
                   "sdk-reference/dialer/type-aliases/CallOptions",
                   "sdk-reference/dialer/type-aliases/CallSnapshot",
                   "sdk-reference/dialer/type-aliases/CallState",
+                  "sdk-reference/dialer/type-aliases/CallWarningName",
                   "sdk-reference/dialer/type-aliases/CloseReason",
                   "sdk-reference/dialer/type-aliases/ConversationLine",
                   "sdk-reference/dialer/type-aliases/DialerErrorCode",
@@ -250,11 +252,23 @@
                   "sdk-reference/dialer/type-aliases/DialerOptions",
                   "sdk-reference/dialer/type-aliases/DialerSnapshot",
                   "sdk-reference/dialer/type-aliases/DialerStatus",
+                  "sdk-reference/dialer/type-aliases/DialerWarningName",
+                  "sdk-reference/dialer/type-aliases/LimitReachedInfo",
+                  "sdk-reference/dialer/type-aliases/LineCandidate",
                   "sdk-reference/dialer/type-aliases/LinePreview",
                   "sdk-reference/dialer/type-aliases/LiveCall",
                   "sdk-reference/dialer/type-aliases/PreviewLine",
+                  "sdk-reference/dialer/type-aliases/TokenRefreshFailedInfo",
                   "sdk-reference/dialer/type-aliases/TokenRequest",
-                  "sdk-reference/dialer/type-aliases/TokenResponse"
+                  "sdk-reference/dialer/type-aliases/TokenResponse",
+                  "sdk-reference/dialer/type-aliases/WarningInfo"
+                ]
+              },
+              {
+                "group": "Constants",
+                "pages": [
+                  "sdk-reference/dialer/variables/CALL_WARNINGS",
+                  "sdk-reference/dialer/variables/DIALER_WARNINGS"
                 ]
               }
             ]

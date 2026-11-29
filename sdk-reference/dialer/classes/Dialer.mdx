@@ -145,7 +145,7 @@ The dialer session id (pass it to your tokenProvider's server).
 
 > **get** **liveCalls**(): readonly [`LiveCall`](/sdk-reference/dialer/type-aliases/LiveCall)[]
 
-The same user's live calls, here and elsewhere.
+The same user's answered live calls: this tab's own (`ownedHere: true`, at once) and other tabs' (`ownedHere: false`, from a 30 s poll).
 
 ##### Returns
 

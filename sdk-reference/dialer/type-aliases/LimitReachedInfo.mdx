@@ -1,0 +1,23 @@
+---
+title: "Type Alias: LimitReachedInfo"
+---
+
+> **LimitReachedInfo** = `object`
+
+The `limitReached` payload: a calling limit is reached.
+
+## Properties
+
+### allowance
+
+> `readonly` **allowance**: [`CallAllowance`](/sdk-reference/dialer/type-aliases/CallAllowance) \| `null`
+
+The limits as the backend last reported them (null when it couldn't read them).
+
+***
+
+### error
+
+> `readonly` **error**: [`DialerError`](/sdk-reference/dialer/classes/DialerError) \| `null`
+
+The refusal that hit the limit (a CallLimitReachedError, with `limit`, `retryAt`, `retryInS`), or null when only the allowance says the limit is reached.

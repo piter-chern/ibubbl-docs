@@ -4,7 +4,7 @@ title: "Type Alias: LinePreview"
 
 > **LinePreview** = `object`
 
-Which line a call would use, and why (conversationLineFor()).
+Which line a call to a number would use, and why (`conversationLineFor()`); writes nothing.
 
 ## Properties
 
@@ -12,7 +12,7 @@ Which line a call would use, and why (conversationLineFor()).
 
 > `readonly` **line**: \{ `id`: `string`; `number`: `string` \| `null`; \} \| `null`
 
-The line a call with no lineId would dial from, or null (see `reason`).
+The line a call with no `lineId` would dial from, or null when none can (see `reason`).
 
 ***
 
@@ -20,21 +20,23 @@ The line a call with no lineId would dial from, or null (see `reason`).
 
 > `readonly` **usable**: `boolean`
 
+True when `line` is set: a call with no `lineId` would go through. False: pass a `lineId` (e.g. `candidate.id`) or the call is refused with `reason`.
+
 ***
 
 ### reason
 
 > `readonly` **reason**: `string` \| `null`
 
-`line_not_allowed` or `line_unusable` when `line` is null.
+Why `line` is null: `line_not_allowed` (the conversation's line isn't one of this session's) or `line_unusable` (it can't place calls now). Null when usable.
 
 ***
 
 ### candidate
 
-> `readonly` **candidate**: `Readonly`\<`Record`\<`string`, `unknown`\>\> \| `null`
+> `readonly` **candidate**: [`LineCandidate`](/sdk-reference/dialer/type-aliases/LineCandidate) \| `null`
 
-A line to offer instead, when there is one.
+A line of this session to offer instead (for example the texting line, else the default line), or null.
 
 ***
 
@@ -42,14 +44,20 @@ A line to offer instead, when there is one.
 
 > `readonly` **conversationLine**: [`PreviewLine`](/sdk-reference/dialer/type-aliases/PreviewLine) \| `null`
 
+The line the existing conversation with this number is on, or null when there is no conversation yet. Preselect it: calling from it keeps the contact on one number.
+
 ***
 
 ### textingLine
 
 > `readonly` **textingLine**: [`PreviewLine`](/sdk-reference/dialer/type-aliases/PreviewLine) \| `null`
 
+The line this contact texts with (the live texting binding), or null. A new conversation goes on it.
+
 ***
 
 ### defaultLine
 
 > `readonly` **defaultLine**: [`PreviewLine`](/sdk-reference/dialer/type-aliases/PreviewLine) \| `null`
+
+The session's default line (the mint's `default_line_id`), or null when it isn't usable.

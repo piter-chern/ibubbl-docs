@@ -12,13 +12,15 @@ A line in the "Calling from" preview.
 
 > `readonly` **id**: `string`
 
+The line's id (pass it as `lineId` to `dialer.call()`).
+
 ***
 
 ### number
 
 > `readonly` **number**: `string` \| `null`
 
-null when the line is no longer this account's (it changed hands).
+Its number (E.164); null when the line is no longer this account's (it changed hands).
 
 ***
 
@@ -26,7 +28,7 @@ null when the line is no longer this account's (it changed hands).
 
 > `readonly` **allowed**: `boolean`
 
-This session may call from it.
+This dialer session may call from it (it is one of the token's `line_ids`).
 
 ***
 
@@ -34,4 +36,4 @@ This session may call from it.
 
 > `readonly` **usable**: `boolean`
 
-It can place calls now.
+It can place calls now (active and voice-enabled).
