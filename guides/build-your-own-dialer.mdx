@@ -29,7 +29,7 @@ Three packages:
 
 **Your API key never leaves your server.** The browser only holds a dialer token, which lasts 15 minutes, works only on the origins you list and only for the lines you allow. The SDK gets a new one through your server before it expires.
 
-The SDK runs in desktop Chrome and Safari, on an `https://` page (or `http://localhost` while you develop). Complete, runnable examples (a plain JavaScript page, a React app and the token server) are in the [SDK repository](https://github.com/piter-chern/ibubbl-sdk/tree/main/examples).
+The SDK runs in desktop Chrome and Safari, on an `https://` page (or `http://localhost` or `http://127.0.0.1` while you develop). Complete, runnable examples (a plain JavaScript page, a React app and the token server) are in the [SDK repository](https://github.com/piter-chern/ibubbl-sdk/tree/main/examples).
 
 ## 1. Install
 
@@ -40,34 +40,57 @@ npm install @ibubbl/dialer          # plus @ibubbl/dialer-react for React
 npm install @ibubbl/dialer-server
 ```
 
+Both `@ibubbl/dialer` and `@ibubbl/dialer-server` depend on `@ibubbl/dialer-protocol`, which npm installs with them.
+
 <Warning>
-During the private beta the packages are not on npm yet. Build them from the [SDK repository](https://github.com/piter-chern/ibubbl-sdk) (`npm ci && npm run build`, then `npm pack` in each package folder) and install the tarballs.
+During the private beta the packages are not on npm yet. Build them from the [SDK repository](https://github.com/piter-chern/ibubbl-sdk) (`npm ci && npm run build`, then `npm pack` in each folder under `packages/`) and install the tarballs, **`@ibubbl/dialer-protocol` included**, since npm can't fetch it either: `npm install ./ibubbl-dialer-protocol-0.1.0.tgz ./ibubbl-dialer-0.1.0.tgz` in your front-end, and the protocol and `dialer-server` tarballs on your server.
 </Warning>
+
+**The browser packages need a bundler.** `@ibubbl/dialer` is an ES module that imports other packages by name, so a `<script type="module">` can't load it straight from `node_modules`. Any bundler works (Vite, esbuild, webpack, the one your framework uses). For a plain JavaScript page, one esbuild command is enough:
+
+```bash
+npx esbuild src/app.js --bundle --format=esm --outfile=public/app.js
+```
+
+Then load it with `<script type="module" src="/app.js"></script>`.
 
 ## 2. The token server
 
-Your page gets its tokens from an endpoint on **your** server. That endpoint decides who the user is with your own login, then calls [Create a dialer token](/api-reference/dialer/create-token) with your API key and returns iBubbl's answer to the page unchanged. `mintToken()` does the call:
+Your page gets its tokens from an endpoint on **your** server. That endpoint decides who the user is with your own login, then calls [Create a dialer token](/api-reference/dialer/create-token) with your API key and returns iBubbl's answer to the page unchanged. `mintToken()` does the call.
+
+This is a complete server: it serves your page from `public/` and the token endpoint next to it, so the page's relative `fetch('/api/ibubbl-token')` reaches it. Replace `currentUser()` with your own login.
 
 ```ts server.ts
 import express from 'express'
 import { IbubblApiError, mintToken } from '@ibubbl/dialer-server'
 
+const apiKey = process.env.IBUBBL_API_KEY
+if (!apiKey) throw new Error('Set IBUBBL_API_KEY')
+const port = Number(process.env.PORT ?? 3000)
+
+// Replace with your own login: who is asking, and which iBubbl lines they may call from.
+// Line IDs come from List lines (GET /v1/lines); keep them with your user.
+function currentUser(_req: express.Request) {
+  return { id: 'user_8231', ibubblLineIds: (process.env.IBUBBL_LINE_IDS ?? '').split(',') }
+}
+
 const app = express()
 app.use(express.json())
+app.use(express.static('public')) // your page: index.html and its bundled script
 
 app.post('/api/ibubbl-token', async (req, res) => {
-  const user = req.user // your own auth decides who this is
+  const user = currentUser(req)
   const mint = (sessionId?: string) => mintToken({
     line_ids: user.ibubblLineIds,          // 1 to 20 lines this user may call from
     external_user_id: user.id,             // an opaque id, never an email
-    allowed_origins: ['https://app.example.com'],
+    allowed_origins: [`http://localhost:${port}`], // your page's origin(s)
     ...(sessionId ? { session_id: sessionId } : {}),
-  }, { apiKey: process.env.IBUBBL_API_KEY! })
+  }, { apiKey })
 
   try {
     let token
     try {
-      token = await mint(req.body.sessionId ?? undefined)
+      token = await mint(req.body?.sessionId ?? undefined)
     } catch (err) {
       // The old session can't be reused: start a new one.
       if (err instanceof IbubblApiError && (err.code === 'session_ended' || err.code === 'session_mismatch')) token = await mint()
@@ -77,15 +100,21 @@ app.post('/api/ibubbl-token', async (req, res) => {
   } catch (err) {
     const e = err instanceof IbubblApiError ? err : null
     if (e?.retryAfterSeconds != null) res.set('Retry-After', String(e.retryAfterSeconds))
-    res.status(e && e.status >= 400 ? e.status : 502).json({ error: { code: e?.code ?? 'unknown_error', message: e?.message ?? 'Token server error' } })
+    res.status(e && e.status >= 400 ? e.status : 502)
+      .json({ error: { code: e?.code ?? 'unknown_error', message: e?.message ?? 'Token server error' } })
   }
 })
+
+app.listen(port, () => console.log(`http://localhost:${port}`))
 ```
 
+Run it with `IBUBBL_API_KEY=… IBUBBL_LINE_IDS=… node server.ts` on Node 22.18 or later (which runs TypeScript files directly; put `"type": "module"` in your `package.json`), or with `npx tsx server.ts` on Node 22.14 to 22.17. `npm install express` alongside `@ibubbl/dialer-server`.
+
+- **Which lines.** `line_ids` are the IDs of your lines from [List lines](/api-reference/lines/list), the ones this user may call from. Each must be able to make calls: a line that can't is refused with `422 line_unavailable`, and its `message` names it.
 - **Pass `sessionId` through.** The page sends its `sessionId` on every refresh; send it back as `session_id`. The session, and the call limits counted per session, are then reused instead of starting over. A session is reused only when the API key, `external_user_id`, lines, default line, origins and `inbound` are all the same as when it started; otherwise iBubbl answers `409 session_mismatch`, and an ended session `409 session_ended`. Mint again without `session_id` in both cases.
 - **Send opaque user ids.** `external_user_id` is your own id for the user (1 to 128 characters). iBubbl stores it with every call the session places or answers, and returns it in [List calls](/api-reference/calls/list), the [`call.*` webhooks](/webhooks/events#call-completed) and the event feed. Use a database id, not an email or a name.
-- **`allowed_origins`** are the origins your page is served from (1 to 10; `https://`, or `http://localhost` and `http://127.0.0.1` while you develop). The browser calls iBubbl directly from those origins; any other origin is refused.
-- **Keep the error code.** Pass iBubbl's `code` back to the page (as above) and have your `tokenProvider` throw an `Error` with that `code`. The SDK then knows whether retrying can help: `rate_limited` yes, `dialer_not_enabled` no.
+- **`allowed_origins`** are the origins your page is served from (1 to 10; `https://`, or `http://localhost` or `http://127.0.0.1` while you develop). The browser calls iBubbl directly from those origins; any other origin is refused.
+- **Keep the error code.** Answer errors as `{ "error": { "code", "message" } }` (as above), and have your `tokenProvider` check `res.ok` and throw an `Error` with that `code` ([section 3](#3-create-the-dialer-once-and-start-it-from-a-click)). The SDK then knows whether retrying can help: `rate_limited` yes, `dialer_not_enabled` no.
 - Minting is limited to **30 tokens a minute per account**. Each open tab mints about every 7.5 minutes, so that is room for about 225 tabs.
 
 `@ibubbl/dialer-server` is **server-only**: it reads your API key, and its browser build throws on import. Keep it out of your front-end bundle. The example's [token server](https://github.com/piter-chern/ibubbl-sdk/tree/main/examples/node-token-server) is a complete version of this endpoint, with tests that the key never reaches a response.
@@ -151,15 +180,37 @@ The provider creates the Dialer in an effect, so `useDialer().dialer` is `null` 
 
 ## 4. "Calling from": the line picker
 
-A session may call from the lines you minted it with (`dialer.lines`). Before placing a call, ask which line it would use, and preselect it in a "Calling from" picker:
+A session may call from the lines you minted it with (`dialer.lines`). Before placing a call, ask which line it would use, and show it in a "Calling from" picker. **Leave `lineId` out unless the rep changed the picker**: without it, iBubbl already calls from the conversation's line. And keep the Call button disabled until the preview for the current number has answered, so a quick click can't send the call from whatever the picker happened to show:
 
 ```ts
-const preview = await dialer.conversationLineFor('+13475550100') // writes nothing
-if (preview.line) lineSelect.value = preview.line.id
-if (preview.reason === 'line_not_allowed') hint.textContent = "This contact's conversation is on a line you can't use here: pick one."
-if (preview.reason === 'line_unusable') hint.textContent = "This contact's conversation line can't call right now: pick another."
+let seq = 0
+let pickedLineId: string | null = null // set only when the rep changes the picker
 
-const call = await dialer.call('+13475550100', { lineId: lineSelect.value })
+numberInput.oninput = async () => {
+  const mine = ++seq
+  pickedLineId = null
+  callButton.disabled = true
+  hint.textContent = ''
+  try {
+    const preview = await dialer.conversationLineFor(numberInput.value) // writes nothing
+    if (mine !== seq || pickedLineId) return // the number changed, or the rep already picked a line
+    if (preview.line) {
+      lineSelect.value = preview.line.id
+      callButton.disabled = false
+    } else {
+      // line_not_allowed: the conversation is on a line this session may not use.
+      // line_unusable: the conversation's line can't call right now.
+      hint.textContent = 'Pick the line to call from.'
+    }
+  } catch {
+    // not a callable number yet (invalid_number): keep Call disabled
+  }
+}
+lineSelect.onchange = () => {
+  pickedLineId = lineSelect.value
+  callButton.disabled = false
+}
+callButton.onclick = () => dialer.call(numberInput.value, pickedLineId ? { lineId: pickedLineId } : {})
 ```
 
 How the line is chosen:
@@ -168,7 +219,7 @@ How the line is chosen:
 - Without one, a call goes on the line the contact's conversation is on, so the call and the texts stay on one number. When that line isn't one this session may use, the call is refused with `line_not_allowed`; when it can't call right now, with `line_unusable`. Pick a line and call again.
 - With no conversation yet, the call goes on your live texting line for that contact when the session may use it, else on the session's default line.
 
-A call never moves the contact's texting conversation to another line. **Preselect the conversation's line** in your picker (as above) rather than defaulting to the first line, so reps don't scatter a contact across numbers.
+A call never moves the contact's texting conversation to another line. Show the conversation's line in your picker (as above) rather than defaulting to the first line, so reps don't scatter a contact across numbers. An explicit `lineId` is never second-guessed: if your code passes the picker's first option before the preview answered, that is the line the call uses.
 
 ## 5. Place a call
 
@@ -206,6 +257,7 @@ dialer.on('incoming', (call) => {
 **Incoming calls are a shared ring.** A call to one of your lines rings at once in every browser of your account that takes incoming calls: every SDK tab, every [embedded dialer](/guides/embed-the-dialer) and every iBubbl dashboard tab. **The first to answer gets the call**; the others close with `answered_elsewhere`. A session minted with `inbound: false` doesn't ring.
 
 - `ignore()` stops the ring on this tab only; it keeps ringing everywhere else.
+- **Which line a call came in on.** A line that takes calls can have a calling number of its own, separate from the line's number in [List lines](/api-reference/lines/list), and that calling number isn't listed there today. A call to it is reported on the line it belongs to: `call.lineId` and `call.lineNumber` are that line's ID and List-lines number, not the number the caller dialed. There is no field with the dialed number today. Label inbound calls by line ("Call to: Sales line"), not by the dialed digits.
 - **At most 10 browsers ring at once per account**, all SDK tabs, embedded dialers and dashboard tabs together. When an 11th registers, the oldest one silently stops ringing; the SDK reports that as the warning `registration_lost`, tries once more, then waits for `dialer.reconnect()`.
 - Answering records the session's `external_user_id` on the call, so [List calls](/api-reference/calls/list) says which of your users took it.
 - `dialer.liveCalls` lists the same user's live calls, including ones in other tabs (`ownedHere: false`, "on a call elsewhere"). Only the tab that owns a call can end it; `dialer.endLiveCall(id)` on another's rejects with `CallOwnedElsewhereError`.
