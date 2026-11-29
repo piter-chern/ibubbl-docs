@@ -821,7 +821,7 @@ Every outgoing call, from a dialer or from the iBubbl dashboard, is checked agai
 - `mode`: `enforce` (calls over a limit are refused) or `shadow` (they are counted but placed; iBubbl uses this while turning limits on).
 - `resets_at`: when the daily counts start again.
 - `session`, `customer`: this dialer's and your account's counters.
-- `lines`: one entry per calling number, with `line_number`, `state` (`ok`, `soft`: 80% or more of a limit used, or `hard`: its next call would be refused) and its counters.
+- `lines`: one entry per calling number on your account, with `line_number`, `line_id` (the line's ID; the oldest, if several of your lines share the number), `state` (`ok`, `soft`: 80% or more of a limit used, or `hard`: its next call would be refused) and its counters.
 
 Each counter is `{ "used": 3, "limit": 40 }`; `limit` is `null` when that limit is off for your account.
 

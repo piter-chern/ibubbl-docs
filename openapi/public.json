@@ -5323,6 +5323,19 @@
             "title": "Line Number",
             "description": "The line's phone number, the caller ID its calls show."
           },
+          "line_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Id",
+            "description": "The ID of the line with this number (the oldest, if several of your lines share it). Match it to a token's `lines[].id`."
+          },
           "state": {
             "type": "string",
             "enum": [
@@ -5377,6 +5390,7 @@
         "type": "object",
         "required": [
           "line_number",
+          "line_id",
           "state",
           "calls_last_minute",
           "calls_last_hour",
@@ -7830,7 +7844,7 @@
             },
             "type": "array",
             "title": "Lines",
-            "description": "Your voice-enabled lines, oldest first."
+            "description": "Every voice-enabled line on your account, oldest first, not only the lines of this session or token. One entry per phone number."
           }
         },
         "type": "object",
@@ -8134,6 +8148,7 @@
             "lines": [
               {
                 "line_number": "+12125550100",
+                "line_id": "7d0c1f6e-2b8a-4c3d-9e5f-0a1b2c3d4e5f",
                 "state": "ok",
                 "calls_last_minute": {
                   "used": 0,
