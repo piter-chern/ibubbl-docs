@@ -1,0 +1,102 @@
+---
+title: "Type Alias: DialerEvents"
+---
+
+> **DialerEvents** = `object`
+
+Dialer events and their listener arguments.
+
+## Properties
+
+### ready
+
+> **ready**: \[\]
+
+Calls can be placed and received.
+
+***
+
+### incoming
+
+> **incoming**: \[`call`: [`Call`](/sdk-reference/dialer/classes/Call)\]
+
+An inbound call rings here.
+
+***
+
+### allowance
+
+> **allowance**: \[`allowance`: [`CallAllowance`](/sdk-reference/dialer/type-aliases/CallAllowance)\]
+
+The calling limits changed.
+
+***
+
+### limitReached
+
+> **limitReached**: \[`info`: `object`\]
+
+A calling limit is reached (calls are refused until it frees up).
+
+***
+
+### audio
+
+> **audio**: \[`info`: `object`\]
+
+Whether the browser lets the SDK play audio changed (or was first read).
+
+***
+
+### liveCalls
+
+> **liveCalls**: \[`calls`: readonly [`LiveCall`](/sdk-reference/dialer/type-aliases/LiveCall)[]\]
+
+The same user's live calls changed.
+
+***
+
+### warning
+
+> **warning**: \[`warning`: `string`\]
+
+A dialer warning started: `registration_lost`, `offline`, `audio_blocked`, `session_mismatch`,
+`input_device_lost`, `output_device_lost`, `destroy_while_ringing` (destroy() ended a ringing
+call's ring for everyone: create the Dialer once at the app root).
+
+`audio_blocked` fires at `ready` and at each `incoming` while the browser won't play audio: the
+ringtone is silent (calls still work, and answered audio still plays). It happens when `start()`
+ran before the voice engine loaded, or in a browser that needs a fresh click (Safari). Show an
+"Enable sound" button whose click calls `enableAudio()`.
+
+***
+
+### warningCleared
+
+> **warningCleared**: \[`warning`: `string`\]
+
+A dialer warning ended.
+
+***
+
+### tokenRefreshFailed
+
+> **tokenRefreshFailed**: \[`info`: `object`\]
+
+A token refresh failed; the SDK retries by itself.
+
+***
+
+### error
+
+> **error**: \[`error`: [`DialerError`](/sdk-reference/dialer/classes/DialerError)\]
+
+Something went wrong (a fatal one also moves the dialer to `stopped`).
+
+***
+
+### destroyed
+
+> **destroyed**: \[\]
+
+destroy() finished.

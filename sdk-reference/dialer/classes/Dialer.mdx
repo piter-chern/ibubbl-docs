@@ -1,0 +1,462 @@
+---
+title: "Class: Dialer"
+---
+
+Makes and takes calls on your iBubbl lines.
+
+One active call at a time per Dialer. Create it once per page; call
+`start()` from a click.
+
+## Constructors
+
+### Constructor
+
+> **new Dialer**(`options`): `Dialer`
+
+A dialer; nothing connects until `start()`.
+
+#### Parameters
+
+##### options
+
+[`DialerOptions`](/sdk-reference/dialer/type-aliases/DialerOptions)
+
+#### Returns
+
+`Dialer`
+
+## Accessors
+
+### lines
+
+#### Get Signature
+
+> **get** **lines**(): readonly [`DialerLine`](/sdk-reference/dialer/type-aliases/DialerLine)[]
+
+The lines this session may call from.
+
+##### Returns
+
+readonly [`DialerLine`](/sdk-reference/dialer/type-aliases/DialerLine)[]
+
+***
+
+### activeCall
+
+#### Get Signature
+
+> **get** **activeCall**(): [`Call`](/sdk-reference/dialer/classes/Call) \| `null`
+
+The active call (placed, or answered here), if any.
+
+##### Returns
+
+[`Call`](/sdk-reference/dialer/classes/Call) \| `null`
+
+***
+
+### incomingCalls
+
+#### Get Signature
+
+> **get** **incomingCalls**(): readonly [`Call`](/sdk-reference/dialer/classes/Call)[]
+
+Inbound calls ringing here.
+
+##### Returns
+
+readonly [`Call`](/sdk-reference/dialer/classes/Call)[]
+
+***
+
+### status
+
+#### Get Signature
+
+> **get** **status**(): [`DialerStatus`](/sdk-reference/dialer/type-aliases/DialerStatus)
+
+The dialer's state.
+
+##### Returns
+
+[`DialerStatus`](/sdk-reference/dialer/type-aliases/DialerStatus)
+
+***
+
+### isReady
+
+#### Get Signature
+
+> **get** **isReady**(): `boolean`
+
+Calls can be placed and received.
+
+##### Returns
+
+`boolean`
+
+***
+
+### allowance
+
+#### Get Signature
+
+> **get** **allowance**(): [`CallAllowance`](/sdk-reference/dialer/type-aliases/CallAllowance) \| `null`
+
+The calling limits, when known.
+
+##### Returns
+
+[`CallAllowance`](/sdk-reference/dialer/type-aliases/CallAllowance) \| `null`
+
+***
+
+### audioPlayable
+
+#### Get Signature
+
+> **get** **audioPlayable**(): `boolean`
+
+The browser lets the SDK play audio (the ringtone is audible).
+
+##### Returns
+
+`boolean`
+
+***
+
+### sessionId
+
+#### Get Signature
+
+> **get** **sessionId**(): `string` \| `null`
+
+The dialer session id (pass it to your tokenProvider's server).
+
+##### Returns
+
+`string` \| `null`
+
+***
+
+### liveCalls
+
+#### Get Signature
+
+> **get** **liveCalls**(): readonly [`LiveCall`](/sdk-reference/dialer/type-aliases/LiveCall)[]
+
+The same user's live calls, here and elsewhere.
+
+##### Returns
+
+readonly [`LiveCall`](/sdk-reference/dialer/type-aliases/LiveCall)[]
+
+## Methods
+
+### start()
+
+> **start**(): `Promise`\<`void`\>
+
+Starts the dialer: asks for the microphone, unlocks audio, fetches a
+token through your tokenProvider and registers for incoming calls.
+Call it from a click (the browser only allows audio after one).
+Resolves when the dialer is ready.
+
+Audio can only be unlocked inside the click if the voice engine has
+already loaded (it starts loading at `new Dialer()`). If `start()` runs
+before that, for example from a click right after the page loads, the
+unlock happens a moment later, outside the click, and some browsers
+(Safari) keep the ringtone silent. The dialer then fires the
+`audio_blocked` warning at `ready`: show an "Enable sound" button that
+calls `enableAudio()`.
+
+#### Returns
+
+`Promise`\<`void`\>
+
+#### Example
+
+```ts
+startButton.onclick = async () => {
+  await dialer.start()
+}
+dialer.on('warning', (w) => {
+  if (w === 'audio_blocked') enableSoundButton.hidden = false // its onclick: () => dialer.enableAudio()
+})
+```
+
+***
+
+### call()
+
+> **call**(`to`, `options?`): `Promise`\<[`Call`](/sdk-reference/dialer/classes/Call)\>
+
+Places a call. Resolves with the Call once iBubbl prepared it (state
+`connecting`); rejects with a DialerError (`line_not_allowed`,
+`number_suppressed`, CallLimitReachedError, …) when it refused.
+
+#### Parameters
+
+##### to
+
+`string`
+
+##### options?
+
+[`CallOptions`](/sdk-reference/dialer/type-aliases/CallOptions) = `{}`
+
+#### Returns
+
+`Promise`\<[`Call`](/sdk-reference/dialer/classes/Call)\>
+
+#### Example
+
+```ts
+const call = await dialer.call('+13475550100', { lineId: line.id })
+call.on('accepted', () => console.log('answered'))
+```
+
+***
+
+### conversationLineFor()
+
+> **conversationLineFor**(`to`): `Promise`\<[`LinePreview`](/sdk-reference/dialer/type-aliases/LinePreview)\>
+
+Which line a call to `to` would use, and why (writes nothing). Show it as "Calling from".
+
+#### Parameters
+
+##### to
+
+`string`
+
+#### Returns
+
+`Promise`\<[`LinePreview`](/sdk-reference/dialer/type-aliases/LinePreview)\>
+
+***
+
+### enableAudio()
+
+> **enableAudio**(): `Promise`\<`boolean`\>
+
+Lets the browser play the ringtone. Call it from a click when
+`audioPlayable` is false (the `audio_blocked` warning says so).
+Resolves with the new `audioPlayable`.
+
+#### Returns
+
+`Promise`\<`boolean`\>
+
+#### Example
+
+```ts
+dialer.on('warning', (w) => {
+  if (w === 'audio_blocked') enableSoundButton.hidden = false
+})
+enableSoundButton.onclick = () => dialer.enableAudio()
+```
+
+***
+
+### endLiveCall()
+
+> **endLiveCall**(`callId`): `Promise`\<`void`\>
+
+Ends a live call by id; CallOwnedElsewhereError when another tab or user owns it.
+
+#### Parameters
+
+##### callId
+
+`string`
+
+#### Returns
+
+`Promise`\<`void`\>
+
+***
+
+### devices()
+
+> **devices**(): `Promise`\<[`AudioDevices`](/sdk-reference/dialer/type-aliases/AudioDevices)\>
+
+The microphones and speakers, and which are selected.
+
+#### Returns
+
+`Promise`\<[`AudioDevices`](/sdk-reference/dialer/type-aliases/AudioDevices)\>
+
+***
+
+### setInputDevice()
+
+> **setInputDevice**(`deviceId`): `Promise`\<`void`\>
+
+Uses this microphone (a deviceId from devices(), or 'default').
+
+#### Parameters
+
+##### deviceId
+
+`string`
+
+#### Returns
+
+`Promise`\<`void`\>
+
+***
+
+### setOutputDevice()
+
+> **setOutputDevice**(`deviceId`): `Promise`\<`void`\>
+
+Plays calls on this speaker (not every browser can: see devices().outputSelectionSupported).
+
+#### Parameters
+
+##### deviceId
+
+`string`
+
+#### Returns
+
+`Promise`\<`void`\>
+
+***
+
+### getSnapshot()
+
+> **getSnapshot**(): [`DialerSnapshot`](/sdk-reference/dialer/type-aliases/DialerSnapshot)
+
+The whole state in one object: the same object until something changes (safe for useSyncExternalStore).
+
+#### Returns
+
+[`DialerSnapshot`](/sdk-reference/dialer/type-aliases/DialerSnapshot)
+
+***
+
+### subscribe()
+
+> **subscribe**(`listener`): () => `void`
+
+Calls `listener` after every snapshot change; returns the unsubscribe function.
+
+#### Parameters
+
+##### listener
+
+() => `void`
+
+#### Returns
+
+() => `void`
+
+***
+
+### reconnect()
+
+> **reconnect**(): `Promise`\<`void`\>
+
+After a `registration_lost` warning: registers again.
+
+#### Returns
+
+`Promise`\<`void`\>
+
+***
+
+### destroy()
+
+> **destroy**(): `Promise`\<`void`\>
+
+Ends every call, releases the token and the microphone, removes every listener. Calling it while a call rings ends that ring for every rep and the dashboard (warning `destroy_while_ringing`): create the Dialer once, at the app root.
+
+#### Returns
+
+`Promise`\<`void`\>
+
+***
+
+### on()
+
+> **on**\<`K`\>(`event`, `listener`): () => `void`
+
+Adds a listener; returns a function that removes it.
+
+#### Type Parameters
+
+##### K
+
+`K` *extends* keyof [`DialerEvents`](/sdk-reference/dialer/type-aliases/DialerEvents)
+
+#### Parameters
+
+##### event
+
+`K`
+
+##### listener
+
+(...`args`) => `void`
+
+#### Returns
+
+() => `void`
+
+***
+
+### once()
+
+> **once**\<`K`\>(`event`, `listener`): () => `void`
+
+Adds a listener that runs once.
+
+#### Type Parameters
+
+##### K
+
+`K` *extends* keyof [`DialerEvents`](/sdk-reference/dialer/type-aliases/DialerEvents)
+
+#### Parameters
+
+##### event
+
+`K`
+
+##### listener
+
+(...`args`) => `void`
+
+#### Returns
+
+() => `void`
+
+***
+
+### off()
+
+> **off**\<`K`\>(`event`, `listener`): `void`
+
+Removes a listener.
+
+#### Type Parameters
+
+##### K
+
+`K` *extends* keyof [`DialerEvents`](/sdk-reference/dialer/type-aliases/DialerEvents)
+
+#### Parameters
+
+##### event
+
+`K`
+
+##### listener
+
+(...`args`) => `void`
+
+#### Returns
+
+`void`

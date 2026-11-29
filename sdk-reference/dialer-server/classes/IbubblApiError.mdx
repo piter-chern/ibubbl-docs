@@ -1,0 +1,94 @@
+---
+title: "Class: IbubblApiError"
+---
+
+An error from the iBubbl API, or from reaching it.
+
+`code` is the backend's stable snake_case code (`unauthorized`,
+`rate_limited`, `cursor_expired`, `session_mismatch`, …). Without one:
+`connection_failed` (status 0: network error or timeout) or
+`unknown_error` (an answer that isn't the iBubbl envelope).
+
+## Extends
+
+- `Error`
+
+## Constructors
+
+### Constructor
+
+> **new IbubblApiError**(`status`, `code`, `message`, `extra?`): `IbubblApiError`
+
+An API error; the helpers create these, apps only read them.
+
+#### Parameters
+
+##### status
+
+`number`
+
+##### code
+
+`string`
+
+##### message
+
+`string`
+
+##### extra?
+
+###### retryAfterSeconds?
+
+`number` \| `null`
+
+###### requestId?
+
+`string` \| `null`
+
+#### Returns
+
+`IbubblApiError`
+
+#### Overrides
+
+`Error.constructor`
+
+## Properties
+
+### status
+
+> `readonly` **status**: `number`
+
+The HTTP status; 0 when no answer arrived (network error, timeout).
+
+***
+
+### code
+
+> `readonly` **code**: `string`
+
+The stable snake_case error code.
+
+***
+
+### retryable
+
+> `readonly` **retryable**: `boolean`
+
+True when the same request may succeed later (network, timeout, 408, 429, 5xx).
+
+***
+
+### retryAfterSeconds
+
+> `readonly` **retryAfterSeconds**: `number` \| `null`
+
+Seconds the API asked to wait (the Retry-After header), or null.
+
+***
+
+### requestId
+
+> `readonly` **requestId**: `string` \| `null`
+
+The API's request id (X-Request-Id), for support; null when there is none.

@@ -1,0 +1,31 @@
+---
+title: "Type Alias: CallClosedInfo"
+---
+
+> **CallClosedInfo** = `object`
+
+How a call ended.
+
+## Properties
+
+### reason
+
+> `readonly` **reason**: [`CloseReason`](/sdk-reference/dialer/type-aliases/CloseReason)
+
+The one close reason.
+
+***
+
+### error
+
+> `readonly` **error**: [`DialerError`](/sdk-reference/dialer/classes/DialerError) \| `null`
+
+For `failed`: why.
+
+***
+
+### durationS
+
+> `readonly` **durationS**: `number` \| `null`
+
+Seconds the call was answered, or null when it never was.

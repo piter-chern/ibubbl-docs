@@ -1,0 +1,10 @@
+---
+title: "Variable: ERROR_THROTTLE_MS"
+---
+
+> `const` **ERROR\_THROTTLE\_MS**: `10000` = `10_000`
+
+The voice service repeats some device errors on every reconnect attempt
+ while the network is down: at most one error per (code, source, call_ref)
+ in this window. Token attempts are exempt: they are already 5–60 s apart
+ and each one carries its own retry_in_s.

@@ -1,0 +1,131 @@
+---
+title: "Class: EventFeedClient"
+---
+
+Reads your account's call events from the ordered event feed
+(GET /v1/event-feed) with a long poll. **Server only**: it uses your API
+key.
+
+`run(handler)` loops until `stop()`: it hands each new event to your
+handler (one at a time, in order), saves the cursor after each page,
+retries network errors, 429 and 5xx with jittered backoff (honouring
+Retry-After), and restarts from the oldest kept event when the cursor
+expired. Events are de-duplicated by `id`; delivery is still at least once
+across restarts, so handle each id idempotently.
+
+## Example
+
+```ts
+const feed = new EventFeedClient({
+  apiKey: process.env.IBUBBL_API_KEY,
+  loadCursor: () => db.get('ibubbl_feed_cursor'),
+  saveCursor: (cursor) => db.set('ibubbl_feed_cursor', cursor),
+})
+process.on('SIGTERM', () => feed.stop())
+await feed.run(async (event) => {
+  if (event.type === 'call.completed') await recordCall(event.id, event.data)
+})
+```
+
+## Constructors
+
+### Constructor
+
+> **new EventFeedClient**(`options`): `EventFeedClient`
+
+A feed client; nothing is requested until `run()` or `nextPage()`.
+
+#### Parameters
+
+##### options
+
+[`EventFeedOptions`](/sdk-reference/dialer-server/type-aliases/EventFeedOptions)
+
+#### Returns
+
+`EventFeedClient`
+
+## Accessors
+
+### cursor
+
+#### Get Signature
+
+> **get** **cursor**(): `string` \| `null`
+
+The cursor the next request starts from (null: the oldest event kept).
+
+##### Returns
+
+`string` \| `null`
+
+***
+
+### running
+
+#### Get Signature
+
+> **get** **running**(): `boolean`
+
+True while `run()` is looping.
+
+##### Returns
+
+`boolean`
+
+## Methods
+
+### nextPage()
+
+> **nextPage**(`signal?`): `Promise`\<[`FeedPage`](/sdk-reference/dialer-server/type-aliases/FeedPage)\>
+
+One request (a long poll of `wait` seconds when nothing is new): the new
+events and the next cursor. It moves this client's cursor and remembers
+the ids, but saves nothing: persist `page.cursor` yourself after handling
+the events. No retries: a failure rejects with an IbubblApiError (an
+expired cursor restarts from the oldest event kept, as in `run()`).
+
+#### Parameters
+
+##### signal?
+
+`AbortSignal`
+
+#### Returns
+
+`Promise`\<[`FeedPage`](/sdk-reference/dialer-server/type-aliases/FeedPage)\>
+
+***
+
+### run()
+
+> **run**(`handler`): `Promise`\<`void`\>
+
+Hands every new event to `handler`, in order, until `stop()`. Resolves
+after `stop()`; rejects on an error retrying can't fix (401
+`unauthorized`, 403 `event_feed_not_enabled`, 422 `invalid_cursor`, …),
+or with what your handler or `saveCursor` threw. A page's cursor is saved
+only after the handler finished all its events, so a failed handler
+means that page comes again on the next `run()`.
+
+#### Parameters
+
+##### handler
+
+(`event`) => `void` \| `Promise`\<`void`\>
+
+#### Returns
+
+`Promise`\<`void`\>
+
+***
+
+### stop()
+
+> **stop**(): `void`
+
+Stops `run()`: an open long poll or backoff is cancelled, a running handler finishes first.
+
+#### Returns
+
+`void`

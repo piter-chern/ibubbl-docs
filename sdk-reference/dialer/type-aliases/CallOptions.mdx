@@ -1,0 +1,23 @@
+---
+title: "Type Alias: CallOptions"
+---
+
+> **CallOptions** = `object`
+
+Options for `dialer.call()`.
+
+## Properties
+
+### lineId?
+
+> `readonly` `optional` **lineId?**: `string`
+
+The line to call from; when left out, the conversation's line (or your default line).
+
+***
+
+### idempotencyKey?
+
+> `readonly` `optional` **idempotencyKey?**: `string`
+
+Retrying with the same key never places a second call. Generated when left out.

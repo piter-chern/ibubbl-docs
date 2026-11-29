@@ -1,0 +1,26 @@
+---
+title: "Type Alias: DialerProviderProps"
+---
+
+> **DialerProviderProps** = `object`
+
+Props of `<DialerProvider>`.
+
+## Properties
+
+### options
+
+> `readonly` **options**: [`DialerOptions`](/sdk-reference/dialer/type-aliases/DialerOptions)
+
+Options for the Dialer the provider creates. They are read once, when the
+provider mounts; changing them later does not create a new Dialer. The one
+exception is `tokenProvider`: the Dialer always calls the latest one you
+passed, so an inline function is fine.
+
+***
+
+### children?
+
+> `readonly` `optional` **children?**: `ReactNode`
+
+Your app.

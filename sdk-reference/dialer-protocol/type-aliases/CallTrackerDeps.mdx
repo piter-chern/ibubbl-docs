@@ -1,0 +1,90 @@
+---
+title: "Type Alias: CallTrackerDeps"
+---
+
+> **CallTrackerDeps** = `object`
+
+The tracker's injected dependencies.
+
+## Properties
+
+### post
+
+> **post**: (`message`) => `void`
+
+#### Parameters
+
+##### message
+
+[`Protocol2Message`](/sdk-reference/dialer-protocol/type-aliases/Protocol2Message)
+
+#### Returns
+
+`void`
+
+***
+
+### now
+
+> **now**: () => `number`
+
+#### Returns
+
+`number`
+
+***
+
+### newRef?
+
+> `optional` **newRef?**: () => `string`
+
+#### Returns
+
+`string`
+
+***
+
+### defer?
+
+> `optional` **defer?**: (`fn`) => `void`
+
+Runs fn after the current synchronous work (queueMicrotask).
+
+#### Parameters
+
+##### fn
+
+() => `void`
+
+#### Returns
+
+`void`
+
+***
+
+### classifyError?
+
+> `optional` **classifyError?**: (`err`, `call`) => [`CallErrorFact`](/sdk-reference/dialer-protocol/type-aliases/CallErrorFact)
+
+Classifies a call 'error' event (the voice adapter knows its vendor's codes; this package
+ never does). Default: every error is `failed` / call_failed.
+
+#### Parameters
+
+##### err
+
+`unknown`
+
+##### call
+
+###### direction
+
+[`CallDirection`](/sdk-reference/dialer-protocol/type-aliases/CallDirection)
+
+###### opened
+
+`boolean`
+
+#### Returns
+
+[`CallErrorFact`](/sdk-reference/dialer-protocol/type-aliases/CallErrorFact)

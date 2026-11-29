@@ -1,0 +1,19 @@
+---
+title: "Type Alias: DialerLogEntry"
+---
+
+> **DialerLogEntry** = `object`
+
+One log entry: a fixed event name and redacted fields.
+
+## Properties
+
+### event
+
+> `readonly` **event**: `"dialer.state"` \| `"dialer.ignored_event"` \| `"dialer.warning"` \| `"dialer.error"` \| `"call.state"` \| `"call.ignored_event"` \| `"call.error"` \| `"backend.failure"` \| `"token.refresh"` \| `"token.session_mismatch"` \| `"transport.log"` \| `"transport.event"` \| `"media.device"` \| `"beacon.sent"` \| `"effect.failed"` \| `"listener.threw"`
+
+***
+
+### fields
+
+> `readonly` **fields**: `Readonly`\<`Record`\<`string`, `unknown`\>\>

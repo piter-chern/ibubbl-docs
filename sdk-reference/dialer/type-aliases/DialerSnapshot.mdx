@@ -1,0 +1,97 @@
+---
+title: "Type Alias: DialerSnapshot"
+---
+
+> **DialerSnapshot** = `object`
+
+The dialer, as the app sees it.
+
+## Properties
+
+### status
+
+> `readonly` **status**: [`DialerStatus`](/sdk-reference/dialer/type-aliases/DialerStatus)
+
+***
+
+### isReady
+
+> `readonly` **isReady**: `boolean`
+
+Calls can be placed and received.
+
+***
+
+### sessionId
+
+> `readonly` **sessionId**: `string` \| `null`
+
+***
+
+### lines
+
+> `readonly` **lines**: readonly [`DialerLine`](/sdk-reference/dialer/type-aliases/DialerLine)[]
+
+***
+
+### defaultLineId
+
+> `readonly` **defaultLineId**: `string` \| `null`
+
+***
+
+### allowance
+
+> `readonly` **allowance**: [`CallAllowance`](/sdk-reference/dialer/type-aliases/CallAllowance) \| `null`
+
+***
+
+### audioPlayable
+
+> `readonly` **audioPlayable**: `boolean`
+
+The browser lets the SDK play audio (AudioContext 'running').
+
+***
+
+### activeCall
+
+> `readonly` **activeCall**: [`CallSnapshot`](/sdk-reference/dialer/type-aliases/CallSnapshot) \| `null`
+
+The one active call (placed, or answered here), if any.
+
+***
+
+### incomingCalls
+
+> `readonly` **incomingCalls**: readonly [`CallSnapshot`](/sdk-reference/dialer/type-aliases/CallSnapshot)[]
+
+Inbound calls ringing here.
+
+***
+
+### liveCalls
+
+> `readonly` **liveCalls**: readonly [`LiveCall`](/sdk-reference/dialer/type-aliases/LiveCall)[]
+
+***
+
+### warnings
+
+> `readonly` **warnings**: readonly `string`[]
+
+***
+
+### ignoredEvents
+
+> `readonly` **ignoredEvents**: `number`
+
+Late or duplicate events the SDK ignored (debug counter).
+
+***
+
+### error
+
+> `readonly` **error**: [`DialerErrorInfo`](/sdk-reference/dialer-protocol/type-aliases/DialerErrorInfo) \| `null`
+
+Why the dialer stopped, when it did.

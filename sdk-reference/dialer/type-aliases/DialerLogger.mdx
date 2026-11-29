@@ -1,0 +1,95 @@
+---
+title: "Type Alias: DialerLogger"
+---
+
+> **DialerLogger** = `object`
+
+A logger for the SDK's structured, redacted entries.
+
+## Methods
+
+### error()
+
+> **error**(`entry`): `void`
+
+#### Parameters
+
+##### entry
+
+###### event
+
+`"dialer.state"` \| `"dialer.ignored_event"` \| `"dialer.warning"` \| `"dialer.error"` \| `"call.state"` \| `"call.ignored_event"` \| `"call.error"` \| `"backend.failure"` \| `"token.refresh"` \| `"token.session_mismatch"` \| `"transport.log"` \| `"transport.event"` \| `"media.device"` \| `"beacon.sent"` \| `"effect.failed"` \| `"listener.threw"`
+
+###### fields
+
+`Readonly`\<`Record`\<`string`, `unknown`\>\>
+
+#### Returns
+
+`void`
+
+***
+
+### warn()
+
+> **warn**(`entry`): `void`
+
+#### Parameters
+
+##### entry
+
+###### event
+
+`"dialer.state"` \| `"dialer.ignored_event"` \| `"dialer.warning"` \| `"dialer.error"` \| `"call.state"` \| `"call.ignored_event"` \| `"call.error"` \| `"backend.failure"` \| `"token.refresh"` \| `"token.session_mismatch"` \| `"transport.log"` \| `"transport.event"` \| `"media.device"` \| `"beacon.sent"` \| `"effect.failed"` \| `"listener.threw"`
+
+###### fields
+
+`Readonly`\<`Record`\<`string`, `unknown`\>\>
+
+#### Returns
+
+`void`
+
+***
+
+### info()
+
+> **info**(`entry`): `void`
+
+#### Parameters
+
+##### entry
+
+###### event
+
+`"dialer.state"` \| `"dialer.ignored_event"` \| `"dialer.warning"` \| `"dialer.error"` \| `"call.state"` \| `"call.ignored_event"` \| `"call.error"` \| `"backend.failure"` \| `"token.refresh"` \| `"token.session_mismatch"` \| `"transport.log"` \| `"transport.event"` \| `"media.device"` \| `"beacon.sent"` \| `"effect.failed"` \| `"listener.threw"`
+
+###### fields
+
+`Readonly`\<`Record`\<`string`, `unknown`\>\>
+
+#### Returns
+
+`void`
+
+***
+
+### debug()
+
+> **debug**(`entry`): `void`
+
+#### Parameters
+
+##### entry
+
+###### event
+
+`"dialer.state"` \| `"dialer.ignored_event"` \| `"dialer.warning"` \| `"dialer.error"` \| `"call.state"` \| `"call.ignored_event"` \| `"call.error"` \| `"backend.failure"` \| `"token.refresh"` \| `"token.session_mismatch"` \| `"transport.log"` \| `"transport.event"` \| `"media.device"` \| `"beacon.sent"` \| `"effect.failed"` \| `"listener.threw"`
+
+###### fields
+
+`Readonly`\<`Record`\<`string`, `unknown`\>\>
+
+#### Returns
+
+`void`

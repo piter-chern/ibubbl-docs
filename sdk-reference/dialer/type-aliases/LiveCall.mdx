@@ -1,0 +1,33 @@
+---
+title: "Type Alias: LiveCall"
+---
+
+> **LiveCall** = `object`
+
+A live call of the same user, possibly in another tab.
+
+## Properties
+
+### id
+
+> `readonly` **id**: `string`
+
+***
+
+### direction
+
+> `readonly` **direction**: [`CallDirection`](/sdk-reference/dialer/type-aliases/CallDirection)
+
+***
+
+### lineNumber
+
+> `readonly` **lineNumber**: `string` \| `null`
+
+***
+
+### ownedHere
+
+> `readonly` **ownedHere**: `boolean`
+
+False: it is on a call elsewhere; only its owner can end it.

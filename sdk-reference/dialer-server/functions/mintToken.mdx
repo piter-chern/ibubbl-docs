@@ -1,0 +1,47 @@
+---
+title: "Function: mintToken()"
+---
+
+> **mintToken**(`request`, `options`): `Promise`\<[`MintTokenResponse`](/sdk-reference/dialer-server/type-aliases/MintTokenResponse)\>
+
+Mints a dialer token for one of your users (POST /v1/dialer/tokens, 30 a
+minute per account). Call it from your server, inside the endpoint your
+page's `tokenProvider` calls, and return the result to the page as is.
+Pass the page's `sessionId` back as `session_id` so the session (and its
+call limits) is reused.
+
+It never retries by itself (each call mints a new token; the browser SDK
+already retries its tokenProvider with backoff). It rejects with an
+IbubblApiError: `unauthorized` (401), `dialer_not_enabled` (403),
+`session_mismatch` (409: mint without `session_id`), `validation_error`
+(422), `rate_limited` (429, `retryAfterSeconds`), `call_limits_unavailable`
+(503, retryable), `connection_failed` (status 0).
+
+## Parameters
+
+### request
+
+[`MintTokenRequest`](/sdk-reference/dialer-server/type-aliases/MintTokenRequest)
+
+### options
+
+[`MintTokenOptions`](/sdk-reference/dialer-server/type-aliases/MintTokenOptions)
+
+## Returns
+
+`Promise`\<[`MintTokenResponse`](/sdk-reference/dialer-server/type-aliases/MintTokenResponse)\>
+
+## Example
+
+```ts
+// POST /my-server/ibubbl-token (your own auth decides who the user is)
+app.post('/my-server/ibubbl-token', async (req, res) => {
+  const token = await mintToken({
+    line_ids: [process.env.IBUBBL_LINE_ID],
+    external_user_id: req.user.id,
+    allowed_origins: ['https://app.example.com'],
+    ...(req.body.sessionId ? { session_id: req.body.sessionId } : {}),
+  }, { apiKey: process.env.IBUBBL_API_KEY })
+  res.json(token)
+})
+```

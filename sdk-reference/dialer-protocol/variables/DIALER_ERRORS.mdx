@@ -1,0 +1,333 @@
+---
+title: "Variable: DIALER_ERRORS"
+---
+
+> `const` **DIALER\_ERRORS**: `object`
+
+The stable set of error codes. `retryable` is fixed per code: whether
+ trying the same thing again later can work. Never rename or remove one;
+ add new ones (snake_case, matching the backend's `detail.error`).
+
+## Type Declaration
+
+### link\_invalid
+
+> `readonly` **link\_invalid**: `object`
+
+The embedded dialer's launch link is not valid.
+
+#### link\_invalid.retryable
+
+> `readonly` **retryable**: `false` = `false`
+
+### link\_used
+
+> `readonly` **link\_used**: `object`
+
+The embedded dialer's launch link was already used.
+
+#### link\_used.retryable
+
+> `readonly` **retryable**: `false` = `false`
+
+### link\_expired
+
+> `readonly` **link\_expired**: `object`
+
+The embedded dialer's launch link expired.
+
+#### link\_expired.retryable
+
+> `readonly` **retryable**: `false` = `false`
+
+### origin\_not\_allowed
+
+> `readonly` **origin\_not\_allowed**: `object`
+
+The page's origin is not one the session allows.
+
+#### origin\_not\_allowed.retryable
+
+> `readonly` **retryable**: `false` = `false`
+
+### session\_ended
+
+> `readonly` **session\_ended**: `object`
+
+The dialer session ended (revoked, expired, or its credential is wrong).
+
+#### session\_ended.retryable
+
+> `readonly` **retryable**: `false` = `false`
+
+### dialer\_not\_enabled
+
+> `readonly` **dialer\_not\_enabled**: `object`
+
+Calling from a dialer is not enabled for this account.
+
+#### dialer\_not\_enabled.retryable
+
+> `readonly` **retryable**: `false` = `false`
+
+### account\_inactive
+
+> `readonly` **account\_inactive**: `object`
+
+The iBubbl account is not active.
+
+#### account\_inactive.retryable
+
+> `readonly` **retryable**: `false` = `false`
+
+### rate\_limited
+
+> `readonly` **rate\_limited**: `object`
+
+Too many requests; wait and retry (`retry_in_s`).
+
+#### rate\_limited.retryable
+
+> `readonly` **retryable**: `true` = `true`
+
+### token\_unavailable
+
+> `readonly` **token\_unavailable**: `object`
+
+A calling token could not be obtained or renewed; renewal keeps trying.
+
+#### token\_unavailable.retryable
+
+> `readonly` **retryable**: `true` = `true`
+
+### microphone\_unavailable
+
+> `readonly` **microphone\_unavailable**: `object`
+
+The microphone is denied, missing or in use.
+
+#### microphone\_unavailable.retryable
+
+> `readonly` **retryable**: `false` = `false`
+
+### connection\_failed
+
+> `readonly` **connection\_failed**: `object`
+
+iBubbl or the voice service could not be reached.
+
+#### connection\_failed.retryable
+
+> `readonly` **retryable**: `true` = `true`
+
+### call\_failed
+
+> `readonly` **call\_failed**: `object`
+
+The call failed.
+
+#### call\_failed.retryable
+
+> `readonly` **retryable**: `true` = `true`
+
+### invalid\_number
+
+> `readonly` **invalid\_number**: `object`
+
+The number can't be read as a phone number.
+
+#### invalid\_number.retryable
+
+> `readonly` **retryable**: `false` = `false`
+
+### number\_not\_allowed
+
+> `readonly` **number\_not\_allowed**: `object`
+
+Calls to this number are not allowed (international or premium).
+
+#### number\_not\_allowed.retryable
+
+> `readonly` **retryable**: `false` = `false`
+
+### line\_unavailable
+
+> `readonly` **line\_unavailable**: `object`
+
+No line can place or take this call.
+
+#### line\_unavailable.retryable
+
+> `readonly` **retryable**: `false` = `false`
+
+### request\_refused
+
+> `readonly` **request\_refused**: `object`
+
+The request was refused for another reason.
+
+#### request\_refused.retryable
+
+> `readonly` **retryable**: `false` = `false`
+
+### call\_limit\_reached
+
+> `readonly` **call\_limit\_reached**: `object`
+
+A call over one of the account's calling limits; `retry_in_s` says when
+ the reported limit frees up (backend migration 0203).
+
+#### call\_limit\_reached.retryable
+
+> `readonly` **retryable**: `true` = `true`
+
+### audio\_blocked
+
+> `readonly` **audio\_blocked**: `object`
+
+Warning only: the browser blocks audio until a click calls enableAudio().
+
+#### audio\_blocked.retryable
+
+> `readonly` **retryable**: `false` = `false`
+
+### call\_owned\_elsewhere
+
+> `readonly` **call\_owned\_elsewhere**: `object`
+
+The call is owned by another tab or user; only its owner can end it.
+
+#### call\_owned\_elsewhere.retryable
+
+> `readonly` **retryable**: `false` = `false`
+
+### number\_suppressed
+
+> `readonly` **number\_suppressed**: `object`
+
+The contact opted out of calls.
+
+#### number\_suppressed.retryable
+
+> `readonly` **retryable**: `false` = `false`
+
+### line\_not\_allowed
+
+> `readonly` **line\_not\_allowed**: `object`
+
+The chosen (or conversation) line is not one this session may call from.
+
+#### line\_not\_allowed.retryable
+
+> `readonly` **retryable**: `false` = `false`
+
+### line\_unusable
+
+> `readonly` **line\_unusable**: `object`
+
+The conversation's line can't place calls now; pick another line.
+
+#### line\_unusable.retryable
+
+> `readonly` **retryable**: `false` = `false`
+
+### invalid\_state
+
+> `readonly` **invalid\_state**: `object`
+
+The command doesn't fit the current state (e.g. accept() on a closed call).
+
+#### invalid\_state.retryable
+
+> `readonly` **retryable**: `false` = `false`
+
+### session\_mismatch
+
+> `readonly` **session\_mismatch**: `object`
+
+The token or session belongs to a different session than the live one.
+
+#### session\_mismatch.retryable
+
+> `readonly` **retryable**: `false` = `false`
+
+### idempotency\_key\_used
+
+> `readonly` **idempotency\_key\_used**: `object`
+
+This idempotency key already placed a call (`call_id` says which).
+
+#### idempotency\_key\_used.retryable
+
+> `readonly` **retryable**: `false` = `false`
+
+### idempotency\_conflict
+
+> `readonly` **idempotency\_conflict**: `object`
+
+This idempotency key was used for a different request.
+
+#### idempotency\_conflict.retryable
+
+> `readonly` **retryable**: `false` = `false`
+
+### attempt\_expired
+
+> `readonly` **attempt\_expired**: `object`
+
+The prepared call attempt expired before it was placed; place it again.
+
+#### attempt\_expired.retryable
+
+> `readonly` **retryable**: `true` = `true`
+
+### token\_call\_limit
+
+> `readonly` **token\_call\_limit**: `object`
+
+The dialer token used up its calls; a new token is fetched first.
+
+#### token\_call\_limit.retryable
+
+> `readonly` **retryable**: `true` = `true`
+
+### token\_expired
+
+> `readonly` **token\_expired**: `object`
+
+The dialer token expired or was released: the SDK gets a new one through your tokenProvider.
+
+#### token\_expired.retryable
+
+> `readonly` **retryable**: `true` = `true`
+
+### suppression\_unavailable
+
+> `readonly` **suppression\_unavailable**: `object`
+
+The opt-out check couldn't run (it failed or timed out), so the call was not placed (503). Retry
+ with the same idempotency key: it never places a second call.
+
+#### suppression\_unavailable.retryable
+
+> `readonly` **retryable**: `true` = `true`
+
+### line\_not\_found
+
+> `readonly` **line\_not\_found**: `object`
+
+A line id the session asked for does not exist on the account.
+
+#### line\_not\_found.retryable
+
+> `readonly` **retryable**: `false` = `false`
+
+### unknown\_error
+
+> `readonly` **unknown\_error**: `object`
+
+Anything not mapped to a code above.
+
+#### unknown\_error.retryable
+
+> `readonly` **retryable**: `false` = `false`

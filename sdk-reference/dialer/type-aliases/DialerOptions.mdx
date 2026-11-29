@@ -1,0 +1,89 @@
+---
+title: "Type Alias: DialerOptions"
+---
+
+> **DialerOptions** = `object`
+
+Options for `new Dialer()`.
+
+## Properties
+
+### tokenProvider
+
+> `readonly` **tokenProvider**: (`request`) => `Promise`\<[`TokenResponse`](/sdk-reference/dialer/type-aliases/TokenResponse)\>
+
+Gets a dialer token from your server (which mints it with your API key). Required.
+
+#### Parameters
+
+##### request
+
+[`TokenRequest`](/sdk-reference/dialer/type-aliases/TokenRequest)
+
+#### Returns
+
+`Promise`\<[`TokenResponse`](/sdk-reference/dialer/type-aliases/TokenResponse)\>
+
+***
+
+### playIncomingRingtone?
+
+> `readonly` `optional` **playIncomingRingtone?**: `boolean`
+
+Play the ringtone for incoming calls (default true).
+
+***
+
+### debugLog?
+
+> `readonly` `optional` **debugLog?**: `boolean`
+
+Forward the voice engine's warn/error lines (scrubbed) to your logger (default false).
+
+***
+
+### logger?
+
+> `readonly` `optional` **logger?**: [`DialerLogger`](/sdk-reference/dialer/type-aliases/DialerLogger)
+
+Your logger (default: the console). Entries are already redacted.
+
+***
+
+### logLevel?
+
+> `readonly` `optional` **logLevel?**: [`DialerLogLevel`](/sdk-reference/dialer/type-aliases/DialerLogLevel)
+
+The lowest level logged (default 'warn').
+
+***
+
+### storage?
+
+> `readonly` `optional` **storage?**: `"session"` \| `"none"`
+
+Where the session id is kept between page loads: 'session' (sessionStorage, default) or 'none'.
+
+***
+
+### protectRinging?
+
+> `readonly` `optional` **protectRinging?**: `boolean`
+
+A "leave page?" prompt while a call rings (default true): leaving sends the caller to voicemail for everyone.
+
+***
+
+### closeProtection?
+
+> `readonly` `optional` **closeProtection?**: `boolean`
+
+A "leave page?" prompt during an answered call (default true).
+
+***
+
+### apiBaseUrl?
+
+> `readonly` `optional` **apiBaseUrl?**: `string`
+
+The iBubbl API (default https://api.ibubbl.com).

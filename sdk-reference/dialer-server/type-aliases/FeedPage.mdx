@@ -1,0 +1,31 @@
+---
+title: "Type Alias: FeedPage"
+---
+
+> **FeedPage** = `object`
+
+One page of new events.
+
+## Properties
+
+### events
+
+> `readonly` **events**: readonly [`FeedEvent`](/sdk-reference/dialer-server/type-aliases/FeedEvent)[]
+
+Events not delivered before by this client, in the feed's order.
+
+***
+
+### cursor
+
+> `readonly` **cursor**: `string`
+
+Where the next page starts; save it once you have handled `events`.
+
+***
+
+### hasMore
+
+> `readonly` **hasMore**: `boolean`
+
+More events are waiting: ask again at once.

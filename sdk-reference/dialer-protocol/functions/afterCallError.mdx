@@ -1,0 +1,33 @@
+---
+title: "Function: afterCallError()"
+---
+
+> **afterCallError**(`f`): `"none"` \| `"end"` \| `"give-up"`
+
+What a dialer does once a call 'error' has finished emitting:
+ 'none'    — the call already ended, or it was answered and goes on (an
+             error alone never ends an answered call: e.g. DTMF that
+             couldn't be sent while signalling reconnects);
+ 'end'     — the voice service closed it: run the end path;
+ 'give-up' — never answered and still not closed (e.g. stuck in
+             'connecting' after a failed media setup): disconnect it.
+
+## Parameters
+
+### f
+
+#### ended
+
+`boolean`
+
+#### status
+
+`string` \| `null`
+
+#### opened
+
+`boolean`
+
+## Returns
+
+`"none"` \| `"end"` \| `"give-up"`

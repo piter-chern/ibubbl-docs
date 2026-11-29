@@ -1,0 +1,25 @@
+---
+title: "Function: installLoglevelForwarding()"
+---
+
+> **installLoglevelForwarding**(`logger`, `forward`): `boolean`
+
+Wraps the logger's warn and error so each line also goes to forward,
+ after the original console call. Re-installing only swaps the target.
+ Rebuilds with loglevel's rebuild(): never setLevel(), which would write
+ the level to the page's storage. true when installed and active. Never
+ throws.
+
+## Parameters
+
+### logger
+
+`unknown`
+
+### forward
+
+(`level`, `args`) => `void`
+
+## Returns
+
+`boolean`

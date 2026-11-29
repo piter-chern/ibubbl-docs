@@ -1,0 +1,68 @@
+---
+title: "Type Alias: CloseFacts"
+---
+
+> **CloseFacts** = `object`
+
+What the dialer knows when a call ends. Flags the dialer sets (declined,
+ localHangup, forced) — never vendor event names: a device teardown
+ rejects ringing calls, which must not read as a Decline.
+
+## Properties
+
+### direction
+
+> **direction**: [`CallDirection`](/sdk-reference/dialer-protocol/type-aliases/CallDirection)
+
+***
+
+### opened
+
+> **opened**: `boolean`
+
+Media flowed here (the call was accepted).
+
+***
+
+### declined
+
+> **declined**: `boolean`
+
+The rep pressed Decline here (a local ignore).
+
+***
+
+### localHangup
+
+> **localHangup**: `boolean`
+
+The rep pressed Hang up here.
+
+***
+
+### forced
+
+> **forced**: [`DialerErrorCode`](/sdk-reference/dialer-protocol/type-aliases/DialerErrorCode) \| `null`
+
+The dialer itself gave up on the call (it closed without an event).
+
+***
+
+### error
+
+> **error**: [`CallErrorFact`](/sdk-reference/dialer-protocol/type-aliases/CallErrorFact) & `object` \| `null`
+
+The call's first error, classified by the voice adapter. beforeEnd: the
+ end followed it in the same synchronous task — the order for a hang-up
+ that carries an error (busy: the error, then the disconnect). Media
+ failures disconnect first and report after; an error the dialer acts on
+ later (a forced disconnect) is not hang-up-shaped either.
+
+***
+
+### elsewhere?
+
+> `optional` **elsewhere?**: [`RingOutcome`](/sdk-reference/dialer-protocol/type-aliases/RingOutcome) \| `null`
+
+Inbound only: what the backend said about a ring that stopped here
+ without an answer (absent: it wasn't asked, or couldn't say).
