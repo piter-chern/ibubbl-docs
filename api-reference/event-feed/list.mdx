@@ -1,0 +1,135 @@
+---
+title: 'Read the event feed'
+openapi: 'GET /v1/event-feed'
+---
+
+### Read the event feed
+
+**Method:** `GET` | **Endpoint:** `/v1/event-feed`
+
+**Description:** Your account's call events, oldest first, from a cursor you keep: for a server that can't receive [webhooks](/webhooks/overview). They are the same events as the [`call.*` webhooks](/webhooks/events#call-completed) (`call.completed`, `call.missed`, `call.voicemail`, `call.voicemail_transcribed`), with the same `id`s and the same `data` (the call, as [Retrieve a call](/api-reference/calls/retrieve) returns it). With `wait`, the request is held open until something new arrives (a long poll). `EventFeedClient` in `@ibubbl/dialer-server` reads it for you; see [The event feed](/guides/build-your-own-dialer#the-event-feed).
+
+The feed is turned on per account, together with call webhooks: ask [support](mailto:support@ibubbl.com).
+
+- **Order and cursor.** Pass each answer's `next_cursor` back as `after`, even after an empty page. A cursor never skips an event. `next_cursor` is never `null`.
+- **Lag.** An event usually appears within seconds of the call ending. A slow write on iBubbl's side can hold it back longer; it then arrives in order, never skipped.
+- **At least once.** Save the cursor only after you have handled a page; a crash then reads that page again. **De-duplicate by `id`**, which also de-duplicates against the webhooks.
+- **`sequence` is not the order.** An event whose write finished late comes after events with a larger `sequence`. Never sort or compare by it: the order of `data`, page after page, is the feed's order.
+- **7 days.** Events are kept at least 7 days. A cursor that went unused for 7 days answers `410 cursor_expired`: start again without `after`.
+- **Best effort.** In the rare case iBubbl can't write an event to the feed, it is missing from the feed only: the webhooks and [List calls](/api-reference/calls/list) still have it.
+
+**Authentication:** API key in the `Authorization` header: `Authorization: Bearer ib_pk_<64 hex>`. Create keys in the dashboard under **Settings → API access**.
+
+**Rate limit:** 60 requests a minute per API key, and at most 2 long polls (`wait` above 0) open at once per account. Over either, you get `429 rate_limited` with a `Retry-After` header.
+
+#### Query parameters
+All optional.
+
+| Parameter | Type | Description |
+| --------- | ---- | ----------- |
+| `after` | string | The `next_cursor` of the previous answer. Leave it out to start at the oldest event kept. |
+| `limit` | integer | How many events to return, `1` to `100`. Defaults to `50`. |
+| `types` | string | A comma-separated list of event types to return, such as `call.completed,call.missed`. Default: all four. The cursor still moves past the events it leaves out. |
+| `wait` | integer | `0` to `25` seconds. With nothing new to return, wait up to this long for an event, then answer (an empty page is a normal answer). Default `0`: answer at once. |
+
+Any other query parameter, or one given twice, returns `422 validation_error` naming it.
+
+<RequestExample>
+
+```bash cURL
+curl -G https://api.ibubbl.com/v1/event-feed \
+  -H "Authorization: Bearer $IBUBBL_API_KEY" \
+  --data-urlencode "after=$CURSOR" \
+  -d wait=25
+```
+
+```typescript TypeScript
+import { EventFeedClient } from '@ibubbl/dialer-server'
+
+const feed = new EventFeedClient({
+  apiKey: process.env.IBUBBL_API_KEY!,
+  loadCursor: () => db.get('ibubbl_feed_cursor'),
+  saveCursor: (cursor) => db.set('ibubbl_feed_cursor', cursor),
+})
+
+await feed.run(async (event) => {
+  await saveCall(event.id, event.type, event.data) // idempotent by event.id
+})
+```
+
+```python Python
+import os
+
+import requests
+
+API_KEY = os.environ["IBUBBL_API_KEY"]
+cursor = load_cursor()  # None the first time
+
+while True:
+    params = {"wait": 25, **({"after": cursor} if cursor else {})}
+    res = requests.get(
+        "https://api.ibubbl.com/v1/event-feed",
+        headers={"Authorization": f"Bearer {API_KEY}"},
+        params=params,
+        timeout=35,
+    )
+    page = res.json()
+    if not res.ok:
+        raise RuntimeError(f"{res.status_code} {page['detail']['error']}")
+    for event in page["data"]:
+        save_call(event["id"], event["type"], event["data"])  # idempotent by id
+    cursor = page["next_cursor"]
+    save_cursor(cursor)  # only after the page is handled
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200 OK
+{
+  "data": [
+    {
+      "id": "evt_9b2f6c1e-3a4d-4e5f-8b7a-6c5d4e3f2a1b",
+      "sequence": 4182,
+      "type": "call.completed",
+      "created_at": "2026-11-28T15:02:11.000000Z",
+      "data": { "id": "c4d5e6f7-0a1b-4c2d-9e3f-4a5b6c7d8e9f", "direction": "outbound", "status": "completed" }
+    }
+  ],
+  "next_cursor": "eyJ4IjoiODQyMSIsInMiOjQxODIsInQiOjE3NjQzNDIxMzF9",
+  "has_more": false
+}
+```
+
+```json 410 Gone
+{
+  "detail": {
+    "error": "cursor_expired",
+    "message": "This cursor is older than 7 days, and events after it may have been deleted. Start again without after."
+  }
+}
+```
+
+</ResponseExample>
+
+#### Responses
+**200 OK**
+
+- `data`: the events after `after`, oldest first. Each has `id` (the webhook's `evt_` id), `sequence` (don't order by it, see above), `type`, `created_at` and `data`, the call when the event fired (shortened in the example above; it has every field of [Retrieve a call](/api-reference/calls/retrieve)).
+- `next_cursor`: pass it as `after` next time. Opaque: don't parse it.
+- `has_more`: `true` when more events are waiting; ask again at once.
+
+**401 Unauthorized**: `unauthorized`, a missing, malformed or revoked API key.
+
+**403 Forbidden**
+- `event_feed_not_enabled`: the feed isn't turned on for your account. Ask [support](mailto:support@ibubbl.com).
+- `forbidden`: your account is suspended or cancelled.
+
+**410 Gone**: `cursor_expired`, the cursor went unused for more than 7 days and events after it may have been deleted. Start again without `after` (and de-duplicate by `id`).
+
+**422 Unprocessable Entity**
+- `invalid_cursor`: `after` isn't a `next_cursor` this API returned.
+- `validation_error`: `limit` or `wait` is out of range, `types` names an unknown event type, or the query has a parameter this endpoint doesn't take.
+
+**429 Too Many Requests**: `rate_limited`, more than 60 requests in a minute from this API key, or a third long poll while two are open (`Retry-After: 1`). Wait `Retry-After` seconds, then ask again.

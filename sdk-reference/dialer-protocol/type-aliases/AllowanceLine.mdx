@@ -1,0 +1,52 @@
+---
+title: "Type Alias: AllowanceLine"
+---
+
+> **AllowanceLine** = `object`
+
+One line's limits.
+
+## Properties
+
+### line\_number
+
+> **line\_number**: `string`
+
+***
+
+### state
+
+> **state**: [`AllowanceLineState`](/sdk-reference/dialer-protocol/type-aliases/AllowanceLineState)
+
+hard: the next call from this number would be refused; soft: one of its
+ limits is 80% used or more.
+
+***
+
+### calls\_last\_minute
+
+> **calls\_last\_minute**: [`AllowanceCounter`](/sdk-reference/dialer-protocol/type-aliases/AllowanceCounter)
+
+***
+
+### calls\_last\_hour
+
+> **calls\_last\_hour**: [`AllowanceCounter`](/sdk-reference/dialer-protocol/type-aliases/AllowanceCounter)
+
+***
+
+### calls\_today
+
+> **calls\_today**: [`AllowanceCounter`](/sdk-reference/dialer-protocol/type-aliases/AllowanceCounter)
+
+***
+
+### numbers\_today
+
+> **numbers\_today**: [`AllowanceCounter`](/sdk-reference/dialer-protocol/type-aliases/AllowanceCounter)
+
+***
+
+### at\_once
+
+> **at\_once**: [`AllowanceCounter`](/sdk-reference/dialer-protocol/type-aliases/AllowanceCounter)

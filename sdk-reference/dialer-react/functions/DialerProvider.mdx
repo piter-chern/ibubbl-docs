@@ -1,0 +1,38 @@
+---
+title: "Function: DialerProvider()"
+---
+
+> **DialerProvider**(`__namedParameters`): `ReactNode`
+
+Creates one Dialer for your app, shares it with `useDialer()` and
+`useCall()`, and destroys it when the provider unmounts.
+
+Mount it **once, at your app's root, above the router**. Unmounting it
+destroys the Dialer, and destroying a Dialer while a call rings ends that
+ring for every rep and the dashboard: the caller goes to voicemail (the
+Dialer warns `destroy_while_ringing`). A route change never fires the
+browser's "leave page?" prompt, so only mounting at the root prevents this.
+
+The Dialer is created after the first render (in an effect), so
+`useDialer().dialer` is null on that render and on the server.
+
+## Parameters
+
+### \_\_namedParameters
+
+[`DialerProviderProps`](/sdk-reference/dialer-react/type-aliases/DialerProviderProps)
+
+## Returns
+
+`ReactNode`
+
+## Example
+
+```ts
+// main.tsx — the provider wraps the router, not a page.
+createRoot(document.getElementById('root')!).render(
+  <DialerProvider options={{ tokenProvider: (req) => fetchDialerToken(req) }}>
+    <RouterProvider router={router} />
+  </DialerProvider>,
+)
+```

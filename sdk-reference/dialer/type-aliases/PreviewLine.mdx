@@ -1,0 +1,37 @@
+---
+title: "Type Alias: PreviewLine"
+---
+
+> **PreviewLine** = `object`
+
+A line in the "Calling from" preview.
+
+## Properties
+
+### id
+
+> `readonly` **id**: `string`
+
+***
+
+### number
+
+> `readonly` **number**: `string` \| `null`
+
+null when the line is no longer this account's (it changed hands).
+
+***
+
+### allowed
+
+> `readonly` **allowed**: `boolean`
+
+This session may call from it.
+
+***
+
+### usable
+
+> `readonly` **usable**: `boolean`
+
+It can place calls now.

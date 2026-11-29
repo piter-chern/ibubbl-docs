@@ -1,0 +1,8 @@
+---
+title: "Variable: RATE_LIMIT_WAIT_MS"
+---
+
+> `const` **RATE\_LIMIT\_WAIT\_MS**: `60000` = `60_000`
+
+After a 429 the next wait is at least this long (the backend's limits are
+ per-minute windows), unless Retry-After says longer.

@@ -1,0 +1,54 @@
+---
+title: "Type Alias: CallAllowance"
+---
+
+> **CallAllowance** = `object`
+
+The backend's allowance (dialer mints, /embed/dialer/launch, /token,
+ /calls/prepare). Shadow: counted, never refused.
+
+## Properties
+
+### mode
+
+> **mode**: `"enforce"` \| `"shadow"`
+
+***
+
+### resets\_at
+
+> **resets\_at**: `string`
+
+***
+
+### session
+
+> **session**: \{ `calls_last_10_min`: [`AllowanceCounter`](/sdk-reference/dialer-protocol/type-aliases/AllowanceCounter); `at_once`: [`AllowanceCounter`](/sdk-reference/dialer-protocol/type-aliases/AllowanceCounter); \} \| `null`
+
+***
+
+### customer
+
+> **customer**: `object`
+
+#### calls\_today
+
+> **calls\_today**: [`AllowanceCounter`](/sdk-reference/dialer-protocol/type-aliases/AllowanceCounter)
+
+#### numbers\_today
+
+> **numbers\_today**: [`AllowanceCounter`](/sdk-reference/dialer-protocol/type-aliases/AllowanceCounter)
+
+#### at\_once
+
+> **at\_once**: [`AllowanceCounter`](/sdk-reference/dialer-protocol/type-aliases/AllowanceCounter)
+
+#### minutes\_today
+
+> **minutes\_today**: [`AllowanceCounter`](/sdk-reference/dialer-protocol/type-aliases/AllowanceCounter)
+
+***
+
+### lines
+
+> **lines**: [`AllowanceLine`](/sdk-reference/dialer-protocol/type-aliases/AllowanceLine)[]

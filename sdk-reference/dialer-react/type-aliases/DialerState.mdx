@@ -1,0 +1,40 @@
+---
+title: "Type Alias: DialerState"
+---
+
+> **DialerState** = `object`
+
+What `useDialer()` returns: the same object until the Dialer's snapshot changes.
+
+## Properties
+
+### dialer
+
+> `readonly` **dialer**: [`Dialer`](/sdk-reference/dialer/classes/Dialer) \| `null`
+
+The Dialer: call `start()`, `call()`, `enableAudio()` on it. Null on the
+first render and on the server (the provider creates it in an effect).
+
+***
+
+### snapshot
+
+> `readonly` **snapshot**: [`DialerSnapshot`](/sdk-reference/dialer/type-aliases/DialerSnapshot) \| `null`
+
+Its snapshot (status, isReady, lines, allowance, audioPlayable, warnings…); null while `dialer` is null.
+
+***
+
+### activeCall
+
+> `readonly` **activeCall**: [`Call`](/sdk-reference/dialer/classes/Call) \| `null`
+
+The active call (placed, or answered here), to hang up or mute; pass it to `useCall()`.
+
+***
+
+### incomingCalls
+
+> `readonly` **incomingCalls**: readonly [`Call`](/sdk-reference/dialer/classes/Call)[]
+
+The inbound calls ringing here, to accept or ignore.

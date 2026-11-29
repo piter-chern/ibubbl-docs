@@ -1,0 +1,93 @@
+---
+title: "Type Alias: TokenRefreshDeps"
+---
+
+> **TokenRefreshDeps** = `object`
+
+What one refresh run needs.
+
+## Properties
+
+### delays
+
+> **delays**: readonly `number`[]
+
+Waits after attempt 1, 2, ...; one more attempt than there are delays.
+
+***
+
+### fetchToken
+
+> **fetchToken**: () => `Promise`\<`string`\>
+
+#### Returns
+
+`Promise`\<`string`\>
+
+***
+
+### updateToken
+
+> **updateToken**: (`token`) => `void` \| `Promise`\<`void`\>
+
+#### Parameters
+
+##### token
+
+`string`
+
+#### Returns
+
+`void` \| `Promise`\<`void`\>
+
+***
+
+### wait
+
+> **wait**: (`ms`) => `Promise`\<`void`\>
+
+#### Parameters
+
+##### ms
+
+`number`
+
+#### Returns
+
+`Promise`\<`void`\>
+
+***
+
+### alive
+
+> **alive**: () => `boolean`
+
+False once the owner is gone: stop without another call or report.
+
+#### Returns
+
+`boolean`
+
+***
+
+### onHealth
+
+> **onHealth**: (`health`, `error?`) => `void`
+
+Every run that is not stopped ends with exactly one 'ok' or 'offline'.
+ 'reconnecting' comes first only from the second failure on: a single
+ blip that the first retry fixes never shows.
+
+#### Parameters
+
+##### health
+
+[`TokenHealth`](/sdk-reference/dialer-protocol/type-aliases/TokenHealth)
+
+##### error?
+
+`unknown`
+
+#### Returns
+
+`void`

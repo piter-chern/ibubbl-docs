@@ -1,0 +1,95 @@
+---
+title: "Type Alias: EventFeedOptions"
+---
+
+> **EventFeedOptions** = [`ServerOptions`](/sdk-reference/dialer-server/type-aliases/ServerOptions) & `object`
+
+Options for `new EventFeedClient()`.
+
+## Type Declaration
+
+### types?
+
+> `readonly` `optional` **types?**: readonly [`FeedEventType`](/sdk-reference/dialer-server/type-aliases/FeedEventType)[]
+
+Only these types (default: all). With a filter the cursor still moves past the others.
+
+### limit?
+
+> `readonly` `optional` **limit?**: `number`
+
+Events per page, 1–100 (default 100).
+
+### wait?
+
+> `readonly` `optional` **wait?**: `number`
+
+Long-poll seconds, 0–25 (default 25): with nothing new, the API holds the request this long.
+
+### cursor?
+
+> `readonly` `optional` **cursor?**: `string` \| `null`
+
+Start from this cursor. When left out, `loadCursor()` is asked; with neither, the oldest event kept (7 days).
+
+### loadCursor?
+
+> `readonly` `optional` **loadCursor?**: () => `string` \| `null` \| `undefined` \| `Promise`\<`string` \| `null` \| `undefined`\>
+
+Reads the cursor you saved (once, before the first request).
+
+#### Returns
+
+`string` \| `null` \| `undefined` \| `Promise`\<`string` \| `null` \| `undefined`\>
+
+### saveCursor?
+
+> `readonly` `optional` **saveCursor?**: (`cursor`) => `void` \| `Promise`\<`void`\>
+
+Saves the cursor; `run()` calls it after your handler finished each page.
+
+#### Parameters
+
+##### cursor
+
+`string`
+
+#### Returns
+
+`void` \| `Promise`\<`void`\>
+
+### onCursorExpired?
+
+> `readonly` `optional` **onCursorExpired?**: () => `void`
+
+The cursor expired (unused 7 days, 410 cursor_expired): the client restarts from the oldest event kept.
+
+#### Returns
+
+`void`
+
+### onRetry?
+
+> `readonly` `optional` **onRetry?**: (`error`, `retryInMs`) => `void`
+
+`run()` hit a retryable error and tries again in `retryInMs` (Retry-After honoured).
+
+#### Parameters
+
+##### error
+
+[`IbubblApiError`](/sdk-reference/dialer-server/classes/IbubblApiError)
+
+##### retryInMs
+
+`number`
+
+#### Returns
+
+`void`
+
+### rememberIds?
+
+> `readonly` `optional` **rememberIds?**: `number`
+
+How many event ids are remembered for de-duplication (default 10 000).

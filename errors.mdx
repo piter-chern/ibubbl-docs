@@ -82,7 +82,7 @@ if not res.ok:
 </ResponseField>
 
 <ResponseField name="line_not_found" type="404">
-  [Retrieve a line](/api-reference/lines/retrieve): no line with that ID on your account. A malformed ID and another account's line are answered the same way. Line IDs come from [List lines](/api-reference/lines/list) and from `line_id` on messages and webhooks.
+  [Retrieve a line](/api-reference/lines/retrieve): no line with that ID on your account. A malformed ID and another account's line are answered the same way. Line IDs come from [List lines](/api-reference/lines/list) and from `line_id` on messages and webhooks. [Create a dialer token](/api-reference/dialer/create-token) answers it too when a line in `line_ids` isn't yours; the `message` names it.
 </ResponseField>
 
 <ResponseField name="voicemail_not_found" type="404">
@@ -142,7 +142,15 @@ if not res.ok:
 </ResponseField>
 
 <ResponseField name="invalid_cursor" type="422">
-  List endpoints only: `starting_after` is a UUID but not the `id` of one of your items (another account's ID, and a contact deleted since, are answered the same way). Pass the `id` of the last item from the previous page, with the same endpoint. See [Pagination](/concepts/pagination).
+  List endpoints: `starting_after` is a UUID but not the `id` of one of your items (another account's ID, and a contact deleted since, are answered the same way). Pass the `id` of the last item from the previous page, with the same endpoint. See [Pagination](/concepts/pagination). [Read the event feed](/api-reference/event-feed/list): `after` isn't a `next_cursor` the feed returned.
+</ResponseField>
+
+<ResponseField name="cursor_expired" type="410">
+  [Read the event feed](/api-reference/event-feed/list): the cursor in `after` went unused for more than 7 days, and events after it may have been deleted. Start again without `after`, and de-duplicate by event `id`.
+</ResponseField>
+
+<ResponseField name="event_feed_not_enabled" type="403">
+  [Read the event feed](/api-reference/event-feed/list): the event feed isn't turned on for your account. It is turned on per account, together with call webhooks; email [support@ibubbl.com](mailto:support@ibubbl.com).
 </ResponseField>
 
 <ResponseField name="contact_opted_out" type="422">
@@ -380,7 +388,7 @@ if not res.ok:
 </ResponseField>
 
 <ResponseField name="dialer_not_enabled" type="403">
-  [Create a dialer session](/api-reference/dialer/create-session): the [embeddable dialer](/guides/embed-the-dialer) isn't turned on for your account. It is turned on per account; email [support@ibubbl.com](mailto:support@ibubbl.com). Nothing was created.
+  [Create a dialer session](/api-reference/dialer/create-session): the [embeddable dialer](/guides/embed-the-dialer) isn't turned on for your account. [Create a dialer token](/api-reference/dialer/create-token): the [calling SDK](/guides/build-your-own-dialer) isn't. Each is turned on per account; email [support@ibubbl.com](mailto:support@ibubbl.com). Nothing was created.
 </ResponseField>
 
 <ResponseField name="invalid_frame_ancestors" type="422">
@@ -388,11 +396,39 @@ if not res.ok:
 </ResponseField>
 
 <ResponseField name="invalid_ttl" type="422">
-  [Create a dialer session](/api-reference/dialer/create-session): `ttl_seconds` isn't a whole number from 300 to 86400. Nothing was created.
+  [Create a dialer session](/api-reference/dialer/create-session) and [Create a dialer token](/api-reference/dialer/create-token): `ttl_seconds` isn't a whole number from 300 to 86400. Nothing was created.
 </ResponseField>
 
 <ResponseField name="invalid_external_user_id" type="422">
-  [Create a dialer session](/api-reference/dialer/create-session): `external_user_id` isn't 1 to 128 characters. Nothing was created.
+  [Create a dialer session](/api-reference/dialer/create-session) and [Create a dialer token](/api-reference/dialer/create-token): `external_user_id` isn't 1 to 128 characters. Nothing was created.
+</ResponseField>
+
+<ResponseField name="invalid_line_ids" type="422">
+  [Create a dialer token](/api-reference/dialer/create-token): `line_ids` isn't 1 to 20 line IDs, or lists one twice. Nothing was created.
+</ResponseField>
+
+<ResponseField name="invalid_default_line_id" type="422">
+  [Create a dialer token](/api-reference/dialer/create-token): `default_line_id` isn't one of `line_ids`. Nothing was created.
+</ResponseField>
+
+<ResponseField name="invalid_allowed_origins" type="422">
+  [Create a dialer token](/api-reference/dialer/create-token): `allowed_origins` isn't 1 to 10 origins, or one of them has a path, query, wildcard or credentials, or uses `http://` on a host other than `localhost` or `127.0.0.1`. The `message` names the value. Nothing was created.
+</ResponseField>
+
+<ResponseField name="line_unavailable" type="422">
+  [Create a dialer token](/api-reference/dialer/create-token): a line in `line_ids` can't make calls (it isn't active, or calling isn't turned on for it). The `message` names it. Nothing was created. In the calling SDK, the same code means no line could place or take a call. Not to be confused with `line_unavailable` as an [iMessage lookup](/api-reference/imessage-lookups/retrieve)'s `reason`.
+</ResponseField>
+
+<ResponseField name="session_mismatch" type="409">
+  [Create a dialer token](/api-reference/dialer/create-token): `session_id` names a session minted with other settings (another API key, `external_user_id`, line set, default line, origins or `inbound`), or no session of yours. Mint again without `session_id` to start a new session.
+</ResponseField>
+
+<ResponseField name="session_ended" type="409">
+  [Create a dialer token](/api-reference/dialer/create-token): the session `session_id` names has ended (it expired, is within a minute of its end, or was ended). Mint again without `session_id`.
+</ResponseField>
+
+<ResponseField name="call_limits_unavailable" type="503">
+  [Create a dialer token](/api-reference/dialer/create-token): iBubbl couldn't check your account's calling setup just now. Nothing was created; retry after a few seconds.
 </ResponseField>
 
 <ResponseField name="feature_disabled" type="403">
@@ -420,6 +456,8 @@ if not res.ok:
   - **[iMessage lookups](/api-reference/imessage-lookups/create)**: more than 60 lookup requests in 60 seconds from your account (all API keys together; a budget of its own). The response has a `Retry-After` header. Not the same as `lookup_budget_exhausted`, which is your lines' Apple lookup budget.
   - **Sends with attachment URLs**, rarely: iBubbl was already downloading as many attachment sends as it can, and no slot freed within 10 seconds. `Retry-After` is `5`; then send the same request with the same `idempotency_key`. Nothing was created.
   - **[Dialer sessions](/api-reference/dialer/create-session)**: more than 30 sessions in 60 seconds from your account (all API keys together; a budget of its own). The response has a `Retry-After` header; wait that long and create the session again.
+  - **[Dialer tokens](/api-reference/dialer/create-token)**: more than 30 tokens in 60 seconds from your account (all API keys together; a budget of its own, separate from dialer sessions). The response has a `Retry-After` header; wait that long and mint again.
+  - **[Event feed](/api-reference/event-feed/list)**: more than 60 requests in 60 seconds from one API key, or a third long poll (`wait` above 0) while two of your account's are open (`Retry-After: 1`). Wait `Retry-After` seconds and ask again.
   - **`/v1/events`**: a secret-URL [inbound event](/inbound-events/overview) source received more than 60 events in 60 seconds. There is no `Retry-After` header here; send again after about a minute.
 
   Text-only sends (`POST /v1/messages` without `attachments`) never return it.
@@ -443,7 +481,7 @@ if not res.ok:
 | `scheduled_message_sending` | 409 | ❌ It's firing; read it again in a few seconds, then act on the message. |
 | `scheduled_message_changed` | 409 | ⚠️ Read it again, then retry if the change still makes sense. |
 | `validation_error` | 422 | ❌ Fix the payload or query parameters. |
-| `invalid_cursor` | 422 | ❌ Use the last `id` from the previous page. |
+| `invalid_cursor` | 422 | ❌ Use the last `id` from the previous page (on the event feed: the last `next_cursor`). |
 | `contact_opted_out` | 422 | ❌ Cannot bypass. |
 | `contact_blocked` | 422 | ❌ Not until the contact is [unblocked](/api-reference/contacts/unblock). |
 | `unresponsive_contact` | 422 | ❌ Not until the contact replies. |
@@ -483,11 +521,16 @@ if not res.ok:
 | `daily_cap_exhausted` / `cold_cap_exhausted` | 422 | ⚠️ Not queued. Send again after the limit resets (midnight ET). |
 | `hourly_cap_hit` / `followup_cap_exhausted` | — | Legacy: not used on any current line. |
 | `no_eligible_line` | 422 | ⚠️ A send: send again once your line is back online. ❌ Edit, unsend, tapbacks, typing: the message's line is no longer on your account; don't retry. |
-| `rate_limited` | 429 | ✅ Lists, conversation actions, uploads, lookups, dialer sessions and attachment sends: send the same request again (same `idempotency_key`) after `Retry-After` seconds. `/v1/events`: after about a minute. |
+| `rate_limited` | 429 | ✅ Lists, conversation actions, uploads, lookups, dialer sessions, dialer tokens, the event feed and attachment sends: send the same request again (same `idempotency_key`) after `Retry-After` seconds. `/v1/events`: after about a minute. |
 | `lookup_budget_exhausted` | 429 | ✅ After `Retry-After` seconds, when one of your lines frees a lookup slot. |
 | `feature_disabled` | 403 | ❌ Lookups are turned off for your account; email support. |
-| `dialer_not_enabled` | 403 | ❌ Ask support to turn the embeddable dialer on. |
+| `dialer_not_enabled` | 403 | ❌ Ask support to turn the embeddable dialer (or the calling SDK) on. |
 | `invalid_frame_ancestors` / `invalid_ttl` / `invalid_external_user_id` | 422 | ❌ Fix the value. |
+| `invalid_line_ids` / `invalid_default_line_id` / `invalid_allowed_origins` / `line_unavailable` | 422 | ❌ Fix the value. |
+| `session_mismatch` / `session_ended` | 409 | ⚠️ Mint again without `session_id`. |
+| `call_limits_unavailable` | 503 | ✅ Retry after a few seconds. |
+| `event_feed_not_enabled` | 403 | ❌ Ask support to turn the event feed on. |
+| `cursor_expired` | 410 | ⚠️ Read the feed again without `after`; de-duplicate by `id`. |
 | `invalid_phone` | 422 | ❌ Fix the number. |
 | `account_setup_incomplete` | 422 | ⚠️ Add or reactivate a manager in the dashboard, then send the same request again. |
 | `lookup_unavailable` | 503 | ✅ Retry after a short backoff. |
@@ -504,6 +547,58 @@ The general rule: **don't retry 4xx**. Most 4xxes are payload-level problems tha
 ### Errors in the embedded dialer
 
 The [embedded dialer](/guides/embed-the-dialer) reports what fails inside the page (the microphone, its connection, a call) to your page as `ibubbl:error` messages, each with a stable `code` and whether it's `retryable`. Those codes are listed in [Errors from the dialer](/guides/embed-the-dialer#errors-from-the-dialer); a call over one of your [calling limits](/guides/embed-the-dialer#calling-limits) is `call_limit_reached`. When your server can't create a dialer session, see [When your server cannot create a session](/guides/embed-the-dialer#when-your-server-cannot-create-a-session).
+
+### Errors in the calling SDK
+
+The [calling SDK](/guides/build-your-own-dialer) throws or reports every failure as a `DialerError` with one of these `code`s and a fixed `retryable` (whether trying the same thing again later can work). When iBubbl refused a request, the error also has its HTTP `status` and `requestId`. Errors during a call arrive on `call.on('error')`; an error alone never ends an answered call.
+
+| Code | Retryable? | What happened, and what to do |
+| ---- | ---------- | ----------------------------- |
+| `dialer_not_enabled` | ❌ | The calling SDK isn't turned on for your account; ask support. The dialer stops. |
+| `account_inactive` | ❌ | Your iBubbl account isn't active. The dialer stops. |
+| `session_ended` | ❌ | The dialer session ended (expired, ended, or its token was refused). The dialer stops; `start()` again from a click (your server's mint then starts a new session). |
+| `origin_not_allowed` | ❌ | The page's origin isn't in the session's `allowed_origins`. Fix the list your server mints with. |
+| `token_unavailable` | ✅ | A token couldn't be fetched or renewed (your `tokenProvider` failed, or iBubbl's answer was unusable). The SDK keeps retrying with backoff (`tokenRefreshFailed`). |
+| `token_expired` | ✅ | Handled by the SDK: the token expired or was released, so it mints a new one through your `tokenProvider`. |
+| `token_call_limit` | ✅ | Handled by the SDK: the token used up its 10 calls, so it mints a new one before the next call. |
+| `session_mismatch` | ❌ | A refresh returned a different session during a live call. The SDK keeps the current token until the call ends. On your server: mint again without `session_id`. |
+| `rate_limited` | ✅ | Too many requests. Wait `retryAfterSeconds` (`RateLimitedError`). |
+| `call_limit_reached` | ✅ | The call is over one of your [calling limits](/guides/embed-the-dialer#calling-limits). Not placed; `CallLimitReachedError` says which limit and when it frees up (`retryInS`, `retryAt`). A call in progress is never cut. |
+| `microphone_unavailable` | ❌ | The microphone is denied, missing or in use (`detail`: `denied`, `not_found` or `in_use`). Ask the user to allow or connect one, then `start()` again. |
+| `connection_failed` | ✅ | iBubbl or the voice connection couldn't be reached (a network error, a timeout, an answer the browser couldn't read). Retry. |
+| `call_failed` | ✅ | The call failed for a reason the line or the network gave. Place it again. |
+| `invalid_number` | ❌ | The number can't be read as a phone number. Fix it. |
+| `number_not_allowed` | ❌ | Calls to this number aren't allowed (international or premium). |
+| `number_suppressed` | ❌ | The contact opted out of calls. Not placed. |
+| `suppression_unavailable` | ✅ | The opt-out check couldn't run, so the call wasn't placed. Retry in a few seconds. |
+| `line_not_allowed` | ❌ | The chosen line, or the conversation's line, isn't one this session may call from. Pick one of `dialer.lines`. |
+| `line_unusable` | ❌ | The conversation's line can't place calls now. Pick another line. |
+| `line_unavailable` | ❌ | No line can place or take this call. |
+| `line_not_found` | ❌ | A line ID the session asked for doesn't exist on your account. |
+| `idempotency_key_used` | ❌ | This `idempotencyKey` already placed a call. Use a new key for a new call. |
+| `idempotency_conflict` | ❌ | This `idempotencyKey` was used for a different call (another number or line). |
+| `attempt_expired` | ✅ | The prepared call expired before it was placed. Place it again. |
+| `call_owned_elsewhere` | ❌ | The call belongs to another tab or user; only its owner can end it (`CallOwnedElsewhereError`). |
+| `invalid_state` | ❌ | The command doesn't fit the current state, such as `accept()` on a closed call or a bad option. Fix the code. |
+| `request_refused` | ❌ | iBubbl refused the request for another reason; `message` says why. |
+| `audio_blocked` | ❌ | A **warning**, not an error: the browser won't play sound yet, so the ringtone is silent. Call `dialer.enableAudio()` from a click. |
+| `unknown_error` | ❌ | Anything not listed above. The raw detail is only in the SDK's debug log. |
+
+What produces each code:
+
+| What happened | Code |
+| ------------- | ---- |
+| The voice connection's token is expired or refused | `token_unavailable` (renewal runs) |
+| The voice connection's signalling or media dropped and couldn't recover | `connection_failed` |
+| The browser denied, couldn't find, or couldn't open the microphone | `microphone_unavailable` (`detail` `denied`, `not_found` or `in_use`) |
+| The other side was busy, didn't answer or declined | not an error: the call's `closeReason` (`busy`, `no_answer`, `rejected`) |
+| Any other failure of the voice connection during a call | `call_failed` |
+| No answer from iBubbl: network error, timeout, or a server error the browser couldn't read | `connection_failed` |
+| HTTP 401 on a dialer request | `session_ended` (`token_expired` is renewed by the SDK) |
+| HTTP 4xx with an iBubbl `detail.error` | that code |
+| HTTP 429 | `rate_limited`, or `call_limit_reached` (with `retry_in_s`) |
+| HTTP 5xx | `token_unavailable` on token requests, `call_failed` on call requests |
+| Anything else | `unknown_error` |
 
 ## HTTP status mapping summary
 

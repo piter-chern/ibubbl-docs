@@ -1,0 +1,17 @@
+---
+title: "Function: refreshTokenWithRetry()"
+---
+
+> **refreshTokenWithRetry**(`deps`): `Promise`\<[`TokenHealth`](/sdk-reference/dialer-protocol/type-aliases/TokenHealth) \| `"stopped"`\>
+
+Fetches a token, retrying on `delays`. A loop, not recursion.
+
+## Parameters
+
+### deps
+
+[`TokenRefreshDeps`](/sdk-reference/dialer-protocol/type-aliases/TokenRefreshDeps)
+
+## Returns
+
+`Promise`\<[`TokenHealth`](/sdk-reference/dialer-protocol/type-aliases/TokenHealth) \| `"stopped"`\>

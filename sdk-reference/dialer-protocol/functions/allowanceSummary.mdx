@@ -1,0 +1,20 @@
+---
+title: "Function: allowanceSummary()"
+---
+
+> **allowanceSummary**(`allowance`): \{ `level`: `"warning"` \| `"stop"`; `text`: `string`; \} \| `null`
+
+The dialer's one line about the limits, or null (nothing to say, or the
+ account is in shadow: no "limit reached" in the UI then). hard on every
+ line, or a session/customer counter at its limit → a stop line; soft
+ somewhere → a heads-up.
+
+## Parameters
+
+### allowance
+
+[`CallAllowance`](/sdk-reference/dialer-protocol/type-aliases/CallAllowance) \| `null`
+
+## Returns
+
+\{ `level`: `"warning"` \| `"stop"`; `text`: `string`; \} \| `null`

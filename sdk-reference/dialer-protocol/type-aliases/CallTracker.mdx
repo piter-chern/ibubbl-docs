@@ -1,0 +1,139 @@
+---
+title: "Type Alias: CallTracker"
+---
+
+> **CallTracker** = `object`
+
+Tracks calls and posts their protocol-2 messages.
+
+## Methods
+
+### begin()
+
+> **begin**(`call`, `info`): `string`
+
+A call to report: an inbound ring (first state ringing) or a placed
+ outbound call (first state connecting). Returns its call_ref; a second
+ begin for the same call returns the same one and posts nothing.
+
+#### Parameters
+
+##### call
+
+`object` & [`CallLike`](/sdk-reference/dialer-protocol/type-aliases/CallLike)
+
+##### info
+
+[`CallInfo`](/sdk-reference/dialer-protocol/type-aliases/CallInfo)
+
+#### Returns
+
+`string`
+
+***
+
+### ids()
+
+> **ids**(`call`): \{ `callRef`: `string`; `callId`: `string` \| `null`; \} \| `null`
+
+The call's call_ref / call_id, while it is tracked.
+
+#### Parameters
+
+##### call
+
+`object`
+
+#### Returns
+
+\{ `callRef`: `string`; `callId`: `string` \| `null`; \} \| `null`
+
+***
+
+### markDeclined()
+
+> **markDeclined**(`call`): `void`
+
+#### Parameters
+
+##### call
+
+`object`
+
+#### Returns
+
+`void`
+
+***
+
+### markHangup()
+
+> **markHangup**(`call`): `void`
+
+#### Parameters
+
+##### call
+
+`object`
+
+#### Returns
+
+`void`
+
+***
+
+### hasOpened()
+
+> **hasOpened**(`call`): `boolean`
+
+#### Parameters
+
+##### call
+
+`object`
+
+#### Returns
+
+`boolean`
+
+***
+
+### end()
+
+> **end**(`call`, `forced?`, `elsewhere?`): `void`
+
+The call ended (the end paths call this after posting their own
+ messages). The closed message goes out in a microtask, so an error
+ emitted right after the end is still counted; only once. forced: the
+ dialer closes a call the voice service closed silently. elsewhere: what
+ the backend said about an inbound ring (only the first end counts).
+
+#### Parameters
+
+##### call
+
+`object`
+
+##### forced?
+
+`"call_limit_reached"` \| `"link_invalid"` \| `"link_used"` \| `"link_expired"` \| `"origin_not_allowed"` \| `"session_ended"` \| `"dialer_not_enabled"` \| `"account_inactive"` \| `"rate_limited"` \| `"token_unavailable"` \| `"microphone_unavailable"` \| `"connection_failed"` \| `"call_failed"` \| `"invalid_number"` \| `"number_not_allowed"` \| `"line_unavailable"` \| `"request_refused"` \| `"audio_blocked"` \| `"call_owned_elsewhere"` \| `"number_suppressed"` \| `"line_not_allowed"` \| `"line_unusable"` \| `"invalid_state"` \| `"session_mismatch"` \| `"idempotency_key_used"` \| `"idempotency_conflict"` \| `"attempt_expired"` \| `"token_call_limit"` \| `"token_expired"` \| `"suppression_unavailable"` \| `"line_not_found"` \| `"unknown_error"`
+
+##### elsewhere?
+
+[`RingOutcome`](/sdk-reference/dialer-protocol/type-aliases/RingOutcome)
+
+#### Returns
+
+`void`
+
+***
+
+### pending()
+
+> **pending**(): `object`[]
+
+Calls begun and not yet ending (for a silent-close sweep).
+
+#### Returns
+
+`object`[]

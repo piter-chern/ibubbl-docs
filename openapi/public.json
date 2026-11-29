@@ -4550,6 +4550,154 @@
         }
       }
     },
+    "/v1/event-feed": {
+      "get": {
+        "tags": [
+          "Event feed"
+        ],
+        "summary": "Read the event feed",
+        "description": "Read your account's call events (`call.completed`, `call.missed`, `call.voicemail`, `call.voicemail_transcribed`) in order, from a cursor, for a server that can't receive webhooks. They are the same events, IDs and payloads as the [call webhooks](/webhooks/events). `@ibubbl/dialer-server`'s `EventFeedClient` runs this loop for you.\n\nStart without `after` to read from the oldest event kept (at least 7 days), then pass each response's `next_cursor` as `after`. The cursor never skips an event, but a page can repeat one: de-duplicate by `id`. Set `wait` to long-poll: with nothing to return, the request waits up to `wait` seconds for an event, and an empty page is a normal answer.\n\nEvents lag a little behind the webhooks: an event joins the feed after its webhook is stored, and is held back while any earlier write is still in progress, so the cursor never passes an event that is about to land. That is usually under a second, and can be longer while the system is busy. The feed is best-effort: in rare failures an event is missing from it but not from the webhooks or [List calls](/api-reference/calls/list). Reconcile with List calls if you must never miss one.\n\nEach API key may make 60 requests a minute, with at most 2 long polls (`wait` above 0) open at once per account. The event feed is turned on per account: ask support.",
+        "operationId": "listEventFeed",
+        "parameters": [
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The `next_cursor` of your previous response. Leave it out to start from the oldest event kept.",
+              "title": "After"
+            },
+            "description": "The `next_cursor` of your previous response. Leave it out to start from the oldest event kept."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "description": "How many events to return, 1 to 100. Default 50.",
+              "default": 50,
+              "title": "Limit"
+            },
+            "description": "How many events to return, 1 to 100. Default 50."
+          },
+          {
+            "name": "types",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 500
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only these event types, comma-separated, for example `call.completed,call.missed`. Default: all of them. The cursor still moves past the events this filter skips.",
+              "title": "Types"
+            },
+            "description": "Only these event types, comma-separated, for example `call.completed,call.missed`. Default: all of them. The cursor still moves past the events this filter skips."
+          },
+          {
+            "name": "wait",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 25,
+              "minimum": 0,
+              "description": "Long poll: with nothing to return, wait up to this many seconds (0 to 25) for an event before answering. Default 0 (answer at once).",
+              "default": 0,
+              "title": "Wait"
+            },
+            "description": "Long poll: with nothing to return, wait up to this many seconds (0 to 25) for an event before answering. Default 0 (answer at once)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of events (possibly empty).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventFeedPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthorized`: missing, invalid or revoked API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`event_feed_not_enabled`: the event feed is not turned on for your account (ask support). `forbidden`: your account is suspended or cancelled.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "`cursor_expired`: `after` was issued more than 7 days ago, and events after it may have been deleted. Start again without `after` (and reconcile with List calls).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`invalid_cursor` (`after` is not a `next_cursor` this API returned) or `validation_error` (an unknown event type in `types`; `limit` outside 1\u2013100 or `wait` outside 0\u201325; an unknown or repeated query parameter).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`rate_limited`: more than 60 event feed requests in 60 seconds from this API key, or more than 2 long polls open at once on your account. Wait `Retry-After` seconds, then send the same request again.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/dialer/sessions": {
       "post": {
         "tags": [
@@ -4676,6 +4824,116 @@
           },
           "404": {
             "description": "`not_found`: no session with this ID on your account (also for a malformed ID).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/dialer/tokens": {
+      "post": {
+        "tags": [
+          "Dialer"
+        ],
+        "summary": "Create a dialer token",
+        "description": "Mint a 15-minute token for the `@ibubbl/dialer` SDK, so one rep can make and take calls on your iBubbl lines in your own UI. Call this **from your server** (`@ibubbl/dialer-server`'s `mintToken` does): your API key must never reach a browser. Return the response to the SDK's token provider. See [Build your own dialer](/guides/build-your-own-dialer).\n\nThe SDK asks for a new token before the current one expires or runs out of calls. Pass the `session_id` it hands you back here, so the rep stays in one session.\n\nTokens allow 30 mints a minute per account (all keys together; other requests have their own budgets). A tab refreshes about every 7.5 minutes, so that fits about 225 open tabs.\n\nThe calling SDK is turned on per account: ask support.",
+        "operationId": "createDialerToken",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DialerTokenCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Token minted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DialerToken"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthorized`: missing, invalid or revoked API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`dialer_not_enabled`: the calling SDK is not turned on for your account (ask support). `forbidden`: your account is suspended or cancelled.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`line_not_found`: a `line_ids` entry is not one of your lines.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`session_mismatch`: `session_id` names no session of yours, or one minted with other settings (leave it out to start a new session). `session_ended`: that session has ended or ends within a minute; mint without `session_id`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`invalid_line_ids` (not 1 to 20 line IDs, or one listed twice), `invalid_default_line_id` (not one of `line_ids`), `line_unavailable` (a line that is not active or not voice-enabled), `invalid_allowed_origins` (not 1 to 10 origins, a path, a wildcard, or `http://` other than localhost), `invalid_external_user_id` (not 1 to 128 characters), `invalid_ttl` (not 300 to 86400) or `validation_error` (a missing or mistyped field, or a field this endpoint doesn't take).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`rate_limited`: more than 30 dialer tokens in 60 seconds from your account (all keys count together; other requests have their own budgets). Wait `Retry-After` seconds, then send the same request again.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`call_limits_unavailable`: your calling limits couldn't be checked. Nothing was minted; try again in a few seconds.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5386,6 +5644,247 @@
           }
         ]
       },
+      "DialerToken": {
+        "properties": {
+          "token": {
+            "type": "string",
+            "title": "Token",
+            "description": "The credential for your front-end: return this whole response from your token provider and the SDK sends `token` to iBubbl. It works until `expires_at` and for up to `max_calls_per_token` calls; the SDK asks for a new one before either runs out. Don't log or store it."
+          },
+          "session_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Session Id",
+            "description": "The session this token belongs to. Pass it back as `session_id` on the next mint for this rep."
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires At",
+            "description": "When this token stops working: 15 minutes after it was minted, or the session's end if sooner."
+          },
+          "session_expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Session Expires At",
+            "description": "When the session ends. After that, mint without `session_id` to start a new one."
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/DialerTokenLine"
+            },
+            "type": "array",
+            "title": "Lines",
+            "description": "The lines this token may call from, in the order of `line_ids`."
+          },
+          "default_line_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Default Line Id",
+            "description": "The session's default line."
+          },
+          "inbound": {
+            "type": "boolean",
+            "title": "Inbound",
+            "description": "Whether this session rings for incoming calls."
+          },
+          "max_calls_per_token": {
+            "type": "integer",
+            "title": "Max Calls Per Token",
+            "description": "How many calls one token may start."
+          },
+          "play_incoming_ringtone": {
+            "type": "boolean",
+            "title": "Play Incoming Ringtone",
+            "description": "The session's stored ringtone setting."
+          },
+          "debug_log": {
+            "type": "boolean",
+            "title": "Debug Log",
+            "description": "The session's stored debug-log setting."
+          },
+          "allowance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CallAllowance"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Your outbound calling limits and how much of each is used, as this token is minted. `null` when they couldn't be read in time; the token works either way. A mint is never refused for limits: a call over a limit is refused when it starts."
+          }
+        },
+        "type": "object",
+        "required": [
+          "token",
+          "session_id",
+          "expires_at",
+          "session_expires_at",
+          "lines",
+          "default_line_id",
+          "inbound",
+          "max_calls_per_token",
+          "play_incoming_ringtone",
+          "debug_log",
+          "allowance"
+        ],
+        "title": "DialerToken",
+        "example": {
+          "token": "t_9b2e4c1a-6f3d-4e8b-a7c5-2d1e0f9a8b7c.xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "session_id": "3f1c9a2e-5b7d-4c8e-9f0a-1b2c3d4e5f6a",
+          "expires_at": "2026-11-29T15:15:00.000000Z",
+          "session_expires_at": "2026-11-29T23:00:00.000000Z",
+          "lines": [
+            {
+              "id": "7d0c1f6e-2b8a-4c3d-9e5f-0a1b2c3d4e5f",
+              "number": "+12125550100"
+            }
+          ],
+          "default_line_id": "7d0c1f6e-2b8a-4c3d-9e5f-0a1b2c3d4e5f",
+          "inbound": true,
+          "max_calls_per_token": 10,
+          "play_incoming_ringtone": true,
+          "debug_log": false,
+          "allowance": null
+        }
+      },
+      "DialerTokenCreate": {
+        "properties": {
+          "line_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Line Ids",
+            "description": "The lines this rep may call from: 1 to 20 IDs of your active, voice-enabled lines, each listed once."
+          },
+          "default_line_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default Line Id",
+            "description": "The line a call uses when nothing else decides it (no `lineId`, and no conversation with the contact yet). One of `line_ids`; leave it out for the first of `line_ids`."
+          },
+          "external_user_id": {
+            "type": "string",
+            "title": "External User Id",
+            "description": "Your own ID for the rep, 1 to 128 characters. iBubbl stores it with the session and its calls (`external_user_id` on a call) and does not interpret it. Send an opaque ID, not an email address or a name."
+          },
+          "allowed_origins": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Allowed Origins",
+            "description": "The origins (scheme, host and port, no path) of the pages that will run the SDK, 1 to 10. `https://` origins only, except `http://localhost` and `http://127.0.0.1` for development. Requests with the token from any other site are refused."
+          },
+          "inbound": {
+            "type": "boolean",
+            "title": "Inbound",
+            "description": "Whether this rep's dialer rings for incoming calls. Leave it out for `true`. An incoming call to any of your lines rings every dialer with `inbound` on and every open dashboard tab of your account; the first to answer takes it.",
+            "default": true
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id",
+            "description": "The `session_id` of an earlier token for the same rep. Pass it on every refresh (the SDK hands it to your token provider): the session, and its per-session call limits, carry on. It is reused only when the API key, `external_user_id`, `line_ids`, `allowed_origins`, `inbound` and (when sent) `default_line_id` all match the session's; otherwise `409 session_mismatch`. Leave it out to start a new session."
+          },
+          "ttl_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ttl Seconds",
+            "description": "How long a new session lasts, 300 to 86400 seconds. Leave it out for 28800 (8 hours). A reused session keeps its own end; each token lasts at most 15 minutes and never past the session's end."
+          },
+          "play_incoming_ringtone": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Play Incoming Ringtone",
+            "description": "Stored with a new session and returned on every token (leave it out for `true`). The `@ibubbl/dialer` SDK takes this setting from its own `playIncomingRingtone` option instead."
+          },
+          "debug_log": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Debug Log",
+            "description": "Stored with a new session and returned on every token (leave it out for `false`). The `@ibubbl/dialer` SDK takes this setting from its own `debugLog` option instead."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "line_ids",
+          "external_user_id",
+          "allowed_origins"
+        ],
+        "title": "DialerTokenCreate",
+        "description": "A dialer token for one rep. Fields not listed here are rejected with `422 validation_error`.",
+        "examples": [
+          {
+            "allowed_origins": [
+              "https://crm.example.com"
+            ],
+            "external_user_id": "user_8231",
+            "line_ids": [
+              "7d0c1f6e-2b8a-4c3d-9e5f-0a1b2c3d4e5f"
+            ]
+          }
+        ]
+      },
+      "DialerTokenLine": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id",
+            "description": "The line's ID."
+          },
+          "number": {
+            "type": "string",
+            "title": "Number",
+            "description": "The line's phone number (E.164), the caller ID its calls show."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "number"
+        ],
+        "title": "DialerTokenLine",
+        "description": "One line the token may call from."
+      },
       "EventAck": {
         "properties": {
           "received": {
@@ -5415,6 +5914,91 @@
           "received": true,
           "runs_started": 1
         }
+      },
+      "EventFeedPage": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/FeedEvent"
+            },
+            "type": "array",
+            "title": "Data",
+            "description": "Up to `limit` events, in feed order. Empty when nothing new arrived within `wait`."
+          },
+          "next_cursor": {
+            "type": "string",
+            "title": "Next Cursor",
+            "description": "Pass it as `after` on your next request, also after an empty page. Never null. Store it only after you have handled `data`."
+          },
+          "has_more": {
+            "type": "boolean",
+            "title": "Has More",
+            "description": "Whether more events are ready now. If true, request again at once with `next_cursor`."
+          }
+        },
+        "type": "object",
+        "required": [
+          "data",
+          "next_cursor",
+          "has_more"
+        ],
+        "title": "EventFeedPage",
+        "description": "A page of the event feed, oldest event first."
+      },
+      "FeedEvent": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "The event's ID (`evt_\u2026`), the same as the webhook's. De-duplicate by it: a page can repeat an event you already have, and a client using both the feed and webhooks can match them.",
+            "examples": [
+              "evt_9c41e7a2-3b6d-5f08-8e1c-4d2a7b9f0e35"
+            ]
+          },
+          "sequence": {
+            "type": "integer",
+            "title": "Sequence",
+            "description": "The order the event was stored in. It is NOT the feed's order: an event stored late can come after events with a larger `sequence`. Don't sort, compare or de-duplicate by it.",
+            "examples": [
+              1042
+            ]
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "call.completed",
+              "call.missed",
+              "call.voicemail",
+              "call.voicemail_transcribed"
+            ],
+            "title": "Type",
+            "description": "The event type, as in the webhook catalog."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At",
+            "description": "When the event fired."
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Call"
+              }
+            ],
+            "description": "The call as it was when the event fired, shaped as `GET /v1/calls/{call_id}` returns it."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "sequence",
+          "type",
+          "created_at",
+          "data"
+        ],
+        "title": "FeedEvent",
+        "description": "One event: the same event, `id` and `data` as the webhook of the same type."
       },
       "Line": {
         "properties": {
@@ -8684,6 +9268,9 @@
     },
     {
       "name": "Webhooks"
+    },
+    {
+      "name": "Event feed"
     },
     {
       "name": "Inbound events"

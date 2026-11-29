@@ -1,0 +1,55 @@
+---
+title: "Type Alias: LinePreview"
+---
+
+> **LinePreview** = `object`
+
+Which line a call would use, and why (conversationLineFor()).
+
+## Properties
+
+### line
+
+> `readonly` **line**: \{ `id`: `string`; `number`: `string` \| `null`; \} \| `null`
+
+The line a call with no lineId would dial from, or null (see `reason`).
+
+***
+
+### usable
+
+> `readonly` **usable**: `boolean`
+
+***
+
+### reason
+
+> `readonly` **reason**: `string` \| `null`
+
+`line_not_allowed` or `line_unusable` when `line` is null.
+
+***
+
+### candidate
+
+> `readonly` **candidate**: `Readonly`\<`Record`\<`string`, `unknown`\>\> \| `null`
+
+A line to offer instead, when there is one.
+
+***
+
+### conversationLine
+
+> `readonly` **conversationLine**: [`PreviewLine`](/sdk-reference/dialer/type-aliases/PreviewLine) \| `null`
+
+***
+
+### textingLine
+
+> `readonly` **textingLine**: [`PreviewLine`](/sdk-reference/dialer/type-aliases/PreviewLine) \| `null`
+
+***
+
+### defaultLine
+
+> `readonly` **defaultLine**: [`PreviewLine`](/sdk-reference/dialer/type-aliases/PreviewLine) \| `null`

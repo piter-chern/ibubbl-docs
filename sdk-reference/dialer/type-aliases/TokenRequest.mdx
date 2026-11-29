@@ -1,0 +1,23 @@
+---
+title: "Type Alias: TokenRequest"
+---
+
+> **TokenRequest** = `object`
+
+What your tokenProvider is called with.
+
+## Properties
+
+### sessionId
+
+> `readonly` **sessionId**: `string` \| `null`
+
+The session to reuse (pass it to your server; null on a fresh start).
+
+***
+
+### reason
+
+> `readonly` **reason**: [`TokenRequestReason`](/sdk-reference/dialer-protocol/type-aliases/TokenRequestReason)
+
+Why a token is needed.

@@ -1,0 +1,149 @@
+---
+title: "Class: CallLimitReachedError"
+---
+
+A call over one of the account's calling limits.
+
+## Extends
+
+- [`DialerError`](/sdk-reference/dialer/classes/DialerError)
+
+## Constructors
+
+### Constructor
+
+> **new CallLimitReachedError**(`message`, `detail`, `retryAfterMs`, `extras?`): `CallLimitReachedError`
+
+From the backend's call_limit_reached refusal.
+
+#### Parameters
+
+##### message
+
+`string`
+
+##### detail
+
+`Readonly`\<`Record`\<`string`, `unknown`\>\> \| `null`
+
+##### retryAfterMs
+
+`number` \| `null`
+
+##### extras?
+
+###### status?
+
+`number` \| `null`
+
+###### requestId?
+
+`string` \| `null`
+
+#### Returns
+
+`CallLimitReachedError`
+
+#### Overrides
+
+[`DialerError`](/sdk-reference/dialer/classes/DialerError).[`constructor`](/sdk-reference/dialer/classes/DialerError#constructor)
+
+## Properties
+
+### code
+
+> `readonly` **code**: `"call_limit_reached"` \| `"link_invalid"` \| `"link_used"` \| `"link_expired"` \| `"origin_not_allowed"` \| `"session_ended"` \| `"dialer_not_enabled"` \| `"account_inactive"` \| `"rate_limited"` \| `"token_unavailable"` \| `"microphone_unavailable"` \| `"connection_failed"` \| `"call_failed"` \| `"invalid_number"` \| `"number_not_allowed"` \| `"line_unavailable"` \| `"request_refused"` \| `"audio_blocked"` \| `"call_owned_elsewhere"` \| `"number_suppressed"` \| `"line_not_allowed"` \| `"line_unusable"` \| `"invalid_state"` \| `"session_mismatch"` \| `"idempotency_key_used"` \| `"idempotency_conflict"` \| `"attempt_expired"` \| `"token_call_limit"` \| `"token_expired"` \| `"suppression_unavailable"` \| `"line_not_found"` \| `"unknown_error"`
+
+The stable code, e.g. `invalid_state`, `line_not_allowed`, `call_limit_reached`.
+
+#### Inherited from
+
+[`DialerError`](/sdk-reference/dialer/classes/DialerError).[`code`](/sdk-reference/dialer/classes/DialerError#code)
+
+***
+
+### retryable
+
+> `readonly` **retryable**: `boolean`
+
+Whether trying the same thing again later can work.
+
+#### Inherited from
+
+[`DialerError`](/sdk-reference/dialer/classes/DialerError).[`retryable`](/sdk-reference/dialer/classes/DialerError#retryable)
+
+***
+
+### status
+
+> `readonly` **status**: `number` \| `undefined`
+
+The HTTP status of the backend refusal, when there was one.
+
+#### Inherited from
+
+[`DialerError`](/sdk-reference/dialer/classes/DialerError).[`status`](/sdk-reference/dialer/classes/DialerError#status)
+
+***
+
+### requestId
+
+> `readonly` **requestId**: `string` \| `undefined`
+
+The backend's request id (X-Request-Id), for support.
+
+#### Inherited from
+
+[`DialerError`](/sdk-reference/dialer/classes/DialerError).[`requestId`](/sdk-reference/dialer/classes/DialerError#requestid)
+
+***
+
+### detail
+
+> `readonly` **detail**: `Readonly`\<`Record`\<`string`, `unknown`\>\> \| `undefined`
+
+The backend's `detail` object, when it sent one.
+
+#### Inherited from
+
+[`DialerError`](/sdk-reference/dialer/classes/DialerError).[`detail`](/sdk-reference/dialer/classes/DialerError#detail)
+
+***
+
+### limit
+
+> `readonly` **limit**: `string` \| `null`
+
+Which limit (the backend's name for it), when known.
+
+***
+
+### exceeded
+
+> `readonly` **exceeded**: `number` \| `null`
+
+By how much it was exceeded, when known.
+
+***
+
+### retryAt
+
+> `readonly` **retryAt**: `string` \| `null`
+
+When the reported limit frees up (ISO 8601), when known.
+
+***
+
+### retryInS
+
+> `readonly` **retryInS**: `number` \| `null`
+
+Seconds until the reported limit frees up, when known.
+
+***
+
+### allowance
+
+> `readonly` **allowance**: [`CallAllowance`](/sdk-reference/dialer/type-aliases/CallAllowance) \| `null`
+
+The limits after the refusal, when the backend sent them.

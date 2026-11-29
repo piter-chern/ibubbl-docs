@@ -1,0 +1,148 @@
+---
+title: 'Create a dialer token'
+openapi: 'POST /v1/dialer/tokens'
+---
+
+### Create a dialer token
+
+**Method:** `POST` | **Endpoint:** `/v1/dialer/tokens`
+
+**Description:** Mint a 15-minute token for the [calling SDK](/guides/build-your-own-dialer) in your own front-end, for one of your users. Call this from your server, inside the endpoint your page's `tokenProvider` calls, and return the answer to the page unchanged: your API key must never reach a browser. `mintToken()` in `@ibubbl/dialer-server` makes this call for you. The calling SDK is turned on per account: ask [support](mailto:support@ibubbl.com).
+
+Each token belongs to a **dialer session**, which holds the lines, origins and user the token was minted for and lasts 8 hours by default. Pass the page's `session_id` back on each refresh so the session, and its per-session call limits, carry on. The mint never refuses because of [calling limits](/guides/embed-the-dialer#calling-limits): it returns them in `allowance`, and a call over one is refused when it starts.
+
+**Authentication:** API key in the `Authorization` header: `Authorization: Bearer ib_pk_<64 hex>`. Create keys in the dashboard under **Settings → API access**.
+
+**Rate limit:** 30 tokens a minute per account, all API keys together (a budget of its own). An open tab mints about every 7.5 minutes, which leaves room for about 225 tabs.
+
+#### Request Body
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `line_ids` | array of strings (UUID) | Yes | The lines this session may call from, 1 to 20, each listed once, from [List lines](/api-reference/lines/list). Each must be one of yours that can make calls. |
+| `default_line_id` | string (UUID) | No | One of `line_ids`: the line a call uses when nothing else decides it. Default: the first of `line_ids`. |
+| `external_user_id` | string | Yes | Your own ID for the user, 1 to 128 characters. Send an opaque ID (such as your database ID), never an email or a name: iBubbl stores it with every call the session places or answers and returns it in [List calls](/api-reference/calls/list), the `call.*` webhooks and the [event feed](/api-reference/event-feed/list). |
+| `allowed_origins` | array of strings | Yes | The origins (scheme, host and port, no path) of the pages that run the SDK, 1 to 10, such as `https://app.example.com`. `https://` only, except `http://localhost` and `http://127.0.0.1` for development. Requests with the token from any other origin are refused. |
+| `inbound` | boolean | No | Whether calls to your lines ring in this session. Default `true`. |
+| `session_id` | string (UUID) | No | The session to continue: the `sessionId` the page passed to your `tokenProvider`. Reused only when the API key, `external_user_id`, `line_ids`, `default_line_id` (when you send it), `allowed_origins` and `inbound` are all the same as when the session started; otherwise `409 session_mismatch`. Leave it out to start a new session. |
+| `ttl_seconds` | integer | No | How long a **new** session lasts, 300 to 86400 seconds. Default 28800 (8 hours). A continued session keeps its own end. |
+| `play_incoming_ringtone` | boolean | No | Stored with a new session and returned on every token. Default `true`. The SDK ignores it: set the `playIncomingRingtone` option of `new Dialer()` instead. |
+| `debug_log` | boolean | No | Stored with a new session and returned on every token. Default `false`. The SDK ignores it: set the `debugLog` option of `new Dialer()` instead. |
+
+Fields not listed above are rejected with `422 validation_error`.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST https://api.ibubbl.com/v1/dialer/tokens \
+  -H "Authorization: Bearer $IBUBBL_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "line_ids": ["0c6f3e9a-2b1d-4f5e-8a7c-9d0e1f2a3b4c"],
+    "external_user_id": "user_8231",
+    "allowed_origins": ["https://app.example.com"],
+    "session_id": "7a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d"
+  }'
+```
+
+```typescript TypeScript
+import { mintToken } from '@ibubbl/dialer-server'
+
+// Inside your POST /api/ibubbl-token handler; req.body.sessionId comes from the page.
+const token = await mintToken({
+  line_ids: ['0c6f3e9a-2b1d-4f5e-8a7c-9d0e1f2a3b4c'],
+  external_user_id: 'user_8231',
+  allowed_origins: ['https://app.example.com'],
+  ...(req.body.sessionId ? { session_id: req.body.sessionId } : {}),
+}, { apiKey: process.env.IBUBBL_API_KEY! })
+
+res.json(token) // the page's tokenProvider resolves to this, unchanged
+```
+
+```python Python
+import os
+
+import requests
+
+res = requests.post(
+    "https://api.ibubbl.com/v1/dialer/tokens",
+    headers={"Authorization": f"Bearer {os.environ['IBUBBL_API_KEY']}"},
+    json={
+        "line_ids": ["0c6f3e9a-2b1d-4f5e-8a7c-9d0e1f2a3b4c"],
+        "external_user_id": "user_8231",
+        "allowed_origins": ["https://app.example.com"],
+    },
+    timeout=10,
+)
+data = res.json()
+if not res.ok:
+    raise RuntimeError(f"{res.status_code} {data['detail']['error']}")
+# Return data to the page unchanged. Don't log data["token"]: it is a credential.
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201 Created
+{
+  "token": "t_5e8f0a1b-2c3d-4e5f-9a8b-7c6d5e4f3a2b.Zm9yLWRvY3Mtb25seS1ub3QtYS1yZWFsLXRva2VuLTAw",
+  "session_id": "7a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+  "expires_at": "2026-11-28T15:15:00.000000Z",
+  "session_expires_at": "2026-11-28T23:00:00.000000Z",
+  "lines": [{ "id": "0c6f3e9a-2b1d-4f5e-8a7c-9d0e1f2a3b4c", "number": "+12125550100" }],
+  "default_line_id": "0c6f3e9a-2b1d-4f5e-8a7c-9d0e1f2a3b4c",
+  "inbound": true,
+  "max_calls_per_token": 10,
+  "play_incoming_ringtone": true,
+  "debug_log": false,
+  "allowance": null
+}
+```
+
+```json 409 Conflict
+{
+  "detail": {
+    "error": "session_mismatch",
+    "message": "session_id names a session minted with other settings; leave it out to start a new session."
+  }
+}
+```
+
+</ResponseExample>
+
+#### Responses
+**201 Created**
+
+- `token`: the dialer credential for the browser, valid 15 minutes (never past the session's end). Hand it to the page; don't log or store it.
+- `session_id`: the session, new or continued. The SDK passes it back to your `tokenProvider` on each refresh.
+- `expires_at`: when `token` expires. `session_expires_at`: when the session ends.
+- `lines`: the session's lines with their numbers, in the order you sent them. `default_line_id`: the default line.
+- `inbound`: whether calls to your lines ring in this session.
+- `max_calls_per_token`: how many calls one token may place (10). The SDK mints again before the next.
+- `play_incoming_ringtone`, `debug_log`: the session's stored settings (a continued session reports its own). The SDK uses its own options instead.
+- `allowance`: your outbound calling limits and how much of each is used (`mode`, `resets_at`, and the session's, account's and each line's `{ used, limit }` counters, as on [Create a dialer session](/api-reference/dialer/create-session)), or `null` when iBubbl couldn't read them in time. The token works either way.
+
+**401 Unauthorized**: `unauthorized`, a missing, malformed or revoked API key.
+
+**403 Forbidden**
+- `dialer_not_enabled`: the calling SDK isn't turned on for your account. Ask [support](mailto:support@ibubbl.com).
+- `forbidden`: your account is suspended or cancelled.
+
+**404 Not Found**: `line_not_found`, a line in `line_ids` isn't one of yours (another account's line is answered the same way). The `message` names it.
+
+**409 Conflict**
+- `session_mismatch`: `session_id` names a session minted with other settings, or no session of yours. Mint again without `session_id`.
+- `session_ended`: the session ended (it expired, is within a minute of its end, or was ended). Mint again without `session_id`.
+
+**422 Unprocessable Entity**
+- `invalid_line_ids`: `line_ids` isn't 1 to 20 line IDs, or lists one twice.
+- `invalid_default_line_id`: `default_line_id` isn't one of `line_ids`.
+- `line_unavailable`: a line in `line_ids` can't make calls (it isn't active, or calling isn't turned on for it). The `message` names it.
+- `invalid_allowed_origins`: `allowed_origins` isn't 1 to 10 origins, or one has a path, a wildcard, credentials, or `http://` on a host other than `localhost` or `127.0.0.1`. The `message` names the value.
+- `invalid_external_user_id`: `external_user_id` isn't 1 to 128 characters.
+- `invalid_ttl`: `ttl_seconds` isn't 300 to 86400.
+- `validation_error`: a required field is missing, a field has the wrong type (booleans must be JSON booleans and `ttl_seconds` a JSON integer, not strings), or the body has a field this endpoint doesn't take.
+
+**429 Too Many Requests**: `rate_limited`, more than 30 tokens in a minute from your account. Wait `Retry-After` seconds, then mint again.
+
+**503 Service Unavailable**: `call_limits_unavailable`, iBubbl couldn't check your account's calling setup just now. Retry after a few seconds.

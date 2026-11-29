@@ -1,0 +1,352 @@
+---
+title: "Class: Call"
+---
+
+One call, inbound or outbound. Get it from `dialer.call()`, the `incoming` event or `dialer.activeCall`.
+
+## Accessors
+
+### id
+
+#### Get Signature
+
+> **get** **id**(): `string` \| `null`
+
+The backend's calls.id (the same id as /v1/calls, call.* webhooks and the event feed); null until known.
+
+##### Returns
+
+`string` \| `null`
+
+***
+
+### direction
+
+#### Get Signature
+
+> **get** **direction**(): [`CallDirection`](/sdk-reference/dialer/type-aliases/CallDirection)
+
+inbound or outbound.
+
+##### Returns
+
+[`CallDirection`](/sdk-reference/dialer/type-aliases/CallDirection)
+
+***
+
+### remoteNumber
+
+#### Get Signature
+
+> **get** **remoteNumber**(): `string`
+
+The other party's number (E.164).
+
+##### Returns
+
+`string`
+
+***
+
+### contactName
+
+#### Get Signature
+
+> **get** **contactName**(): `string` \| `null`
+
+The contact's name when iBubbl knows it (inbound: filled a moment after `incoming`).
+
+##### Returns
+
+`string` \| `null`
+
+***
+
+### lineId
+
+#### Get Signature
+
+> **get** **lineId**(): `string` \| `null`
+
+The iBubbl line the call is on (inbound: filled a moment after `incoming`).
+
+##### Returns
+
+`string` \| `null`
+
+***
+
+### lineNumber
+
+#### Get Signature
+
+> **get** **lineNumber**(): `string` \| `null`
+
+The line's number.
+
+##### Returns
+
+`string` \| `null`
+
+***
+
+### state
+
+#### Get Signature
+
+> **get** **state**(): [`CallState`](/sdk-reference/dialer/type-aliases/CallState)
+
+connecting, ringing, open, reconnecting or closed.
+
+##### Returns
+
+[`CallState`](/sdk-reference/dialer/type-aliases/CallState)
+
+***
+
+### closeReason
+
+#### Get Signature
+
+> **get** **closeReason**(): [`CloseReason`](/sdk-reference/dialer/type-aliases/CloseReason) \| `null`
+
+Why it closed (null until closed).
+
+##### Returns
+
+[`CloseReason`](/sdk-reference/dialer/type-aliases/CloseReason) \| `null`
+
+***
+
+### ownedHere
+
+#### Get Signature
+
+> **get** **ownedHere**(): `boolean`
+
+True: this dialer owns the call (see `dialer.liveCalls` for calls elsewhere).
+
+##### Returns
+
+`boolean`
+
+***
+
+### muted
+
+#### Get Signature
+
+> **get** **muted**(): `boolean`
+
+Whether the microphone is muted.
+
+##### Returns
+
+`boolean`
+
+***
+
+### warnings
+
+#### Get Signature
+
+> **get** **warnings**(): readonly `string`[]
+
+Warnings raised and not yet cleared.
+
+##### Returns
+
+readonly `string`[]
+
+## Methods
+
+### getSnapshot()
+
+> **getSnapshot**(): [`CallSnapshot`](/sdk-reference/dialer/type-aliases/CallSnapshot)
+
+This call's snapshot (the same object until something changes).
+
+#### Returns
+
+[`CallSnapshot`](/sdk-reference/dialer/type-aliases/CallSnapshot)
+
+***
+
+### accept()
+
+> **accept**(): `void`
+
+Answers an incoming call. Audio plays without a click (remote audio is
+allowed once the microphone is captured), so this never throws
+AudioBlockedError.
+
+#### Returns
+
+`void`
+
+#### Example
+
+```ts
+dialer.on('incoming', (call) => {
+  answerButton.onclick = () => call.accept()
+})
+```
+
+***
+
+### ignore()
+
+> **ignore**(): `void`
+
+Stops an incoming call ringing here only; it keeps ringing everywhere else.
+
+#### Returns
+
+`void`
+
+***
+
+### hangup()
+
+> **hangup**(): `void`
+
+Hangs up (or, while ringing in, declines here). Safe to call twice: the
+second call does nothing.
+
+#### Returns
+
+`void`
+
+#### Example
+
+```ts
+hangUpButton.onclick = () => call.hangup()
+call.on('closed', ({ reason }) => console.log('ended:', reason))
+```
+
+***
+
+### mute()
+
+> **mute**(`muted?`): `void`
+
+Mutes (true, the default) or unmutes the microphone. Only while the call is open.
+
+#### Parameters
+
+##### muted?
+
+`boolean` = `true`
+
+#### Returns
+
+`void`
+
+#### Example
+
+```ts
+muteButton.onclick = () => call.mute(!call.muted)
+call.on('mute', (muted) => { muteButton.textContent = muted ? 'Unmute' : 'Mute' })
+```
+
+***
+
+### sendDigits()
+
+> **sendDigits**(`digits`): `void`
+
+Sends DTMF digits (0-9, *, #, w for a pause). Only while the call is open.
+
+#### Parameters
+
+##### digits
+
+`string`
+
+#### Returns
+
+`void`
+
+***
+
+### on()
+
+> **on**\<`K`\>(`event`, `listener`): () => `void`
+
+Adds a listener; returns a function that removes it.
+
+#### Type Parameters
+
+##### K
+
+`K` *extends* keyof [`CallEvents`](/sdk-reference/dialer/type-aliases/CallEvents)
+
+#### Parameters
+
+##### event
+
+`K`
+
+##### listener
+
+(...`args`) => `void`
+
+#### Returns
+
+() => `void`
+
+***
+
+### once()
+
+> **once**\<`K`\>(`event`, `listener`): () => `void`
+
+Adds a listener that runs once.
+
+#### Type Parameters
+
+##### K
+
+`K` *extends* keyof [`CallEvents`](/sdk-reference/dialer/type-aliases/CallEvents)
+
+#### Parameters
+
+##### event
+
+`K`
+
+##### listener
+
+(...`args`) => `void`
+
+#### Returns
+
+() => `void`
+
+***
+
+### off()
+
+> **off**\<`K`\>(`event`, `listener`): `void`
+
+Removes a listener.
+
+#### Type Parameters
+
+##### K
+
+`K` *extends* keyof [`CallEvents`](/sdk-reference/dialer/type-aliases/CallEvents)
+
+#### Parameters
+
+##### event
+
+`K`
+
+##### listener
+
+(...`args`) => `void`
+
+#### Returns
+
+`void`

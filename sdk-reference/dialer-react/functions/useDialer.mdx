@@ -1,0 +1,28 @@
+---
+title: "Function: useDialer()"
+---
+
+> **useDialer**(): [`DialerState`](/sdk-reference/dialer-react/type-aliases/DialerState)
+
+The provider's Dialer and its current snapshot. The component re-renders
+when the snapshot changes, and only then. Use it inside `<DialerProvider>`.
+
+## Returns
+
+[`DialerState`](/sdk-reference/dialer-react/type-aliases/DialerState)
+
+## Example
+
+```ts
+function DialerBar() {
+  const { dialer, snapshot, activeCall, incomingCalls } = useDialer()
+  if (!dialer || !snapshot) return null
+  if (!snapshot.isReady) return <button onClick={() => dialer.start()}>Go online</button>
+  return (
+    <>
+      {incomingCalls.map((c, i) => <button key={i} onClick={() => c.accept()}>Answer {c.remoteNumber}</button>)}
+      {activeCall && <button onClick={() => activeCall.hangup()}>Hang up</button>}
+    </>
+  )
+}
+```

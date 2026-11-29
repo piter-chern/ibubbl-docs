@@ -1,0 +1,34 @@
+---
+title: "@ibubbl/dialer-server"
+---
+
+Server-only helpers for the iBubbl dialer: `mintToken()` for your page's
+tokenProvider endpoint, and `EventFeedClient` for the ordered call event
+feed. Both use your API key: never import this package in a browser (a
+browser bundle gets a stub that throws).
+
+## Classes
+
+- [EventFeedClient](/sdk-reference/dialer-server/classes/EventFeedClient)
+- [IbubblApiError](/sdk-reference/dialer-server/classes/IbubblApiError)
+
+## Type Aliases
+
+- [MintTokenRequest](/sdk-reference/dialer-server/type-aliases/MintTokenRequest)
+- [MintTokenResponse](/sdk-reference/dialer-server/type-aliases/MintTokenResponse)
+- [FeedEventType](/sdk-reference/dialer-server/type-aliases/FeedEventType)
+- [FeedEvent](/sdk-reference/dialer-server/type-aliases/FeedEvent)
+- [FeedPage](/sdk-reference/dialer-server/type-aliases/FeedPage)
+- [EventFeedOptions](/sdk-reference/dialer-server/type-aliases/EventFeedOptions)
+- [FetchFunction](/sdk-reference/dialer-server/type-aliases/FetchFunction)
+- [ServerOptions](/sdk-reference/dialer-server/type-aliases/ServerOptions)
+- [MintTokenOptions](/sdk-reference/dialer-server/type-aliases/MintTokenOptions)
+
+## Variables
+
+- [FEED\_EVENT\_TYPES](/sdk-reference/dialer-server/variables/FEED_EVENT_TYPES)
+- [DEFAULT\_API\_BASE\_URL](/sdk-reference/dialer-server/variables/DEFAULT_API_BASE_URL)
+
+## Functions
+
+- [mintToken](/sdk-reference/dialer-server/functions/mintToken)

@@ -1,0 +1,97 @@
+---
+title: "Type Alias: CallSnapshot"
+---
+
+> **CallSnapshot** = `object`
+
+One call, as the app sees it.
+
+## Properties
+
+### id
+
+> `readonly` **id**: `string` \| `null`
+
+The backend's calls.id (/v1/calls, call.* webhooks, the event feed); null until known.
+
+***
+
+### ref
+
+> `readonly` **ref**: `string`
+
+The SDK's own per-call id.
+
+***
+
+### direction
+
+> `readonly` **direction**: [`CallDirection`](/sdk-reference/dialer/type-aliases/CallDirection)
+
+***
+
+### remoteNumber
+
+> `readonly` **remoteNumber**: `string`
+
+The other party's number (E.164).
+
+***
+
+### contactName
+
+> `readonly` **contactName**: `string` \| `null`
+
+The contact's name, when the backend knows it (inbound: a moment after `incoming`).
+
+***
+
+### lineId
+
+> `readonly` **lineId**: `string` \| `null`
+
+***
+
+### lineNumber
+
+> `readonly` **lineNumber**: `string` \| `null`
+
+***
+
+### state
+
+> `readonly` **state**: [`CallState`](/sdk-reference/dialer/type-aliases/CallState)
+
+***
+
+### closeReason
+
+> `readonly` **closeReason**: [`CloseReason`](/sdk-reference/dialer/type-aliases/CloseReason) \| `null`
+
+***
+
+### closeError
+
+> `readonly` **closeError**: [`DialerErrorInfo`](/sdk-reference/dialer-protocol/type-aliases/DialerErrorInfo) \| `null`
+
+***
+
+### muted
+
+> `readonly` **muted**: `boolean`
+
+***
+
+### ownedHere
+
+> `readonly` **ownedHere**: `boolean`
+
+Always true for a call in this dialer: it is the owner.
+
+***
+
+### warnings
+
+> `readonly` **warnings**: readonly `string`[]
+
+Warnings raised and not yet cleared.

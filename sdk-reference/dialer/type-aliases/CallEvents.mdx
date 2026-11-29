@@ -1,0 +1,79 @@
+---
+title: "Type Alias: CallEvents"
+---
+
+> **CallEvents** = `object`
+
+Call events and their listener arguments.
+
+## Properties
+
+### state
+
+> **state**: \[`state`: [`CallState`](/sdk-reference/dialer/type-aliases/CallState), `previous`: [`CallState`](/sdk-reference/dialer/type-aliases/CallState) \| `null`\]
+
+The public state changed.
+
+***
+
+### accepted
+
+> **accepted**: \[\]
+
+The call was answered (ringing → open).
+
+***
+
+### reconnecting
+
+> **reconnecting**: \[\]
+
+Media or signalling dropped; the call is recovering.
+
+***
+
+### reconnected
+
+> **reconnected**: \[\]
+
+Recovered (reconnecting → open).
+
+***
+
+### closed
+
+> **closed**: \[`info`: [`CallClosedInfo`](/sdk-reference/dialer/type-aliases/CallClosedInfo)\]
+
+The call is over: exactly once, with one reason.
+
+***
+
+### mute
+
+> **mute**: \[`muted`: `boolean`\]
+
+Mute changed.
+
+***
+
+### warning
+
+> **warning**: \[`warning`: `string`\]
+
+A quality or device warning started (e.g. `high-jitter`, `input_device_lost`, `no_audio`).
+
+***
+
+### warningCleared
+
+> **warningCleared**: \[`warning`: `string`\]
+
+A warning ended.
+
+***
+
+### error
+
+> **error**: \[`error`: [`DialerError`](/sdk-reference/dialer/classes/DialerError)\]
+
+Something went wrong; an error alone never ends an answered call.

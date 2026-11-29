@@ -1,0 +1,39 @@
+---
+title: "Type Alias: FeedEvent"
+---
+
+> **FeedEvent** = `object`
+
+One event: the same id and payload as the matching webhook.
+
+## Properties
+
+### id
+
+> `readonly` **id**: `string`
+
+The webhook's `evt_…` id. De-duplicate by this (also across webhooks and the feed).
+
+***
+
+### type
+
+> `readonly` **type**: [`FeedEventType`](/sdk-reference/dialer-server/type-aliases/FeedEventType)
+
+The event type.
+
+***
+
+### created\_at
+
+> `readonly` **created\_at**: `string`
+
+When the event was created (ISO 8601).
+
+***
+
+### data
+
+> `readonly` **data**: `Readonly`\<`Record`\<`string`, `unknown`\>\>
+
+The public Call (as GET /v1/calls/\{id\} returns it) when the event fired.

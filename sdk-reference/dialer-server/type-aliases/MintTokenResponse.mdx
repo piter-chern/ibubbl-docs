@@ -1,0 +1,69 @@
+---
+title: "Type Alias: MintTokenResponse"
+---
+
+> **MintTokenResponse** = `object`
+
+What POST /v1/dialer/tokens returns; also what a tokenProvider resolves to.
+
+## Properties
+
+### token
+
+> **token**: `string`
+
+The dialer credential (`t_<id>.<secret>`), valid 15 minutes.
+
+***
+
+### session\_id
+
+> **session\_id**: `string`
+
+***
+
+### expires\_at
+
+> **expires\_at**: `string`
+
+When `token` expires (ISO 8601).
+
+***
+
+### session\_expires\_at?
+
+> `optional` **session\_expires\_at?**: `string`
+
+When the session itself ends (ISO 8601).
+
+***
+
+### lines
+
+> **lines**: [`DialerLine`](/sdk-reference/dialer/type-aliases/DialerLine)[]
+
+***
+
+### default\_line\_id
+
+> **default\_line\_id**: `string`
+
+***
+
+### inbound
+
+> **inbound**: `boolean`
+
+***
+
+### max\_calls\_per\_token
+
+> **max\_calls\_per\_token**: `number`
+
+Calls one token may place; the SDK fetches a new token before the next.
+
+***
+
+### allowance
+
+> **allowance**: [`CallAllowance`](/sdk-reference/dialer/type-aliases/CallAllowance) \| `null`
