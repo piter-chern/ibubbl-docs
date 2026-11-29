@@ -207,6 +207,7 @@ numberInput.oninput = () => {
   if (!numberInput.value) repPicked = false
   if (!repPicked) pickedLineId = null
   clearTimeout(timer)
+  if (!numberInput.value) return // nothing to look up
   // Wait for a pause in typing: one lookup per number, not one per key.
   timer = setTimeout(async () => {
     try {
@@ -223,8 +224,11 @@ numberInput.oninput = () => {
         // another number, so say so.
         lineSelect.value = preview.candidate.id
         pickedLineId = preview.candidate.id
-        hint.textContent = `This contact's conversation is on ${preview.conversationLine?.number ?? 'another line'}, ` +
-          `which you can't call from here; calling from ${preview.candidate.number ?? 'another line'}.`
+        const calling = preview.candidate.number ?? 'another line'
+        hint.textContent = preview.conversationLine
+          ? `This contact's conversation is on ${preview.conversationLine.number ?? 'another line'}, ` +
+            `which you can't call from here; calling from ${calling}.`
+          : `This contact's usual line can't be used here; calling from ${calling}.` // no conversation yet
       } else {
         hint.textContent = 'Pick the line to call from.'
         return // Call stays disabled until the rep picks
