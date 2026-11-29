@@ -12,7 +12,7 @@ One call, inbound or outbound. Get it from `dialer.call()`, the `incoming` event
 
 > **get** **id**(): `string` \| `null`
 
-The backend's calls.id (the same id as /v1/calls, call.* webhooks and the event feed); null until known.
+The backend's calls.id (the same id as /v1/calls, call.* webhooks and the event feed). Inbound: known at `incoming`. Outbound: filled by `open` at the latest (usually at `ringing`); a snapshot change announces it.
 
 ##### Returns
 

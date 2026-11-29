@@ -238,7 +238,7 @@ try {
 - `dialer.call()` resolves once iBubbl has accepted the call (state `connecting`) and rejects with a [`DialerError`](#errors) when it refused, for example `number_suppressed` (the contact opted out of calls) or `call_limit_reached`.
 - One active call at a time per Dialer. `dialer.activeCall` is it.
 - A call's states are `connecting`, `ringing`, `open`, `reconnecting` and `closed`. Every call fires **exactly one** `closed`, with one `reason`: `completed`, `failed` (see `error`), `rejected`, `busy`, `no_answer`, `cancelled`, `missed`, `answered_elsewhere` or `not_answered_here`.
-- `call.id` is the call's iBubbl ID, the same one [Retrieve a call](/api-reference/calls/retrieve), the `call.*` webhooks and the event feed use (`null` until iBubbl knows it).
+- `call.id` is the call's iBubbl ID, the same one [Retrieve a call](/api-reference/calls/retrieve), the `call.*` webhooks and the event feed use. An incoming call has it from `incoming`; an outgoing call gets it by the time it is `open` at the latest (its arrival is a snapshot change, so `useCall()` and `subscribe()` see it), and keeps it after `closed`.
 - `idempotencyKey`: retrying `dialer.call()` with the same key never places a second call. The SDK generates one when you leave it out.
 - A network drop during a call fires `reconnecting`; the call recovers by itself (`reconnected`) or ends with `closed failed` after about 30 seconds.
 - `call.hangup()` is safe to call twice. `call.sendDigits('1#')` sends keypad tones while the call is open.
@@ -260,7 +260,7 @@ dialer.on('incoming', (call) => {
 - **Which line a call came in on.** A line that takes calls can have a calling number of its own, separate from the line's number in [List lines](/api-reference/lines/list), and that calling number isn't listed there today. A call to it is reported on the line it belongs to: `call.lineId` and `call.lineNumber` are that line's ID and List-lines number, not the number the caller dialed. There is no field with the dialed number today. Label inbound calls by line ("Call to: Sales line"), not by the dialed digits.
 - **At most 10 browsers ring at once per account**, all SDK tabs, embedded dialers and dashboard tabs together. When an 11th registers, the oldest one silently stops ringing; the SDK reports that as the warning `registration_lost`, tries once more, then waits for `dialer.reconnect()`.
 - Answering records the session's `external_user_id` on the call, so [List calls](/api-reference/calls/list) says which of your users took it.
-- `dialer.liveCalls` lists the same user's live calls, including ones in other tabs (`ownedHere: false`, "on a call elsewhere"). Only the tab that owns a call can end it; `dialer.endLiveCall(id)` on another's rejects with `CallOwnedElsewhereError`.
+- `dialer.liveCalls` lists the same user's live calls: this tab's answered call at once (`ownedHere: true`), and calls in other tabs (`ownedHere: false`, "on a call elsewhere"), which the SDK checks every 30 seconds, so another tab's call can take up to 30 seconds to appear. Use `dialer.activeCall` for this tab's own call UI. Only the tab that owns a call can end it; `dialer.endLiveCall(id)` on another's rejects with `CallOwnedElsewhereError`.
 
 ## 7. Audio
 
@@ -294,6 +294,39 @@ So the SDK asks "Leave page?" while a call rings (`protectRinging`, on by defaul
 {/* TODO(R7-2): what happens to the shared ring when one tab loses its network connection while a call rings. Waits for the §10 live test; write the result here, never a guess. */}
 
 A tab in the background keeps ringing: the SDK renews its tokens at about half their lifetime and checks again when the tab becomes visible.
+
+## Warnings
+
+Warnings are things the rep should know about that don't end anything. A call's warnings arrive on `call.on('warning')` and `call.on('warningCleared')` and are listed in `call.warnings`; the dialer's on `dialer.on('warning')` and `dialer.on('warningCleared')` and in `dialer.getSnapshot().warnings`. A warning stays in the list until it is cleared. The SDK exports both lists, with these texts, as [`CALL_WARNINGS`](/sdk-reference/dialer/variables/CALL_WARNINGS) and [`DIALER_WARNINGS`](/sdk-reference/dialer/variables/DIALER_WARNINGS) (each entry `{ name, meaning, ui }`), so your UI can look a warning up instead of copying this table.
+
+**Call warnings**
+
+| Warning | What it means | What to show |
+| ------- | ------------- | ------------ |
+| `high-rtt` | Round-trip time is above 400 ms: speech lags. | Show a "poor connection" badge while raised. |
+| `low-mos` | The estimated call quality score (MOS) dropped below 3. | Show a "poor quality" badge while raised. |
+| `high-jitter` | Jitter is above 30 ms: audio may sound choppy. | Show a "poor connection" badge while raised. |
+| `high-packet-loss` | More than 1% of audio packets were lost in a sample. | Show a "poor connection" badge while raised. |
+| `high-packets-lost-fraction` | Average packet loss stayed above 3% over several seconds. | Show a "poor connection" badge while raised. |
+| `low-bytes-received` | No audio has been received for a few seconds (the network delivered nothing). | Tell the rep the other side may not be heard; it clears when audio flows. |
+| `low-bytes-sent` | No audio has been sent for a few seconds. | Tell the rep the other side may not hear them; check the microphone. |
+| `constant-audio-input-level` | The microphone level has not changed for 10 s while unmuted: it may be dead or blocked. | Suggest checking or switching the microphone. |
+| `ice-connectivity-lost` | The media connection dropped; the call is reconnecting. | Show "reconnecting" (the call usually also enters `reconnecting`). |
+| `no_audio` | No audio packets arrived in the first 10 s after the call was answered. Cleared as soon as audio flows. | Tell the rep the line may be silent; offer to hang up and retry. |
+| `input_device_lost` | The selected microphone disappeared mid-call; the SDK switched to the default one. | Show "microphone changed to default" until cleared. |
+| `output_device_lost` | The selected speaker disappeared mid-call; the SDK switched to the default one. Never raised where speaker selection is unsupported (Safari). | Show "speaker changed to default" until cleared. |
+
+**Dialer warnings**
+
+| Warning | What it means | What to show |
+| ------- | ------------- | ------------ |
+| `registration_lost` | The dialer lost its registration for incoming calls (often another tab took one of the 10 slots) and its one automatic retry failed. | Show "not receiving calls" with a button that calls dialer.reconnect(). |
+| `offline` | The browser is offline. | Show "offline"; it clears when the network is back. |
+| `audio_blocked` | The browser will not play audio yet, so the ringtone is silent (calls and answered audio still work). | Show an "Enable sound" button whose click calls dialer.enableAudio(). |
+| `session_mismatch` | A token refresh returned another session during a live call; the current one is kept until the call ends. | Nothing for the rep; log it. |
+| `input_device_lost` | The selected microphone disappeared while no call was active; the default one is used. | Show "microphone changed to default" until cleared. |
+| `output_device_lost` | The selected speaker disappeared while no call was active; the default one is used. | Show "speaker changed to default" until cleared. |
+| `destroy_while_ringing` | destroy() ran while a call rang, which ended that ring for every rep and the dashboard. | A developer error: create the Dialer once, at the app root. |
 
 ## Errors
 

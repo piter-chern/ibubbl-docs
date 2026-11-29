@@ -1,0 +1,23 @@
+---
+title: "Type Alias: TokenRefreshFailedInfo"
+---
+
+> **TokenRefreshFailedInfo** = `object`
+
+The `tokenRefreshFailed` payload: one failed attempt; the SDK retries by itself.
+
+## Properties
+
+### error
+
+> `readonly` **error**: [`DialerError`](/sdk-reference/dialer/classes/DialerError)
+
+Why it failed (`token_unavailable`, `rate_limited`, `connection_failed`, …).
+
+***
+
+### retryInMs
+
+> `readonly` **retryInMs**: `number` \| `null`
+
+When the next attempt runs, in ms (null when none is scheduled).

@@ -30,11 +30,11 @@ When `token` expires (ISO 8601).
 
 ***
 
-### session\_expires\_at?
+### session\_expires\_at
 
-> `optional` **session\_expires\_at?**: `string`
+> **session\_expires\_at**: `string`
 
-When the session itself ends (ISO 8601).
+When the session itself ends (ISO 8601). After that, mint without `session_id`.
 
 ***
 
@@ -61,6 +61,22 @@ When the session itself ends (ISO 8601).
 > **max\_calls\_per\_token**: `number`
 
 Calls one token may place; the SDK fetches a new token before the next.
+
+***
+
+### play\_incoming\_ringtone
+
+> **play\_incoming\_ringtone**: `boolean`
+
+The session's stored ringtone setting.
+
+***
+
+### debug\_log
+
+> **debug\_log**: `boolean`
+
+The session's stored debug-log setting.
 
 ***
 

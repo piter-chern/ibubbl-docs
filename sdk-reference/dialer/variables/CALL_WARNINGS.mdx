@@ -1,0 +1,9 @@
+---
+title: "Variable: CALL_WARNINGS"
+---
+
+> `const` **CALL\_WARNINGS**: readonly \[[`WarningInfo`](/sdk-reference/dialer/type-aliases/WarningInfo)\<`"high-rtt"`\>, [`WarningInfo`](/sdk-reference/dialer/type-aliases/WarningInfo)\<`"low-mos"`\>, [`WarningInfo`](/sdk-reference/dialer/type-aliases/WarningInfo)\<`"high-jitter"`\>, [`WarningInfo`](/sdk-reference/dialer/type-aliases/WarningInfo)\<`"high-packet-loss"`\>, [`WarningInfo`](/sdk-reference/dialer/type-aliases/WarningInfo)\<`"high-packets-lost-fraction"`\>, [`WarningInfo`](/sdk-reference/dialer/type-aliases/WarningInfo)\<`"low-bytes-received"`\>, [`WarningInfo`](/sdk-reference/dialer/type-aliases/WarningInfo)\<`"low-bytes-sent"`\>, [`WarningInfo`](/sdk-reference/dialer/type-aliases/WarningInfo)\<`"constant-audio-input-level"`\>, [`WarningInfo`](/sdk-reference/dialer/type-aliases/WarningInfo)\<`"ice-connectivity-lost"`\>, [`WarningInfo`](/sdk-reference/dialer/type-aliases/WarningInfo)\<`"no_audio"`\>, [`WarningInfo`](/sdk-reference/dialer/type-aliases/WarningInfo)\<`"input_device_lost"`\>, [`WarningInfo`](/sdk-reference/dialer/type-aliases/WarningInfo)\<`"output_device_lost"`\>\]
+
+Every call warning. The network and audio quality ones come from the voice
+engine's own call monitoring (it raises and clears them); the last three are
+the SDK's.
