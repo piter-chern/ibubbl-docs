@@ -69,7 +69,7 @@ if (!apiKey) throw new Error('Set IBUBBL_API_KEY')
 const port = Number(process.env.PORT ?? 3000)
 
 // Replace with your own login: who is asking, and which iBubbl lines they may call from.
-// Line IDs come from List lines (GET /v1/lines); keep them with your user.
+// Line IDs come from List lines with ?can_call=true (GET /v1/lines?can_call=true); keep them with your user.
 function currentUser(_req: express.Request) {
   return { id: 'user_8231', ibubblLineIds: (process.env.IBUBBL_LINE_IDS ?? '').split(',') }
 }
@@ -110,7 +110,7 @@ app.listen(port, () => console.log(`http://localhost:${port}`))
 
 Run it with `IBUBBL_API_KEY=… IBUBBL_LINE_IDS=… node server.ts` on Node 22.18 or later (which runs TypeScript files directly; put `"type": "module"` in your `package.json`), or with `npx tsx server.ts` on Node 22.14 to 22.17. `npm install express` alongside `@ibubbl/dialer-server`.
 
-- **Which lines.** `line_ids` are the IDs of your lines from [List lines](/api-reference/lines/list), the ones this user may call from. Each must be able to make calls: a line that can't is refused with `422 line_unavailable`, and its `message` names it.
+- **Which lines.** Build `line_ids` from [List lines](/api-reference/lines/list) with `?can_call=true` (`GET /v1/lines?can_call=true`): those are your lines that can make and take calls, and each line has `can_call` too. Pick the ones this user may call from. A line that can't call is refused with `422 line_unavailable`, and its `message` names it.
 - **Pass `sessionId` through.** The page sends its `sessionId` on every refresh; send it back as `session_id`. The session, and the call limits counted per session, are then reused instead of starting over. A session is reused only when the API key, `external_user_id`, lines, default line, origins and `inbound` are all the same as when it started; otherwise iBubbl answers `409 session_mismatch`, and an ended session `409 session_ended`. Mint again without `session_id` in both cases.
 - **Send opaque user ids.** `external_user_id` is your own id for the user (1 to 128 characters). iBubbl stores it with every call the session places or answers, and returns it in [List calls](/api-reference/calls/list), the [`call.*` webhooks](/webhooks/events#call-completed) and the event feed. Use a database id, not an email or a name.
 - **`allowed_origins`** are the origins your page is served from (1 to 10; `https://`, or `http://localhost` or `http://127.0.0.1` while you develop). The browser calls iBubbl directly from those origins; any other origin is refused.

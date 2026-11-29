@@ -416,7 +416,7 @@ if not res.ok:
 </ResponseField>
 
 <ResponseField name="line_unavailable" type="422">
-  [Create a dialer token](/api-reference/dialer/create-token): a line in `line_ids` can't make calls (it isn't active, or calling isn't turned on for it). The `message` names it. Nothing was created. In the calling SDK, the same code means no line could place or take a call. Not to be confused with `line_unavailable` as an [iMessage lookup](/api-reference/imessage-lookups/retrieve)'s `reason`.
+  [Create a dialer token](/api-reference/dialer/create-token): a line in `line_ids` can't make calls (it isn't active, or calling isn't turned on for it: its `can_call` is `false`). The `message` names it. List the lines that can with `GET /v1/lines?can_call=true`. Nothing was created. In the calling SDK, the same code means no line could place or take a call. Not to be confused with `line_unavailable` as an [iMessage lookup](/api-reference/imessage-lookups/retrieve)'s `reason`.
 </ResponseField>
 
 <ResponseField name="session_mismatch" type="409">

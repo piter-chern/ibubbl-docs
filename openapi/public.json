@@ -3084,6 +3084,24 @@
               "title": "Status"
             },
             "description": "Only lines with this status."
+          },
+          {
+            "name": "can_call",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "`true`: only lines that can make and take calls (`can_call`), the ones to pass as `line_ids` when you create a dialer token. `false`: only the others.",
+              "title": "Can Call"
+            },
+            "description": "`true`: only lines that can make and take calls (`can_call`), the ones to pass as `line_ids` when you create a dialer token. `false`: only the others."
           }
         ],
         "responses": {
@@ -4748,7 +4766,7 @@
             }
           },
           "422": {
-            "description": "`invalid_frame_ancestors` (not 1 to 10 origins, a path, a wildcard, or `http://` other than localhost), `invalid_ttl` (not 300 to 86400), `invalid_external_user_id` (not 1 to 128 characters), `invalid_edge` (not a Twilio public edge, more than 3, or one listed twice) or `validation_error` (a missing or mistyped field, or a field this endpoint doesn't take).",
+            "description": "`invalid_frame_ancestors` (not 1 to 10 origins, a path, a wildcard, or `http://` other than `localhost` or `127.0.0.1`), `invalid_ttl` (not 300 to 86400), `invalid_external_user_id` (not 1 to 128 characters), `invalid_edge` (not a Twilio public edge, more than 3, or one listed twice) or `validation_error` (a missing or mistyped field, or a field this endpoint doesn't take).",
             "content": {
               "application/json": {
                 "schema": {
@@ -4905,7 +4923,7 @@
             }
           },
           "422": {
-            "description": "`invalid_line_ids` (not 1 to 20 line IDs, or one listed twice), `invalid_default_line_id` (not one of `line_ids`), `line_unavailable` (a line that is not active or not voice-enabled), `invalid_allowed_origins` (not 1 to 10 origins, a path, a wildcard, or `http://` other than localhost), `invalid_external_user_id` (not 1 to 128 characters), `invalid_ttl` (not 300 to 86400) or `validation_error` (a missing or mistyped field, or a field this endpoint doesn't take).",
+            "description": "`invalid_line_ids` (not 1 to 20 line IDs, or one listed twice), `invalid_default_line_id` (not one of `line_ids`), `line_unavailable` (a line that is not active or not voice-enabled), `invalid_allowed_origins` (not 1 to 10 origins, a path, a wildcard, or `http://` other than `localhost` or `127.0.0.1`), `invalid_external_user_id` (not 1 to 128 characters), `invalid_ttl` (not 300 to 86400) or `validation_error` (a missing or mistyped field, or a field this endpoint doesn't take).",
             "content": {
               "application/json": {
                 "schema": {
@@ -6038,6 +6056,11 @@
             "title": "Online",
             "description": "For an `active` line: whether the line has checked in with iBubbl in the last 2 minutes. `false` means new messages wait as `queued` until it is back. It says nothing about any one recipient. Null for `paused` and `retired` lines."
           },
+          "can_call": {
+            "type": "boolean",
+            "title": "Can Call",
+            "description": "Whether this line has calling: `true` for an `active` line with calling turned on. Only these lines can go in `line_ids` when you [create a dialer token](/api-reference/dialer/create-token), and only they place calls from the calling SDK or the embedded dialer. Always `false` for `paused` and `retired` lines."
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -6076,6 +6099,7 @@
           "phone_number",
           "status",
           "online",
+          "can_call",
           "created_at",
           "limits",
           "profile"
