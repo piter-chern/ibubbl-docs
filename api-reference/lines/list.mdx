@@ -7,7 +7,7 @@ openapi: 'GET /v1/lines'
 
 **Method:** `GET` | **Endpoint:** `/v1/lines`
 
-**Description:** List your lines, newest first: each line's phone number, status, whether it is online, and today's usage against its [send limits](/concepts/limits). The counts are read live on every request, so you can check how many new contacts a line can still take before you start a batch of first messages.
+**Description:** List your lines, newest first: each line's phone number, status, whether it is online, whether it can make calls, and today's usage against its [send limits](/concepts/limits). The counts are read live on every request, so you can check how many new contacts a line can still take before you start a batch of first messages.
 
 **Authentication:** API key in the `Authorization` header: `Authorization: Bearer ib_pk_<64 hex>`. Create keys in the dashboard under **Settings → API access**.
 
@@ -19,6 +19,7 @@ All optional.
 | `limit` | integer | How many lines to return, `1` to `100`. Defaults to `50`. Outside that range is `422 validation_error`, not rounded. |
 | `starting_after` | string (UUID) | The `id` of the last line on the page you already have. Returns the lines after it. Leave it out for the first page. See [Pagination](/concepts/pagination). |
 | `status` | string | Only lines with this status: `active`, `paused` or `retired`. |
+| `can_call` | boolean | `true`: only lines that can make and take calls, the ones to pass as `line_ids` when you [create a dialer token](/api-reference/dialer/create-token). `false`: only the others. |
 
 Any other query parameter, or one given twice, returns `422 validation_error` naming it.
 
@@ -98,6 +99,7 @@ for line in data["data"]:
       "phone_number": "+14155550100",
       "status": "active",
       "online": true,
+      "can_call": true,
       "created_at": "2026-10-08T11:40:44.770512Z",
       "limits": {
         "new_contacts_today": {
@@ -131,6 +133,7 @@ for line in data["data"]:
       "phone_number": "+14155550101",
       "status": "retired",
       "online": null,
+      "can_call": false,
       "created_at": "2026-08-01T09:15:00.000000Z",
       "limits": null,
       "profile": null
@@ -162,6 +165,7 @@ for line in data["data"]:
 | `phone_number` | The line's number in E.164 format. Messages carry it as `line_number`. |
 | `status` | `active`: sends and receives messages. `paused`: temporarily not sending; your next message to one of its contacts goes out on another of your active lines. `retired`: no longer yours to send from. Retired lines stay listed so the `line_id` on older messages always resolves. |
 | `online` | For an `active` line: whether it has checked in with iBubbl in the last 2 minutes. `false` means new messages wait as `queued` until it is back (see [Offline lines](/concepts/limits#offline-lines)). It says nothing about any one recipient. `null` for `paused` and `retired` lines. |
+| `can_call` | Whether the line has calling: `true` for an `active` line with calling turned on. Only these lines can go in `line_ids` when you [create a dialer token](/api-reference/dialer/create-token), and only they place calls from the [calling SDK](/guides/build-your-own-dialer) or the [embedded dialer](/guides/embed-the-dialer). Always `false` for `paused` and `retired` lines. |
 | `created_at` | When the line was set up (ISO 8601 UTC, with microseconds and a `Z`). |
 | `limits` | Today's usage against the line's send limits, or `null` for `paused` and `retired` lines. |
 | `profile` | The iMessage name and photo you set for the line with [Update a line's profile](/api-reference/lines/update-profile): `name`, `has_photo`, `status` (`applying`, `applied` or `failed`), `error`, `updated_at` and `applied_at`, described there. `null` until you set one. |
