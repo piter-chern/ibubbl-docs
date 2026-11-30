@@ -18,7 +18,7 @@ openapi: 'POST /v1/dialer/sessions'
 | `ttl_seconds` | integer | No | How long the session lasts, 300 to 86400 seconds. Default 28800 (8 hours). |
 | `external_user_id` | string | No | Your own ID for the rep, 1 to 128 characters. Stored with the session; iBubbl doesn't interpret it. |
 | `play_incoming_ringtone` | boolean | No | Whether the dialer plays its own ringtone when a call comes in. Default `true`. Set `false` to play your own sound on your page; see [Turn off the ringtone](/guides/embed-the-dialer#turn-off-the-ringtone). |
-| `edge` | string or array of strings | No | The Twilio edge (media and signalling region) the dialer connects through, or a list of 1 to 3 to try in order, such as `["ashburn", "roaming"]`. One of `ashburn`, `dublin`, `frankfurt`, `roaming`, `sao-paulo`, `singapore`, `sydney`, `tokyo`, `umatilla`. Leave it out and Twilio picks the closest edge for each rep; see [Pick a media region](/guides/embed-the-dialer#pick-a-media-region). |
+| `edge` | string or array of strings | No | The media region (where the dialer's audio and signalling enter the voice network) the dialer connects through, or a list of 1 to 3 to try in order, such as `["ashburn", "roaming"]`. One of `ashburn`, `dublin`, `frankfurt`, `roaming`, `sao-paulo`, `singapore`, `sydney`, `tokyo`, `umatilla`. Leave it out and the closest region is picked automatically for each rep; see [Pick a media region](/guides/embed-the-dialer#pick-a-media-region). |
 | `debug_log` | boolean | No | Set `true` to have the dialer send its warning and error log lines to your page as `ibubbl:log` messages. Default `false`. See [Debug logs](/guides/embed-the-dialer#debug-logs). |
 
 Fields not listed above are rejected with `422 validation_error`.
@@ -144,7 +144,7 @@ print(data["id"], data["expires_at"])  # load data["url"] in the iframe; don't l
 - `expires_at`: when the session ends.
 - `frame_ancestors`: your origins as iBubbl normalized them (lower case, default port dropped, duplicates removed).
 - `play_incoming_ringtone`, `debug_log`: the session's settings, `true` and `false` when you left them out.
-- `edge`: the edges the dialer tries, always as a list (`"ashburn"` comes back as `["ashburn"]`), or `null` when Twilio picks.
+- `edge`: the edges the dialer tries, always as a list (`"ashburn"` comes back as `["ashburn"]`), or `null` when the region is picked automatically.
 - `allowance`: your outbound [calling limits](/guides/embed-the-dialer#calling-limits) and how much of each is used, as the session starts: `mode`, `resets_at`, the session's, your account's and each calling number's counters (`{ used, limit }`, `limit` `null` when that limit is off). `null` when iBubbl couldn't read them in time; the session works either way. `allowance.lines` has one entry per calling number on your account, each with its `line_number` and `line_id` (the oldest of your lines with that number, if several share it).
 
 **401 Unauthorized**
@@ -180,7 +180,7 @@ The embeddable dialer isn't turned on for your account: ask [support](mailto:sup
 - `invalid_frame_ancestors`: not 1 to 10 origins, or one with a path, a wildcard, credentials, or `http://` on a host other than `localhost` or `127.0.0.1`. The `message` names the value.
 - `invalid_ttl`: `ttl_seconds` is not 300 to 86400.
 - `invalid_external_user_id`: `external_user_id` is not 1 to 128 characters.
-- `invalid_edge`: `edge` names something other than the edges listed above (Twilio's Interconnect edges, such as `ashburn-ix`, included), lists more than 3, or lists one twice. Names are lower case, exactly as listed.
+- `invalid_edge`: `edge` names something other than the edges listed above, lists more than 3, or lists one twice. Names are lower case, exactly as listed.
 - `validation_error`: `frame_ancestors` is missing or not an array of strings, a field has the wrong type (`ttl_seconds` must be a JSON integer and `play_incoming_ringtone` and `debug_log` JSON booleans, not strings), or the body has a field this endpoint doesn't take.
 
 **429 Too Many Requests**

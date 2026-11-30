@@ -4766,7 +4766,7 @@
             }
           },
           "422": {
-            "description": "`invalid_frame_ancestors` (not 1 to 10 origins, a path, a wildcard, or `http://` other than `localhost` or `127.0.0.1`), `invalid_ttl` (not 300 to 86400), `invalid_external_user_id` (not 1 to 128 characters), `invalid_edge` (not a Twilio public edge, more than 3, or one listed twice) or `validation_error` (a missing or mistyped field, or a field this endpoint doesn't take).",
+            "description": "`invalid_frame_ancestors` (not 1 to 10 origins, a path, a wildcard, or `http://` other than `localhost` or `127.0.0.1`), `invalid_ttl` (not 300 to 86400), `invalid_external_user_id` (not 1 to 128 characters), `invalid_edge` (not one of the listed regions, more than 3, or one listed twice) or `validation_error` (a missing or mistyped field, or a field this endpoint doesn't take).",
             "content": {
               "application/json": {
                 "schema": {
@@ -5644,7 +5644,7 @@
               }
             ],
             "title": "Edge",
-            "description": "The Twilio edge (media and signalling region) the dialer connects through, or a list of 1 to 3 to try in order, for example `[\"ashburn\", \"roaming\"]`. One of `ashburn`, `dublin`, `frankfurt`, `roaming`, `sao-paulo`, `singapore`, `sydney`, `tokyo`, `umatilla`. Leave it out and Twilio picks the closest edge for each rep, which is right for almost everyone: set it only when you have measured that a fixed edge serves your reps better, and keep `roaming` last as a fallback."
+            "description": "The media region (where the dialer's audio and signalling enter the voice network) the dialer connects through, or a list of 1 to 3 to try in order, for example `[\"ashburn\", \"roaming\"]`. One of `ashburn`, `dublin`, `frankfurt`, `roaming`, `sao-paulo`, `singapore`, `sydney`, `tokyo`, `umatilla`. Leave it out and the closest region is picked automatically for each rep, which is right for almost everyone: set it only when you have measured that a fixed region serves your reps better, and keep `roaming` last as a fallback."
           },
           "debug_log": {
             "anyOf": [
@@ -5656,7 +5656,7 @@
               }
             ],
             "title": "Debug Log",
-            "description": "Set `true` to have the dialer send its warning and error log lines to your page as `ibubbl:log` messages, for debugging. Leave it out for `false`. Lines start once the dialer has launched; tokens, credentials and Twilio call IDs are removed from them."
+            "description": "Set `true` to have the dialer send its warning and error log lines to your page as `ibubbl:log` messages, for debugging. Leave it out for `false`. Lines start once the dialer has launched; tokens, credentials and internal call IDs are removed from them."
           }
         },
         "additionalProperties": false,
@@ -8073,7 +8073,7 @@
               }
             ],
             "title": "Edge",
-            "description": "The Twilio edges the dialer tries, in order, or `null` when Twilio picks."
+            "description": "The media regions the dialer tries, in order, or `null` when the region is picked automatically."
           },
           "debug_log": {
             "type": "boolean",

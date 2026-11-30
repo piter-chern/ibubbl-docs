@@ -517,7 +517,7 @@ Three fields tie a call's messages together:
 - `call_id`: the call's ID in iBubbl, as on `ibubbl:incoming` (see [Open the contact when a call rings](#open-the-contact-when-a-call-rings)). Inbound calls only; `null` on outbound calls and when it isn't known.
 - `seq`: counts the messages about one `call_ref`, from 1, with no gaps. Messages reach your page in order. If you pass them on to your server, use `seq` to put them back in order and to drop repeats; don't order by `at`.
 
-The dialer never puts its session credential, a calling token or Twilio's own call IDs in a message.
+The dialer never puts its session credential, a calling token or the voice service's internal call IDs in a message.
 
 ### Call states
 
@@ -699,7 +699,7 @@ Three options change how the dialer behaves. Your server sets them when it [crea
 | Field | Default | |
 |-------|---------|---|
 | `play_incoming_ringtone` | `true` | `false`: the dialer rings silently, and your page plays its own sound. |
-| `edge` | not set | The Twilio edge the dialer connects through, or a list of up to 3 to try in order. |
+| `edge` | not set | The media region the dialer connects through, or a list of up to 3 to try in order. |
 | `debug_log` | `false` | `true`: the dialer sends its warning and error log lines to your page as `ibubbl:log`. |
 
 ```json
@@ -749,11 +749,11 @@ window.addEventListener("message", (event) => {
 
 ### Pick a media region
 
-`edge` chooses where the dialer's audio and signalling enter Twilio's network: one of `ashburn`, `dublin`, `frankfurt`, `roaming`, `sao-paulo`, `singapore`, `sydney`, `tokyo` or `umatilla`, or a list of up to 3 to try in order.
+`edge` chooses where the dialer's audio and signalling enter the voice network: one of `ashburn`, `dublin`, `frankfurt`, `roaming`, `sao-paulo`, `singapore`, `sydney`, `tokyo` or `umatilla`, or a list of up to 3 to try in order.
 
-**Leave it out unless you have measured a reason to set it.** Without it, Twilio picks the closest edge for each rep, which is best for almost everyone. Pin one only when you've compared call quality, for example because your reps' network only allows certain addresses. Then keep `roaming` last as a fallback, `["ashburn", "roaming"]`: with a single edge that is unreachable, the dialer can't connect at all.
+**Leave it out unless you have measured a reason to set it.** Without it, the closest region is picked automatically for each rep, which is best for almost everyone. Pin one only when you've compared call quality, for example because your reps' network only allows certain addresses. Then keep `roaming` last as a fallback, `["ashburn", "roaming"]`: with a single region that is unreachable, the dialer can't connect at all.
 
-Twilio's Interconnect edges (`ashburn-ix` and the like) need a private connection to Twilio and are refused with `422 invalid_edge`.
+Any other name is refused with `422 invalid_edge`.
 
 ### Debug logs
 
@@ -771,7 +771,7 @@ With `debug_log: true`, the dialer sends your page its warning and error log lin
 
 - Use it while you build or debug an integration, not for analytics: the lines are written for people, and their wording changes.
 - Lines start once the dialer has opened its session. A problem before that (a refused microphone, a bad link) arrives as [`ibubbl:error`](#errors-from-the-dialer), which you get with or without this option.
-- Calling tokens, the session credential, Twilio's call IDs and the launch token are removed from every line, and a line is at most 500 characters.
+- Calling tokens, the session credential, internal call IDs and the launch token are removed from every line, and a line is at most 500 characters.
 - At most 20 lines go out in 10 seconds; after a burst, one line says how many were dropped.
 
 An iframe can't take a logging function of yours. When iBubbl ships a JavaScript SDK for the dialer, it will take a logger directly.
