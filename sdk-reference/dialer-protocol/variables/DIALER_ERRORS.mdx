@@ -322,6 +322,17 @@ A line id the session asked for does not exist on the account.
 
 > `readonly` **retryable**: `false` = `false`
 
+### call\_not\_found
+
+> `readonly` **call\_not\_found**: `object`
+
+This dialer session can't see that call: unknown, another session's, too old, or not
+ recorded yet. The SDK's answer to a 404 not_found on a route that names one call.
+
+#### call\_not\_found.retryable
+
+> `readonly` **retryable**: `false` = `false`
+
 ### unknown\_error
 
 > `readonly` **unknown\_error**: `object`

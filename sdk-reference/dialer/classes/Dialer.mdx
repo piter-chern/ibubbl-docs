@@ -263,7 +263,7 @@ enableSoundButton.onclick = () => dialer.enableAudio()
 
 > **endLiveCall**(`callId`): `Promise`\<`void`\>
 
-Ends a live call by id; CallOwnedElsewhereError when another tab or user owns it.
+Ends a live call by id; CallOwnedElsewhereError when another tab or user owns it, `call_not_found` when this session can no longer see the call (it is over).
 
 #### Parameters
 
