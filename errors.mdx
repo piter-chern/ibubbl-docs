@@ -578,8 +578,8 @@ The [calling SDK](/guides/build-your-own-dialer) throws or reports every failure
 | `idempotency_key_used` | ❌ | This `idempotencyKey` already placed a call. Use a new key for a new call. |
 | `idempotency_conflict` | ❌ | This `idempotencyKey` was used for a different call (another number or line). |
 | `attempt_expired` | ✅ | The prepared call expired before it was placed. Place it again. |
-| `call_owned_elsewhere` | ❌ | The call belongs to another tab or user; only its owner can end it (`CallOwnedElsewhereError`). |
-| `call_not_found` | ❌ | From SDK 0.2.0: the call isn't one this dialer session can see (unknown, another session's, too old, or already over). `dialer.endLiveCall(id)` rejects with it for a call that has ended; `liveCalls` drops it at the next refresh. |
+| `call_owned_elsewhere` | ❌ | The call belongs to another tab or app of the same user (`external_user_id`); only its owner can end it (`CallOwnedElsewhereError`). Another user's call is `call_not_found`. |
+| `call_not_found` | ❌ | From SDK 0.2.0: the call isn't one this dialer session can see (unknown, another session's, too old, or already over). `dialer.endLiveCall(id)` rejects with it for a call that has ended or that belongs to another user (a live call of another tab of the same user is `call_owned_elsewhere` instead); `liveCalls` drops it at the next refresh. |
 | `invalid_state` | ❌ | The command doesn't fit the current state, such as `accept()` on a closed call or a bad option. Fix the code. |
 | `request_refused` | ❌ | iBubbl refused the request for another reason; `message` says why. |
 | `audio_blocked` | ❌ | A **warning**, not an error: the browser won't play sound yet, so the ringtone is silent. Call `dialer.enableAudio()` from a click. |
@@ -592,7 +592,7 @@ What produces each code:
 | The voice connection's token is expired or refused | `token_unavailable` (renewal runs) |
 | The voice connection's signalling or media dropped and couldn't recover | `connection_failed` |
 | The browser denied, couldn't find, or couldn't open the microphone | `microphone_unavailable` (`detail` `denied`, `not_found` or `in_use`) |
-| The other side was busy, didn't answer or declined | not an error: the call's `closeReason` (`busy`, `no_answer`, `rejected`) |
+| The other side was busy, didn't answer or declined | not an error: the call's `closeReason` (`busy`, `no_answer`, `rejected`). `busy` can also mean the call was refused before it rang, for example while iBubbl's calling already carries as many live calls as it can. |
 | Any other failure of the voice connection during a call | `call_failed` |
 | No answer from iBubbl: network error, timeout, or a server error the browser couldn't read | `connection_failed` |
 | HTTP 401 on a dialer request | `session_ended` (`token_expired` is renewed by the SDK) |

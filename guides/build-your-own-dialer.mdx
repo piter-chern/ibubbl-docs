@@ -35,9 +35,9 @@ The SDK runs in desktop Chrome and Safari, on an `https://` page (or `http://loc
 
 ```bash
 # your front-end
-npm install @ibubbl/dialer@^0.2.0          # plus @ibubbl/dialer-react@^0.2.0 for React
+npm install @ibubbl/dialer@^0.2.2          # plus @ibubbl/dialer-react@^0.2.2 for React
 # your server (Node 22.14 or later)
-npm install @ibubbl/dialer-server@^0.2.0
+npm install @ibubbl/dialer-server@^0.2.2
 ```
 
 Both `@ibubbl/dialer` and `@ibubbl/dialer-server` depend on `@ibubbl/dialer-protocol`, which npm installs with them.
@@ -146,7 +146,7 @@ goOnlineButton.onclick = async () => {
 Call `start()` **from a click**. Browsers only let a page use the microphone and play sound after the user interacts with it, and `start()` unlocks audio inside that click. It resolves when the dialer is ready: calls can be placed and ring here.
 
 <Warning>
-**Mount the dialer once, at your app's root.** Destroying a `Dialer` (`destroy()`, or unmounting `<DialerProvider>`) while a call rings ends that ring for **every** rep and the dashboard: the caller goes to voicemail. The SDK warns `destroy_while_ringing` when it happens. A route change in a single-page app never shows the browser's "leave page?" prompt, so creating the Dialer per view or per route will drop calls. Create it once, above your router.
+**Mount the dialer once, at your app's root.** Destroying a `Dialer` (`destroy()`, or unmounting `<DialerProvider>`) while a call rings drops that call from this page: other tabs and the dashboard keep ringing, but this page can no longer answer it, and a rep with no other tab open misses the call. The SDK warns `destroy_while_ringing` when it happens. A route change in a single-page app never shows the browser's "leave page?" prompt, so creating the Dialer per view or per route will miss calls. Create it once, above your router.
 </Warning>
 
 In React, put `<DialerProvider>` at the root, above the router:
@@ -271,7 +271,7 @@ try {
 
 - `dialer.call()` resolves once iBubbl has accepted the call (state `connecting`) and rejects with a [`DialerError`](#errors) when it refused, for example `number_suppressed` (the contact opted out of calls) or `call_limit_reached`.
 - One active call at a time per Dialer. `dialer.activeCall` is it.
-- A call's states are `connecting`, `ringing`, `open`, `reconnecting` and `closed`. Every call fires **exactly one** `closed`, with one `reason`: `completed`, `failed` (see `error`), `rejected`, `busy`, `no_answer`, `cancelled`, `missed`, `answered_elsewhere` or `not_answered_here`.
+- A call's states are `connecting`, `ringing`, `open`, `reconnecting` and `closed`. Every call fires **exactly one** `closed`, with one `reason`: `completed`, `failed` (see `error`), `rejected`, `busy`, `no_answer`, `cancelled`, `missed`, `answered_elsewhere` or `not_answered_here`. `busy` can also mean the call was refused before it rang, for example while iBubbl's calling already carries as many live calls as it can (see [Limits](#limits)).
 - `call.id` is the call's iBubbl ID, the same one [Retrieve a call](/api-reference/calls/retrieve), the `call.*` webhooks and the event feed use. An incoming call has it from `incoming`; an outgoing call gets it by the time it is `open` at the latest (its arrival is a snapshot change, so `useCall()` and `subscribe()` see it), and keeps it after `closed`.
 - `idempotencyKey`: retrying `dialer.call()` with the same key never places a second call. The SDK generates one when you leave it out.
 - A network drop during a call fires `reconnecting`; the call recovers by itself (`reconnected`) or ends with `closed failed` after about 30 seconds.
@@ -296,7 +296,7 @@ dialer.on('incoming', (call) => {
   - `call.lineId`, `call.lineNumber` and `call.contactName` arrive **a moment after `incoming`**, not with it: they can still be `null` a second in, and are usually set within a few seconds. Show a placeholder ("Incoming call…") until they arrive, and use `dialer.subscribe()` to catch the update (the call itself has no event for it). Then label the call by its line ("Call to: Sales line").
 - **At most 10 browsers ring at once per account**, all SDK tabs, embedded dialers and dashboard tabs together. When an 11th registers, the oldest one silently stops ringing; the SDK reports that as the warning `registration_lost`, tries once more, then waits for `dialer.reconnect()`.
 - Answering records the session's `external_user_id` on the call, so [List calls](/api-reference/calls/list) says which of your users took it.
-- `dialer.liveCalls` lists the same user's live calls: this tab's answered call at once (`ownedHere: true`), and calls in other tabs (`ownedHere: false`, "on a call elsewhere"), which the SDK checks every 30 seconds, so another tab's call can take up to 30 seconds to appear. Use `dialer.activeCall` for this tab's own call UI. Only the tab that owns a call can end it; `dialer.endLiveCall(id)` on another's rejects with `CallOwnedElsewhereError`, and from SDK 0.2.0 on a call that is no longer live it rejects with `call_not_found`.
+- `dialer.liveCalls` lists the same user's live calls: this tab's answered call at once (`ownedHere: true`), and calls in other tabs (`ownedHere: false`, "on a call elsewhere"), which the SDK checks every 30 seconds, so another tab's call can take up to 30 seconds to appear. Use `dialer.activeCall` for this tab's own call UI. Only the tab that owns a call can end it, incoming or outgoing: `dialer.endLiveCall(id)` on a call that another tab or app of the same user (`external_user_id`) owns rejects with `CallOwnedElsewhereError`, and on another user's call, or one that is no longer live, it rejects with `call_not_found`.
 
 ## 7. Audio
 
@@ -322,14 +322,20 @@ enableSoundButton.onclick = async () => {
 ## 8. Leaving the page
 
 <Warning>
-**Reloading or closing a tab while a call rings sends the caller to voicemail for everyone**: every SDK tab, embedded dialer and dashboard tab stops ringing, not just this one. Reloading or closing during an answered call ends that call.
+**Reloading or closing a tab while a call rings loses that call for this tab only.** Every other SDK tab, embedded dialer and dashboard tab keeps ringing and can still answer it. If nothing else is ringing, the caller keeps hearing it ring until the ring times out (about 30 seconds), as if nobody had answered. They are not sent to voicemail early. The reloaded tab does not get the call back, even once it is online again. Reloading or closing during an answered call ends that call.
 </Warning>
 
-So the SDK asks "Leave page?" while a call rings (`protectRinging`, on by default) and during an answered call (`closeProtection`, on by default). Cancelling keeps the call. Browsers only show this prompt **after the user has interacted with the page**: calling `start()` from a click counts. On a page nobody has clicked, the tab closes without asking.
+So the SDK asks "Leave page?" while a call rings (`protectRinging`, on by default) and during an answered call (`closeProtection`, on by default). Cancelling keeps the call. Browsers only show this prompt **after the user has interacted with the page**: calling `start()` from a click counts. On a page nobody has clicked, the tab closes without asking. A keyboard reload (Cmd-R or Ctrl-R) counts as interacting with the page, though, so the prompt can show even if nobody clicked.
 
-{/* TODO(R7-2): what happens to the shared ring when one tab loses its network connection while a call rings. Waits for the §10 live test; write the result here, never a guess. */}
+If one tab loses its network connection while a call rings, the other tabs, embedded dialers and the dashboard keep ringing and can still answer it. The offline tab shows the `offline` warning, its status becomes `degraded`, and its copy of the call closes with `not_answered_here`; it recovers by itself when the network returns.
 
-A tab in the background keeps ringing: the SDK renews its tokens at about half their lifetime and checks again when the tab becomes visible.
+**Background tabs.** In Chrome a tab in the background keeps ringing, unless Chrome discards the tab to save memory (Memory Saver); a discarded tab doesn't ring. The SDK renews its tokens at about half their lifetime and checks again when the tab becomes visible.
+
+<Warning>
+**Safari suspends background tabs, so they stop ringing until they are brought forward.** Keep the dialer tab visible in Safari. When a suspended tab wakes, it may show `registration_lost` (status `degraded`) and re-registers by itself (SDK 0.2.1 and later).
+</Warning>
+
+**Back and Forward.** Browsers don't keep a page with a live dialer in the back/forward cache, so going Back or Forward to it loads it fresh. It doesn't ring until your code calls `start()` again.
 
 ## Warnings
 
@@ -358,13 +364,13 @@ The names come in two styles. The kebab-case call warnings (`high-rtt`, `low-mos
 
 | Warning | What it means | What to show |
 | ------- | ------------- | ------------ |
-| `registration_lost` | The dialer lost its registration for incoming calls (often another tab took one of the 10 slots) and its one automatic retry failed. | Show "not receiving calls" with a button that calls dialer.reconnect(). |
+| `registration_lost` | The dialer lost its registration for incoming calls: another tab took one of the 10 slots and the one automatic retry failed, or the tab was frozen in the background (Safari) until its voice token expired. A frozen tab registers again by itself and the warning clears; otherwise it stays until reconnect(). | Show "not receiving calls" with a button that calls dialer.reconnect(). |
 | `offline` | The browser is offline. | Show "offline"; it clears when the network is back. |
 | `audio_blocked` | The browser will not play audio yet, so the ringtone is silent (calls and answered audio still work). | Show an "Enable sound" button whose click calls dialer.enableAudio(). |
 | `session_mismatch` | A token refresh returned another session during a live call; the current one is kept until the call ends. | Nothing for the rep; log it. |
 | `input_device_lost` | The selected microphone disappeared while no call was active; the default one is used. | Show "microphone changed to default" until cleared. |
 | `output_device_lost` | The selected speaker disappeared while no call was active; the default one is used. | Show "speaker changed to default" until cleared. |
-| `destroy_while_ringing` | destroy() ran while a call rang, which ended that ring for every rep and the dashboard. | A developer error: create the Dialer once, at the app root. |
+| `destroy_while_ringing` | destroy() ran while a call rang, so this page can no longer answer it; other tabs and the dashboard keep ringing. | A developer error: create the Dialer once, at the app root. |
 
 ## Errors
 
@@ -394,7 +400,7 @@ Every code, and what produces it, is in [Errors in the calling SDK](/errors#erro
 Outgoing calls are checked against your [calling limits](/guides/embed-the-dialer#calling-limits) when they start; a call over one is refused with `call_limit_reached` (retryable, with `retry_in_s`), and a call in progress is never cut. `dialer.allowance` and the `allowance` event say how much is left.
 
 - **Accounts with the SDK on start lower: 100 calls and 50 different people a day** (US Eastern days), instead of 300 and 150. These are account limits, so they also count your dashboard and embedded-dialer calls. Ask [support](mailto:support@ibubbl.com) to raise them.
-- Per calling line, per session and per user (`external_user_id`): the limits in [Calling limits](/guides/embed-the-dialer#calling-limits), including 1 call at once and 10 calls in 10 minutes per session and per user.
+- Per calling line, per session and per user (`external_user_id`): the limits in [Calling limits](/guides/embed-the-dialer#calling-limits), including 1 call at once and 10 calls in 10 minutes per session and per user. An answered incoming call counts toward the limits on calls at once: the account's and the line's whoever answered it, and the session's and the user's when that session or user answered it. So a rep on an incoming call can't start an outgoing one. A ringing call doesn't count, and incoming calls are never refused or cut.
 - Each token places at most 10 calls; the SDK fetches a new one before the next.
 
 <Warning>
