@@ -567,7 +567,7 @@ On `closed`, `reason` says why, and `duration_s` is the seconds between `open` a
 | `cancelled` | inbound | The caller hung up before anyone answered, when iBubbl knows it. Most callers who hang up while the call rings show as `missed` instead: the calling service reports them like a call that rang out. |
 | `not_answered_here` | inbound | The call stopped ringing here without being answered here, and the dialer couldn't find out what happened: the call has no `call_id`, iBubbl didn't know yet after about 3 seconds, the session ended, another call started ringing, or the dialer's page was closing. |
 | `cancelled` | outbound | The rep hung up before the other side answered. |
-| `busy` | outbound | The other side was busy. |
+| `busy` | outbound | The other side was busy, or the call was refused before it rang, for example while iBubbl's calling already carries as many live calls as it can. |
 | `no_answer` | outbound | The call ended before it was answered: nobody picked up, the other side declined, or the number couldn't be reached. |
 
 **How the dialer knows.** When an inbound call stops ringing here without being answered or declined here, the dialer asks iBubbl what happened and waits up to about 3 seconds for the answer before it sends that call's `ibubbl:incoming-ended` and `closed`. The rep's screen clears at once, and the answer usually comes within a second. If the dialer's page goes away meanwhile (the rep reloads, or the dock replaces the session), or another call starts ringing, both messages go out at once, as `missed` and `not_answered_here`.

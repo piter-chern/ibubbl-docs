@@ -592,7 +592,7 @@ What produces each code:
 | The voice connection's token is expired or refused | `token_unavailable` (renewal runs) |
 | The voice connection's signalling or media dropped and couldn't recover | `connection_failed` |
 | The browser denied, couldn't find, or couldn't open the microphone | `microphone_unavailable` (`detail` `denied`, `not_found` or `in_use`) |
-| The other side was busy, didn't answer or declined | not an error: the call's `closeReason` (`busy`, `no_answer`, `rejected`). `busy` can also mean the call was refused before it rang, for example by a limit on calls at once. |
+| The other side was busy, didn't answer or declined | not an error: the call's `closeReason` (`busy`, `no_answer`, `rejected`). `busy` can also mean the call was refused before it rang, for example while iBubbl's calling already carries as many live calls as it can. |
 | Any other failure of the voice connection during a call | `call_failed` |
 | No answer from iBubbl: network error, timeout, or a server error the browser couldn't read | `connection_failed` |
 | HTTP 401 on a dialer request | `session_ended` (`token_expired` is renewed by the SDK) |
