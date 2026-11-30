@@ -371,7 +371,7 @@ After a `registration_lost` warning: registers again.
 
 > **destroy**(): `Promise`\<`void`\>
 
-Ends every call, releases the token and the microphone, removes every listener. Calling it while a call rings ends that ring for every rep and the dashboard (warning `destroy_while_ringing`): create the Dialer once, at the app root.
+Ends every call, releases the token and the microphone, removes every listener. Calling it while a call rings drops that call from this page (warning `destroy_while_ringing`); other tabs and the dashboard keep ringing. Create the Dialer once, at the app root.
 
 #### Returns
 
