@@ -35,16 +35,12 @@ The SDK runs in desktop Chrome and Safari, on an `https://` page (or `http://loc
 
 ```bash
 # your front-end
-npm install @ibubbl/dialer          # plus @ibubbl/dialer-react for React
+npm install @ibubbl/dialer@^0.2.0          # plus @ibubbl/dialer-react@^0.2.0 for React
 # your server (Node 22.14 or later)
-npm install @ibubbl/dialer-server
+npm install @ibubbl/dialer-server@^0.2.0
 ```
 
 Both `@ibubbl/dialer` and `@ibubbl/dialer-server` depend on `@ibubbl/dialer-protocol`, which npm installs with them.
-
-<Warning>
-During the private beta the packages are not on npm yet. The [SDK repository](https://github.com/piter-chern/ibubbl-sdk) is public, so you need no access: build them from its `v0.2.0` tag (`git clone --branch v0.2.0 https://github.com/piter-chern/ibubbl-sdk`, `npm ci && npm run build`, then `npm pack` in each folder under `packages/`). Building needs Node 22.14 or later. Install the tarballs, **`@ibubbl/dialer-protocol` included**, since npm can't fetch it either: `npm install ./ibubbl-dialer-protocol-0.2.0.tgz ./ibubbl-dialer-0.2.0.tgz` in your front-end, and the protocol and `dialer-server` tarballs on your server.
-</Warning>
 
 **The browser packages need a bundler.** `@ibubbl/dialer` is an ES module that imports other packages by name, so a `<script type="module">` can't load it straight from `node_modules`. Any bundler works (Vite, esbuild, webpack, the one your framework uses). For a plain JavaScript page, one esbuild command is enough:
 
