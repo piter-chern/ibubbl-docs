@@ -614,7 +614,7 @@ Other names may appear: show them as a generic "call quality" warning.
 - `retryable`: whether trying the same thing again later can work. It is fixed per code.
 - `source`: where it happened: `launch` (opening the session), `token` (renewing the dialer's calling token), `microphone`, `device` (the dialer's connection for calls), `call` (a call) or `dial` (placing a call, or your `ibubbl:dial`).
 - `message`: a sentence for your logs. It may change; don't match on it.
-- When they apply: `status` (the HTTP status iBubbl answered), `twilio_code` (the calling service's error code), `retry_in_s` (when the dialer tries again by itself), and `call_ref` and `call_id` for an error about one call.
+- When they apply: `status` (the HTTP status iBubbl answered), `retry_in_s` (when the dialer tries again by itself), and `call_ref` and `call_id` for an error about one call.
 
 | `code` | `retryable` | When | What to do |
 |--------|-------------|------|------------|
