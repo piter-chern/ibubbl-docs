@@ -757,14 +757,14 @@ Any other name is refused with `422 invalid_edge`.
 
 ### Debug logs
 
-With `debug_log: true`, the dialer sends your page its warning and error log lines, the ones it writes to the browser console, as messages:
+With `debug_log: true`, the dialer sends your page its warning and error log lines as messages:
 
 ```json
 {
   "type": "ibubbl:log",
   "protocol": 2,
   "level": "error",
-  "message": "[TwilioVoice][WSTransport] Received websocket close event code: 1006. Reason: ",
+  "message": "[voice][WSTransport] Received websocket close event code: 1006. Reason: ",
   "at": "2026-11-26T19:38:57.058Z"
 }
 ```
@@ -772,6 +772,7 @@ With `debug_log: true`, the dialer sends your page its warning and error log lin
 - Use it while you build or debug an integration, not for analytics: the lines are written for people, and their wording changes.
 - Lines start once the dialer has opened its session. A problem before that (a refused microphone, a bad link) arrives as [`ibubbl:error`](#errors-from-the-dialer), which you get with or without this option.
 - Calling tokens, the session credential, internal call IDs and the launch token are removed from every line, and a line is at most 500 characters.
+- Lines use iBubbl's own names: they start with `[voice]`, and voice service hosts appear as `voice-service`.
 - At most 20 lines go out in 10 seconds; after a burst, one line says how many were dropped.
 
 An iframe can't take a logging function of yours. When iBubbl ships a JavaScript SDK for the dialer, it will take a logger directly.
