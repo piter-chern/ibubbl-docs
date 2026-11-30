@@ -797,7 +797,7 @@ End a rep's session when they sign out of your app.
 
 ## Calling limits
 
-Every outgoing call, from a dialer or from the iBubbl dashboard, is checked against your account's calling limits when it starts. A call over a limit is refused before anything rings. A call in progress is never cut, and incoming calls never count.
+Every outgoing call, from a dialer or from the iBubbl dashboard, is checked against your account's calling limits when it starts. A call over a limit is refused before anything rings. A call in progress is never cut, and an incoming call is never refused. An answered incoming call counts toward the limits on calls at once: toward your account's (and a line's, where set) whoever answered it, and toward a dialer's only when that dialer answered it. A ringing call doesn't count, and incoming calls never count toward the other limits.
 
 | Limit | Default | Counted over |
 |-------|---------|--------------|

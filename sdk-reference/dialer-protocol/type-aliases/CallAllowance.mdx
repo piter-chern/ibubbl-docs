@@ -25,6 +25,8 @@ The backend's allowance (dialer mints, /embed/dialer/launch, /token,
 
 > **session**: \{ `calls_last_10_min`: [`AllowanceCounter`](/sdk-reference/dialer-protocol/type-aliases/AllowanceCounter); `at_once`: [`AllowanceCounter`](/sdk-reference/dialer-protocol/type-aliases/AllowanceCounter); \} \| `null`
 
+This dialer session's limits; `at_once` counts its calls in progress at once: outbound calls placed and incoming calls answered (a call that only rings doesn't count).
+
 ***
 
 ### customer
@@ -42,6 +44,8 @@ The backend's allowance (dialer mints, /embed/dialer/launch, /token,
 #### at\_once
 
 > **at\_once**: [`AllowanceCounter`](/sdk-reference/dialer-protocol/type-aliases/AllowanceCounter)
+
+The account's calls in progress at once: outbound calls placed and incoming calls answered (a call that only rings doesn't count). The other limits count outbound calls only.
 
 #### minutes\_today
 

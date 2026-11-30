@@ -195,7 +195,7 @@ Warning only: the browser blocks audio until a click calls enableAudio().
 
 > `readonly` **call\_owned\_elsewhere**: `object`
 
-The call is owned by another tab or user; only its owner can end it.
+The call is live in another tab or app of the same user (the same `external_user_id`); only that session can end it. Another user's call is `call_not_found`.
 
 #### call\_owned\_elsewhere.retryable
 
