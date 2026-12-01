@@ -174,8 +174,8 @@ Returning the response needs version 1.1.0 or later of the dock. With version 1.
 
 ```html
 <script
-  src="https://ibubbl-dashboard.vercel.app/embed/v1.1.1/dock.js"
-  integrity="sha384-cViB5dyuUzre0hg6ZynPSGXBCA15pUJcSACMODtn2QkdGPREvJO1bBrqaXECGJVp"
+  src="https://ibubbl-dashboard.vercel.app/embed/v1.1.2/dock.js"
+  integrity="sha384-AtR8EUdMNoyvHUm6RN6JgMz6b/MFWNXS25DgDhn+QjxNFGvrZUB7Ou4JTO9rDe4X"
   crossorigin="anonymous"
 ></script>
 ```
@@ -218,7 +218,7 @@ When `getSessionUrl` fails, the dock decides from the refusal's code whether to 
 
 | Code | Where it comes from | The dock |
 |------|---------------------|----------|
-| `unauthorized`, `forbidden`, `dialer_not_enabled`, `account_inactive`, `invalid_frame_ancestors`, `invalid_ttl`, `invalid_external_user_id`, `invalid_edge`, `validation_error`, `not_found` | iBubbl's refusal, passed on by your endpoint | Stops at once and shows **Reconnect** (`retryable: false`): a new attempt can't fix it. Versions 1.1.0 and 1.0.0 of the dock don't know `invalid_edge` and retry it with backoff. |
+| `unauthorized`, `forbidden`, `dialer_not_enabled`, `account_inactive`, `invalid_frame_ancestors`, `invalid_ttl`, `invalid_external_user_id`, `invalid_media_region`, `validation_error`, `not_found` | iBubbl's refusal, passed on by your endpoint | Stops at once and shows **Reconnect** (`retryable: false`): a new attempt can't fix it. Versions 1.1.1 and earlier of the dock don't know `invalid_media_region` and retry it with backoff. |
 | `session_refused` | Your endpoint answered 4xx without one of iBubbl's codes (for example the rep's own sign-in expired) | Stops at once (`retryable: false`). |
 | `rate_limited` | iBubbl's 429, or your endpoint's | Tries again after `Retry-After`, never sooner than its own backoff. |
 | `session_unavailable` | Your endpoint answered 5xx, couldn't be reached, threw, or took longer than 15 seconds | Tries again with backoff (`retryable: true`). |
@@ -289,7 +289,7 @@ The dialer tells your page what happens with `postMessage`. It sends them only t
 
 | `type` | When | Other fields |
 |--------|------|--------------|
-| `ibubbl:ready` | The dialer can make and take calls. | `options`: the [session options](#session-options) the dialer applied, `{ play_incoming_ringtone, edge, debug_log }`. A dialer loaded before this field existed sends none. |
+| `ibubbl:ready` | The dialer can make and take calls. | `options`: the [session options](#session-options) the dialer applied, `{ play_incoming_ringtone, media_region, debug_log }`. A dialer loaded before this field existed sends none. |
 | `ibubbl:incoming` | A call is ringing. Sent again when the caller is found in your iBubbl contacts with a name. | `from` (the caller's number, in E.164; when the caller withholds their number, a text such as `anonymous` instead), `contact_name` (the caller's name in your iBubbl contacts, or `null`: also `null` for a named contact the dialer couldn't find, such as one that opted out; to show your CRM's name instead, see [Caller names from your CRM](#caller-names-from-your-crm)), `call_id` (the call's ID, or `null`; see [Open the contact when a call rings](#open-the-contact-when-a-call-rings)) |
 | `ibubbl:call-started` | The rep answered, or started a call. | `direction` (`inbound` or `outbound`), `number`, `call_id` (the call's ID on an inbound call, `null` on an outbound one) |
 | `ibubbl:call-ended` | The call ended. | `direction`, `number`, `duration_s` (seconds connected, `0` if never answered), `call_id` (as on `ibubbl:call-started`) |
@@ -676,7 +676,7 @@ window.addEventListener("message", (event) => {
 | `internal_error`, or no answer at all | 500, network | Yes, after a short backoff. |
 | `unauthorized` / `forbidden` | 401 / 403 | No: your API key or account. |
 | `dialer_not_enabled` | 403 | No: ask support to turn the dialer on. |
-| `invalid_frame_ancestors` / `invalid_ttl` / `invalid_external_user_id` / `invalid_edge` / `validation_error` | 422 | No: fix the request. |
+| `invalid_frame_ancestors` / `invalid_ttl` / `invalid_external_user_id` / `invalid_media_region` / `validation_error` | 422 | No: fix the request. |
 
 With the [drop-in dock](#or-the-drop-in-dock) (version 1.1.0 or later), return that response from `getSessionUrl` as it is: the dock reads it and decides; see [When the dock cannot get a session](#when-the-dock-cannot-get-a-session).
 
@@ -699,7 +699,7 @@ Three options change how the dialer behaves. Your server sets them when it [crea
 | Field | Default | |
 |-------|---------|---|
 | `play_incoming_ringtone` | `true` | `false`: the dialer rings silently, and your page plays its own sound. |
-| `edge` | not set | The media region the dialer connects through, or a list of up to 3 to try in order. |
+| `media_region` | not set | The media region the dialer connects through, or a list of up to 3 to try in order. |
 | `debug_log` | `false` | `true`: the dialer sends its warning and error log lines to your page as `ibubbl:log`. |
 
 ```json
@@ -749,11 +749,11 @@ window.addEventListener("message", (event) => {
 
 ### Pick a media region
 
-`edge` chooses where the dialer's audio and signalling enter the voice network: one of `ashburn`, `dublin`, `frankfurt`, `roaming`, `sao-paulo`, `singapore`, `sydney`, `tokyo` or `umatilla`, or a list of up to 3 to try in order.
+`media_region` chooses where the dialer's audio and signalling enter the voice network: one of `auto`, `us-east`, `us-west`, `eu-west`, `eu-central`, `sa-east`, `ap-southeast`, `ap-australia` or `ap-northeast`, or a list of up to 3 to try in order.
 
-**Leave it out unless you have measured a reason to set it.** Without it, the closest region is picked automatically for each rep, which is best for almost everyone. Pin one only when you've compared call quality, for example because your reps' network only allows certain addresses. Then keep `roaming` last as a fallback, `["ashburn", "roaming"]`: with a single region that is unreachable, the dialer can't connect at all.
+**Leave it out unless you have measured a reason to set it.** Without it, the closest region is picked automatically for each rep, which is best for almost everyone. Pin one only when you've compared call quality, for example because your reps' network only allows certain addresses. Then keep `auto` last as a fallback, `["us-east", "auto"]`: with a single region that is unreachable, the dialer can't connect at all.
 
-Any other name is refused with `422 invalid_edge`.
+Any other name is refused with `422 invalid_media_region`.
 
 ### Debug logs
 

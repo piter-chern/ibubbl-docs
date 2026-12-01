@@ -4766,7 +4766,7 @@
             }
           },
           "422": {
-            "description": "`invalid_frame_ancestors` (not 1 to 10 origins, a path, a wildcard, or `http://` other than `localhost` or `127.0.0.1`), `invalid_ttl` (not 300 to 86400), `invalid_external_user_id` (not 1 to 128 characters), `invalid_edge` (not one of the listed regions, more than 3, or one listed twice) or `validation_error` (a missing or mistyped field, or a field this endpoint doesn't take).",
+            "description": "`invalid_frame_ancestors` (not 1 to 10 origins, a path, a wildcard, or `http://` other than `localhost` or `127.0.0.1`), `invalid_ttl` (not 300 to 86400), `invalid_external_user_id` (not 1 to 128 characters), `invalid_media_region` (not one of the listed regions, more than 3, or one listed twice) or `validation_error` (a missing or mistyped field, or a field this endpoint doesn't take).",
             "content": {
               "application/json": {
                 "schema": {
@@ -5628,7 +5628,7 @@
             "title": "Play Incoming Ringtone",
             "description": "Whether the dialer plays its own ringtone when a call comes in. Leave it out for `true`. Set `false` to play your own sound: start it on the dialer's `ibubbl:call-state` message with `state` `ringing` and stop it on that call's next state. Only this dialer is silent; other dialers and dashboard tabs of your account still ring."
           },
-          "edge": {
+          "media_region": {
             "anyOf": [
               {
                 "type": "string"
@@ -5643,8 +5643,8 @@
                 "type": "null"
               }
             ],
-            "title": "Edge",
-            "description": "The media region (where the dialer's audio and signalling enter the voice network) the dialer connects through, or a list of 1 to 3 to try in order, for example `[\"ashburn\", \"roaming\"]`. One of `ashburn`, `dublin`, `frankfurt`, `roaming`, `sao-paulo`, `singapore`, `sydney`, `tokyo`, `umatilla`. Leave it out and the closest region is picked automatically for each rep, which is right for almost everyone: set it only when you have measured that a fixed region serves your reps better, and keep `roaming` last as a fallback."
+            "title": "Media Region",
+            "description": "The media region (where the dialer's audio and signalling enter the voice network) the dialer connects through, or a list of 1 to 3 to try in order, for example `[\"us-east\", \"auto\"]`. One of `auto`, `us-east`, `us-west`, `eu-west`, `eu-central`, `sa-east`, `ap-southeast`, `ap-australia`, `ap-northeast`. Leave it out and the closest region is picked automatically for each rep, which is right for almost everyone: set it only when you have measured that a fixed region serves your reps better, and keep `auto` last as a fallback."
           },
           "debug_log": {
             "anyOf": [
@@ -8060,7 +8060,7 @@
             "title": "Play Incoming Ringtone",
             "description": "Whether the dialer plays its own ringtone on an incoming call."
           },
-          "edge": {
+          "media_region": {
             "anyOf": [
               {
                 "items": {
@@ -8072,7 +8072,7 @@
                 "type": "null"
               }
             ],
-            "title": "Edge",
+            "title": "Media Region",
             "description": "The media regions the dialer tries, in order, or `null` when the region is picked automatically."
           },
           "debug_log": {
@@ -8099,7 +8099,7 @@
           "expires_at",
           "frame_ancestors",
           "play_incoming_ringtone",
-          "edge",
+          "media_region",
           "debug_log",
           "allowance"
         ],
@@ -8112,7 +8112,7 @@
             "https://crm.example.com"
           ],
           "play_incoming_ringtone": true,
-          "edge": null,
+          "media_region": null,
           "debug_log": false,
           "allowance": {
             "mode": "enforce",
