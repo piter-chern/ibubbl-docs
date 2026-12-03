@@ -15,6 +15,7 @@ The feed is turned on per account, together with call webhooks: ask [support](ma
 - **Lag.** An event usually appears within seconds of the call ending. A slow write on iBubbl's side can hold it back longer; it then arrives in order, never skipped.
 - **At least once.** Save the cursor only after you have handled a page; a crash then reads that page again. **De-duplicate by `id`**, which also de-duplicates against the webhooks.
 - **`sequence` is not the order.** An event whose write finished late comes after events with a larger `sequence`. Never sort or compare by it: the order of `data`, page after page, is the feed's order.
+- **`created_at` is the webhook's.** An event's `created_at` is the same as on its webhook, to the microsecond, so you can match the two exactly. An event that reaches the feed late keeps its original time, so `created_at` can be older than the event before it: it isn't the feed's order either.
 - **7 days.** Events are kept at least 7 days. A cursor that went unused for 7 days answers `410 cursor_expired`: start again without `after`.
 - **Best effort.** In the rare case iBubbl can't write an event to the feed, it is missing from the feed only: the webhooks and [List calls](/api-reference/calls/list) still have it.
 
@@ -116,7 +117,7 @@ while True:
 #### Responses
 **200 OK**
 
-- `data`: the events after `after`, oldest first. Each has `id` (the webhook's `evt_` id), `sequence` (don't order by it, see above), `type`, `created_at` and `data`, the call when the event fired (shortened in the example above; it has every field of [Retrieve a call](/api-reference/calls/retrieve)).
+- `data`: the events after `after`, oldest first. Each has `id` (the webhook's `evt_` id), `sequence` (don't order by it, see above), `type`, `created_at` (when the event was created, the same as its webhook's) and `data`, the call when the event fired (shortened in the example above; it has every field of [Retrieve a call](/api-reference/calls/retrieve)).
 - `next_cursor`: pass it as `after` next time. Opaque: don't parse it.
 - `has_more`: `true` when more events are waiting; ask again at once.
 
