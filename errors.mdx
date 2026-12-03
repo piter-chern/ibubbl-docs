@@ -90,7 +90,7 @@ if not res.ok:
 </ResponseField>
 
 <ResponseField name="voicemail_unavailable" type="502">
-  [Get a call's voicemail](/api-reference/calls/voicemail): the recording couldn't be fetched from the voice provider right now. Nothing is wrong with the call; retry after a short backoff.
+  [Get a call's voicemail](/api-reference/calls/voicemail): the recording couldn't be fetched right now. Nothing is wrong with the call; retry after a short backoff.
 </ResponseField>
 
 <ResponseField name="idempotency_conflict" type="409">
@@ -564,7 +564,7 @@ The [calling SDK](/guides/build-your-own-dialer) throws or reports every failure
 | `session_mismatch` | ❌ | A refresh returned a different session during a live call. The SDK keeps the current token until the call ends. On your server: mint again without `session_id`. |
 | `rate_limited` | ✅ | Too many requests. Wait `retryAfterSeconds` (`RateLimitedError`). |
 | `call_limit_reached` | ✅ | The call is over one of your [calling limits](/guides/embed-the-dialer#calling-limits). Not placed; `CallLimitReachedError` says which limit and when it frees up (`retryInS`, `retryAt`). A call in progress is never cut. |
-| `microphone_unavailable` | ❌ | The microphone is denied, missing or in use (`detail`: `denied`, `not_found` or `in_use`). Ask the user to allow or connect one, then `start()` again. |
+| `microphone_unavailable` | ❌ | The microphone is denied, missing or in use (`err.detail?.detail` is `denied`, `not_found`, `in_use` or `unknown`). Ask the user to allow or connect one, then `start()` again. |
 | `connection_failed` | ✅ | iBubbl or the voice connection couldn't be reached (a network error, a timeout, an answer the browser couldn't read). Retry. |
 | `call_failed` | ✅ | The call failed for a reason the line or the network gave. Place it again. |
 | `invalid_number` | ❌ | The number can't be read as a phone number. Fix it. |
@@ -591,7 +591,7 @@ What produces each code:
 | ------------- | ---- |
 | The voice connection's token is expired or refused | `token_unavailable` (renewal runs) |
 | The voice connection's signalling or media dropped and couldn't recover | `connection_failed` |
-| The browser denied, couldn't find, or couldn't open the microphone | `microphone_unavailable` (`detail` `denied`, `not_found` or `in_use`) |
+| The browser denied, couldn't find, or couldn't open the microphone | `microphone_unavailable` (`err.detail?.detail`: `denied`, `not_found`, `in_use` or `unknown`) |
 | The other side was busy, didn't answer or declined | not an error: the call's `closeReason` (`busy`, `no_answer`, `rejected`). `busy` can also mean the call was refused before it rang, for example while iBubbl's calling already carries as many live calls as it can. |
 | Any other failure of the voice connection during a call | `call_failed` |
 | No answer from iBubbl: network error, timeout, or a server error the browser couldn't read | `connection_failed` |
@@ -607,12 +607,13 @@ What produces each code:
 | ------ | ---- |
 | `200` / `201` / `202` / `204` | Success. `202` for accepted-but-queued sends, edits and unsends; `201` for created resources, including an [upload](/api-reference/files/upload) and a [scheduled message](/api-reference/scheduled-messages/create) (`200` for its retry); `204` (no body) for [Delete a contact](/api-reference/contacts/delete) and [Delete a file](/api-reference/files/delete); `200` everywhere else. |
 | `401` | Auth failure. |
-| `403` | Account suspended or cancelled (`forbidden`), iMessage lookups turned off for your account (`feature_disabled`), or an inbound event's signature failed (`invalid_signature`). |
+| `403` | Account suspended or cancelled (`forbidden`), iMessage lookups turned off for your account (`feature_disabled`), calling or the event feed not turned on for your account (`dialer_not_enabled`, `event_feed_not_enabled`), or an inbound event's signature failed (`invalid_signature`). |
 | `404` | Resource not found (or hidden across tenants), `group_not_found`, `line_not_found`, `file_not_found` or `voicemail_not_found`. |
-| `409` | Idempotency conflict, or a message in a state another request holds: `edit_in_flight`, `already_unsent`, `message_dispatching`, `scheduled_message_sending`, `scheduled_message_changed`. |
+| `409` | Idempotency conflict, or a message in a state another request holds: `edit_in_flight`, `already_unsent`, `message_dispatching`, `scheduled_message_sending`, `scheduled_message_changed`; or `session_mismatch` / `session_ended` when a dialer token can't reuse the session it names (mint again without `session_id`). |
 | `408` | `upload_timeout`: an upload that took too long to arrive. |
+| `410` | `cursor_expired`: an [event feed](/api-reference/event-feed/list) cursor unused for more than 7 days. Start again without `after`. |
 | `413` | Inbound event body over 256 KiB. |
-| `422` | Validation, routing or send-limit failure. |
+| `422` | Validation, routing or send-limit failure, or an invalid dialer session or token request. |
 | `429` | `rate_limited`: too many list requests, conversation actions, uploads, lookups or voicemail downloads from your account, or attachment downloads busy (all with `Retry-After`), or too many inbound events for one source on `/v1/events`. `lookup_budget_exhausted`: your lines' Apple lookup budget is used up (with `Retry-After`). |
 | `500` | An unexpected iBubbl error (`internal_error`). |
 | `503` | `opt_out_check_unavailable` on a tapback, edit or typing call, `limits_unavailable` on a lines read (retry after a short backoff), or `no_active_line` when scheduling to a contact you have no conversation with yet while no line of yours is active (send the same request again, same `idempotency_key`, once one is). On an [iMessage lookup](/api-reference/imessage-lookups/create): `line_offline`, `no_active_line` or `lookup_unavailable`, with nothing queued. |

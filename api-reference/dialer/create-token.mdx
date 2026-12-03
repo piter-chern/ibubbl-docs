@@ -9,7 +9,7 @@ openapi: 'POST /v1/dialer/tokens'
 
 **Description:** Mint a 15-minute token for the [calling SDK](/guides/build-your-own-dialer) in your own front-end, for one of your users. Call this from your server, inside the endpoint your page's `tokenProvider` calls, and return the answer to the page unchanged: your API key must never reach a browser. `mintToken()` in `@ibubbl/dialer-server` makes this call for you. The calling SDK is turned on per account: ask [support](mailto:support@ibubbl.com).
 
-Each token belongs to a **dialer session**, which holds the lines, origins and user the token was minted for and lasts 8 hours by default. Pass the page's `session_id` back on each refresh so the session, and its per-session call limits, carry on. The mint never refuses because of [calling limits](/guides/embed-the-dialer#calling-limits): it returns them in `allowance`, and a call over one is refused when it starts.
+Each token belongs to a **dialer session**, which holds the lines, origins and user the token was minted for and lasts 8 hours by default. Pass the page's `session_id` back on each refresh so the session, and its per-session call limits, carry on. The mint never refuses because of [calling limits](/guides/embed-the-dialer#calling-limits): it returns them in `allowance`, and a call over one is refused when it starts. Accounts with the calling SDK on start at 100 calls and 50 different people a day, not 300 and 150, counting every call of the account; ask [support](mailto:support@ibubbl.com) to raise them.
 
 **Authentication:** API key in the `Authorization` header: `Authorization: Bearer ib_pk_<64 hex>`. Create keys in the dashboard under **Settings → API access**.
 
@@ -20,7 +20,7 @@ Each token belongs to a **dialer session**, which holds the lines, origins and u
 |-------|------|----------|-------------|
 | `line_ids` | array of strings (UUID) | Yes | The lines this session may call from, 1 to 20, each listed once, from [List lines](/api-reference/lines/list). Each must be one of yours that can make calls: `can_call: true` (list them with `GET /v1/lines?can_call=true`). |
 | `default_line_id` | string (UUID) | No | One of `line_ids`: the line a call uses when nothing else decides it. Default: the first of `line_ids`. |
-| `external_user_id` | string | Yes | Your own ID for the user, 1 to 128 characters. Send an opaque ID (such as your database ID), never an email or a name: iBubbl stores it with every call the session places or answers and returns it in [List calls](/api-reference/calls/list), the `call.*` webhooks and the [event feed](/api-reference/event-feed/list). |
+| `external_user_id` | string | Yes | Your own ID for the user, 1 to 128 characters, with no control characters (such as a tab or a newline), format characters (such as a bidirectional override or a zero-width space), line or paragraph separators, or unassigned characters. Send an opaque ID (such as your database ID), never an email or a name: iBubbl stores it with every call the session places or answers and returns it in [List calls](/api-reference/calls/list), the `call.*` webhooks and the [event feed](/api-reference/event-feed/list). |
 | `allowed_origins` | array of strings | Yes | The origins (scheme, host and port, no path) of the pages that run the SDK, 1 to 10, such as `https://app.example.com`. `https://` only, except `http://localhost` and `http://127.0.0.1` for development. A browser always sends its page's origin, so other websites can't use the token. A script outside a browser can send any origin, though: treat the token as a secret. Give it only to the signed-in rep's page, and never log it or put it in a URL. |
 | `inbound` | boolean | No | Whether calls to your lines ring in this session. Default `true`. |
 | `session_id` | string (UUID) | No | The session to continue: the `sessionId` the page passed to your `tokenProvider`. Reused only when the API key, `external_user_id`, `line_ids`, `default_line_id` (when you send it), `allowed_origins` and `inbound` are all the same as when the session started; otherwise `409 session_mismatch`. Leave it out to start a new session. |
@@ -140,7 +140,7 @@ if not res.ok:
 - `invalid_default_line_id`: `default_line_id` isn't one of `line_ids`.
 - `line_unavailable`: a line in `line_ids` can't make calls (it isn't active, or calling isn't turned on for it). The `message` names it.
 - `invalid_allowed_origins`: `allowed_origins` isn't 1 to 10 origins, or one has a path, a wildcard, credentials, or `http://` on a host other than `localhost` or `127.0.0.1`. The `message` names the value.
-- `invalid_external_user_id`: `external_user_id` isn't 1 to 128 characters.
+- `invalid_external_user_id`: `external_user_id` isn't 1 to 128 characters, or contains a character listed above. The `message` names it by code point, such as `U+202E`.
 - `invalid_ttl`: `ttl_seconds` isn't 300 to 86400.
 - `validation_error`: a required field is missing, a field has the wrong type (booleans must be JSON booleans and `ttl_seconds` a JSON integer, not strings), or the body has a field this endpoint doesn't take.
 

@@ -14,9 +14,9 @@ openapi: 'POST /v1/dialer/sessions'
 #### Request Body
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `frame_ancestors` | array of strings | Yes | The origins (scheme, host and port, no path) of the pages that will embed the dialer, 1 to 10, such as `https://crm.example.com`. `https://` only, except `http://localhost` and `http://127.0.0.1` for development. The dialer refuses to start on any other site. |
+| `frame_ancestors` | array of strings | Yes | The origins (scheme, host and port, no path) of the pages that will embed the dialer, 1 to 10, such as `https://crm.example.com`. `https://` only, except `http://localhost` and `http://127.0.0.1` for development. In a browser, the dialer refuses to start on any other site. The `url` itself is the credential, so hand it only to the signed-in rep's page; see [Load the dialer in an iframe](/guides/embed-the-dialer#2-load-the-dialer-in-an-iframe). |
 | `ttl_seconds` | integer | No | How long the session lasts, 300 to 86400 seconds. Default 28800 (8 hours). |
-| `external_user_id` | string | No | Your own ID for the rep, 1 to 128 characters. Stored with the session; iBubbl doesn't interpret it. |
+| `external_user_id` | string | No | Your own ID for the rep, 1 to 128 characters, with no control characters (such as a tab or a newline), format characters (such as a bidirectional override or a zero-width space), line or paragraph separators, or unassigned characters. Send an opaque ID, not an email or a name: iBubbl stores it with every call this dialer places or answers and returns it in [List calls](/api-reference/calls/list) and the `call.*` webhooks. iBubbl doesn't interpret it. |
 | `play_incoming_ringtone` | boolean | No | Whether the dialer plays its own ringtone when a call comes in. Default `true`. Set `false` to play your own sound on your page; see [Turn off the ringtone](/guides/embed-the-dialer#turn-off-the-ringtone). |
 | `media_region` | string or array of strings | No | The media region (where the dialer's audio and signalling enter the voice network) the dialer connects through, or a list of 1 to 3 to try in order, such as `["us-east", "auto"]`. One of `auto`, `us-east`, `us-west`, `eu-west`, `eu-central`, `sa-east`, `ap-southeast`, `ap-australia`, `ap-northeast`. Leave it out and the closest region is picked automatically for each rep; see [Pick a media region](/guides/embed-the-dialer#pick-a-media-region). |
 | `debug_log` | boolean | No | Set `true` to have the dialer send its warning and error log lines to your page as `ibubbl:log` messages. Default `false`. See [Debug logs](/guides/embed-the-dialer#debug-logs). |
@@ -88,7 +88,30 @@ print(data["id"], data["expires_at"])  # load data["url"] in the iframe; don't l
   "frame_ancestors": ["https://crm.example.com"],
   "play_incoming_ringtone": true,
   "media_region": null,
-  "debug_log": false
+  "debug_log": false,
+  "allowance": {
+    "mode": "enforce",
+    "resets_at": "2026-11-26T05:00:00.000000Z",
+    "session": { "calls_last_10_min": { "used": 0, "limit": 10 }, "at_once": { "used": 0, "limit": 1 } },
+    "customer": {
+      "calls_today": { "used": 12, "limit": 300 },
+      "numbers_today": { "used": 9, "limit": 150 },
+      "at_once": { "used": 0, "limit": 2 },
+      "minutes_today": { "used": 31, "limit": null }
+    },
+    "lines": [
+      {
+        "line_number": "+12125550100",
+        "line_id": "0c6f3e9a-2b1d-4f5e-8a7c-9d0e1f2a3b4c",
+        "state": "ok",
+        "calls_last_minute": { "used": 0, "limit": 4 },
+        "calls_last_hour": { "used": 5, "limit": 40 },
+        "calls_today": { "used": 12, "limit": 200 },
+        "numbers_today": { "used": 9, "limit": 100 },
+        "at_once": { "used": 0, "limit": null }
+      }
+    ]
+  }
 }
 ```
 
@@ -179,7 +202,7 @@ The embeddable dialer isn't turned on for your account: ask [support](mailto:sup
 ```
 - `invalid_frame_ancestors`: not 1 to 10 origins, or one with a path, a wildcard, credentials, or `http://` on a host other than `localhost` or `127.0.0.1`. The `message` names the value.
 - `invalid_ttl`: `ttl_seconds` is not 300 to 86400.
-- `invalid_external_user_id`: `external_user_id` is not 1 to 128 characters.
+- `invalid_external_user_id`: `external_user_id` is not 1 to 128 characters, or contains a character listed above. The `message` names it by code point, such as `U+202E`.
 - `invalid_media_region`: `media_region` names something other than the regions listed above, lists more than 3, or lists one twice. Names are lower case, exactly as listed.
 - `validation_error`: `frame_ancestors` is missing or not an array of strings, a field has the wrong type (`ttl_seconds` must be a JSON integer and `play_incoming_ringtone` and `debug_log` JSON booleans, not strings), or the body has a field this endpoint doesn't take.
 

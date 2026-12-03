@@ -10,7 +10,7 @@ openapi: 'POST /v1/contacts/{contact_id}/opt-out'
 **Description:** Record that this person doesn't want your messages, the same as when they reply STOP. Use it to bring opt-outs from your CRM or another channel into iBubbl.
 
 <Warning>
-**An opt-out can't be undone.** There is no opt-in endpoint, and the dashboard can't reverse it either. From then on every send to this number answers `422 contact_opted_out`, from the API, the dashboard and automations alike. It belongs to the phone number: deleting the contact and creating it again doesn't clear it. Only call this for a person who asked not to be messaged.
+**An opt-out can't be undone.** There is no opt-in endpoint, and the dashboard can't reverse it either. From then on every send to this number answers `422 contact_opted_out`, from the API, the dashboard and automations alike, and outgoing calls to it are refused (`number_suppressed`). It belongs to the phone number: deleting the contact and creating it again doesn't clear it. Only call this for a person who asked not to be contacted.
 </Warning>
 
 **Authentication:** API key in the `Authorization` header: `Authorization: Bearer ib_pk_<64 hex>`. Create keys in the dashboard under **Settings → API access**.

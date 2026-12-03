@@ -25,7 +25,7 @@ All optional. Filters combine with AND.
 | `line_id` | string (UUID) | Only calls on this line, from [List lines](/api-reference/lines/list). |
 | `direction` | string | `inbound` (the contact called you) or `outbound` (your rep called the contact). |
 | `status` | string | Only calls with this `status` (the values are listed under Responses). |
-| `external_user_id` | string | Only calls an embedded dialer session with this `external_user_id` placed or answered: one rep's calls. 1 to 128 characters. |
+| `external_user_id` | string | Only calls an embedded dialer session with this `external_user_id` placed or answered: one rep's calls. 1 to 128 characters. A value no session can hold (one with a control, format or line-separator character) is `422 validation_error`. |
 | `created_after` | string | Only calls with `created_at` strictly after this time. ISO 8601 with a time zone, e.g. `2026-11-25T09:30:00Z`. In a URL, write `Z` or encode `+` as `%2B`. |
 | `created_before` | string | Only calls with `created_at` strictly before this time. Same format. |
 
@@ -176,7 +176,7 @@ for call in data["data"]:
 | `ended_at` | When the call ended. `null` while it is live, and on some `voicemail` calls whose end time never arrived. |
 | `duration_seconds` | Talk time in seconds, from answer to hang-up. `null` for a call that wasn't answered or hasn't ended. |
 | `missed_reason` | Why an unanswered call ended: `no_answer`, `busy`, `failed` or `cancelled`. `null` for answered and live calls, and on some `voicemail` calls. |
-| `voicemail` | The voicemail the caller left, or `null`: `duration_seconds`, `transcription` (`null` until it arrives, usually under a minute after the recording, and stays `null` when none could be made) and `audio_url`, where [Get a call's voicemail](/api-reference/calls/voicemail) downloads it as MP3. |
+| `voicemail` | The voicemail the caller left, or `null`: `duration_seconds` (`null` if the length isn't known), `transcription` (`null` until it arrives, usually under a minute after the recording, and stays `null` when none could be made) and `audio_url`, where [Get a call's voicemail](/api-reference/calls/voicemail) downloads it as MP3. |
 | `dialer_session_id` | The [embedded dialer](/guides/embed-the-dialer) session that placed the call, or that answered it. `null` for calls handled in the iBubbl dashboard. It also becomes `null` once the session has expired and been deleted; `external_user_id` stays. |
 | `external_user_id` | The `external_user_id` you gave that dialer session when you [created it](/api-reference/dialer/create-session): your own ID for the rep. `null` for calls handled in the dashboard, calls from before the dialer existed, and an inbound call whose dialer couldn't report answering it. |
 | `created_at` | When iBubbl recorded the call (ISO 8601 UTC, with microseconds and a `Z`). Lists sort by it. |

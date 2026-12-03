@@ -393,6 +393,17 @@ read-only: nothing here places, answers or controls a call)
   voicemail_unavailable (retry). iBubbl doesn't record calls: never promise
   a call recording.
 
+PLACING AND TAKING CALLS (not via REST)
+- Embed the dialer: POST /v1/dialer/sessions from your server, load the
+  returned url in an iframe. Or the calling SDK: @ibubbl/dialer in the
+  browser, with a token your server mints via POST /v1/dialer/tokens
+  (@ibubbl/dialer-server). Each is turned on per account by support.
+- Calls to opted-out numbers are refused (number_suppressed). Outgoing
+  calls have per-number, per-account and per-session limits
+  (call_limit_reached). Every call ends after 2 hours. No API hangs up a
+  call; ending a dialer session refuses new calls but never cuts one in
+  progress.
+
 RETRIES AND ERRORS
 - Branch on detail.error (the stable code), never on detail.message.
 - Log the X-Request-Id response header with every error; quote it to

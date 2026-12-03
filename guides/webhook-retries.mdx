@@ -32,7 +32,7 @@ Every attempt carries the **same body** and the same event `id`, but a **new sig
 ### What iBubbl does not do
 
 - **No auto-disable.** However many deliveries fail, your subscription stays active, and new events keep trying. Only you can turn it off, by [revoking it](/api-reference/webhooks/revoke).
-- **No replay.** A dead delivery isn't resent, and there's no endpoint to resend it. To catch up after an outage, list what you missed with [`GET /v1/messages`](/api-reference/messages/list): see [Recover from downtime](#recover-from-downtime).
+- **No replay.** A dead delivery isn't resent, and there's no endpoint to resend it. To catch up after an outage, list what you missed with [`GET /v1/messages`](/api-reference/messages/list): see [Recover from downtime](#recover-from-downtime). For calls, use [`GET /v1/calls`](/api-reference/calls/list) with `created_after`, or read the [event feed](/api-reference/event-feed/list).
 - **No delivery to revoked or later subscriptions.** Revoking a subscription stops its pending retries. A subscription you create after an event doesn't receive that event.
 
 ### Watching deliveries
@@ -121,6 +121,8 @@ The recipe: keep a **checkpoint**, the newest `created_at` you've processed. To 
 2. **De-duplicate by message.** A message can reach you here and also as a late webhook retry. The samples pass each inbound message through the same [`isFirstDelivery`](#at-least-once-de-duplicate) check as the webhook handler, with the same `message_key` (`<message id>:message.inbound`), so whichever arrives second is skipped.
 3. **Overwrite the status.** The list returns each message's *current* status, so unlike a webhook it can't be out of date: store it as it is.
 4. **Save the checkpoint only after the last page.** If a run fails part-way, the next one starts from the old checkpoint, and step 2 makes the repeat safe.
+
+Calls work the same way: [List calls](/api-reference/calls/list) takes `created_after` and returns each call's current state, and, when it's turned on for your account, the [event feed](/api-reference/event-feed/list) replays the last 7 days of `call.*` events from a cursor you keep.
 
 <CodeGroup>
 

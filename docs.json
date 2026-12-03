@@ -71,13 +71,18 @@
           "guides/reactions-read-receipts-typing",
           "guides/editing-and-unsending",
           "guides/check-imessage-availability",
-          "guides/embed-the-dialer",
-          "guides/build-your-own-dialer",
           "guides/receive-messages",
           "guides/webhook-signatures",
           "guides/test-webhooks-locally",
           "guides/webhook-retries",
           "inbound-events/overview"
+        ]
+      },
+      {
+        "group": "Calling",
+        "pages": [
+          "guides/embed-the-dialer",
+          "guides/build-your-own-dialer"
         ]
       },
       {
@@ -186,8 +191,8 @@
             "group": "Dialer",
             "pages": [
               "api-reference/dialer/create-session",
-              "api-reference/dialer/end-session",
-              "api-reference/dialer/create-token"
+              "api-reference/dialer/create-token",
+              "api-reference/dialer/end-session"
             ]
           },
           {

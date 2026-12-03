@@ -8,9 +8,14 @@ With the iBubbl API, your software sends real iMessages, the blue bubbles, from 
 - **Send messages** to one contact or to a group, from your iBubbl line. When the recipient can't be reached on iMessage, the message goes out as a text instead, and its `channel` tells you which.
 - **Receive replies and status changes** as [webhooks](/webhooks/overview): inbound messages, sent / delivered / read, reactions, edits and opt-outs.
 - **Keep contacts in sync**: create, update and tag them.
-- **Stay compliant by default**: opt-outs, each contact's sending hours and your line's send limits are enforced for you.
+- **Make and take phone calls** on your lines from your own app: [embed iBubbl's dialer](/guides/embed-the-dialer), or build your own calling UI with the [calling SDK](/guides/build-your-own-dialer). Read every call, voicemail and transcription with the [Calls API](/api-reference/calls/list) and the [`call.*` webhooks](/webhooks/events#call-completed).
+- **Stay compliant by default**: opt-outs, each contact's sending hours and your line's send and calling limits are enforced for you.
 
-The API is HTTPS and JSON, authenticated with one Bearer API key. There's no SDK to install: any HTTP client works.
+<Note>
+**Calling is turned on per account.** Tell [support](mailto:support@ibubbl.com) which parts you need: the embedded dialer, the calling SDK, call webhooks, the event feed. Until then the dialer endpoints answer `403 dialer_not_enabled` and the event feed `403 event_feed_not_enabled`. The lines that can call show `can_call: true` in [List lines](/api-reference/lines/list).
+</Note>
+
+The API is HTTPS and JSON, authenticated with one Bearer API key. There's no SDK to install for messaging: any HTTP client works. Calling in your own UI uses the [calling SDK](/guides/build-your-own-dialer), or no code at all with the [embedded dialer](/guides/embed-the-dialer).
 
 ```bash
 # One key per message: generate it once, and reuse it if you retry.
@@ -48,6 +53,9 @@ All endpoints are under `/v1`. See [Versioning](/versioning) for what can and ca
   </Card>
   <Card title="Authentication" icon="key" href="/authentication">
     API key format, rotation and security practices.
+  </Card>
+  <Card title="Calling" icon="phone" href="/guides/embed-the-dialer">
+    Make and take calls from your own app, and read every call.
   </Card>
   <Card title="Webhooks" icon="webhook" href="/webhooks/overview">
     Get replies and status changes pushed to your server.
