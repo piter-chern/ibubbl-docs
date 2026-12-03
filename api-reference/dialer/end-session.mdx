@@ -12,7 +12,7 @@ openapi: 'DELETE /v1/dialer/sessions/{session_id}'
 **Authentication:** API key in the `Authorization` header: `Authorization: Bearer ib_pk_<64 hex>`. Create keys in the dashboard under **Settings → API access**.
 
 #### Request Body
-None. The path parameter `session_id` is the session's `id` from [Create a dialer session](/api-reference/dialer/create-session) (a UUID).
+None. The path parameter `session_id` is the session's `id` from [Create a dialer session](/api-reference/dialer/create-session), or the `session_id` from [Create a dialer token](/api-reference/dialer/create-token) for a calling SDK session (a UUID).
 
 <RequestExample>
 
