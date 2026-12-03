@@ -207,7 +207,7 @@ When a contact reads a message, iMessage implies they've read your earlier messa
 </Accordion>
 
 <Accordion title="message.failed" icon="circle-xmark">
-Fired when a send fails. `failed_reason` carries a stable failure code. `error` carries the same code with a readable `message` (one sentence per code, safe to log or show) and `retryable`: `true` when sending the message again can work, `false` when it would fail the same way. `error_message` is the same sentence as `error.message`, kept for integrations that already read it; use `error.message` in new code.
+Fired when a send fails. `failed_reason` carries a machine-readable failure code. `error` carries the same code with a readable `message` (one sentence per code, safe to log or show) and `retryable`: `true` when sending the message again can work, `false` when it would fail the same way. `error_message` is the same sentence as `error.message`, kept for integrations that already read it; use `error.message` in new code.
 
 It also fires when a `queued` message expires: then `status` is `"expired"` (the message's status in [`GET /v1/messages/{id}`](/api-reference/messages/retrieve)) and `failed_reason` is `queue_expired`. Both are final; branch on `failed_reason`, not on `status`.
 
