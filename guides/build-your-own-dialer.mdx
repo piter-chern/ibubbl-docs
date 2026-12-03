@@ -397,10 +397,11 @@ Every code, and what produces it, is in [Errors in the calling SDK](/errors#erro
 **One live call at a time across the whole platform, for now.** During the beta, iBubbl's calling carries one live call at a time for all accounts together. While a call is live, another call, on your account or any other, can fail before it rings. This page and the [changelog](/changelog) will say when that changes.
 </Warning>
 
-Outgoing calls are checked against your [calling limits](/guides/embed-the-dialer#calling-limits) when they start; a call over one is refused with `call_limit_reached` (retryable, with `retry_in_s`), and a call in progress is never cut. `dialer.allowance` and the `allowance` event say how much is left.
+Outgoing calls are checked against your [calling limits](/guides/embed-the-dialer#calling-limits) when they start; a call over one is refused with `call_limit_reached` (retryable, with `retry_in_s`), and these limits never cut a call in progress. `dialer.allowance` and the `allowance` event say how much is left.
 
 - **Accounts with the SDK on start lower: 100 calls and 50 different people a day** (US Eastern days), instead of 300 and 150. These are account limits, so they also count your dashboard and embedded-dialer calls. Ask [support](mailto:support@ibubbl.com) to raise them.
-- Per calling line, per session and per user (`external_user_id`): the limits in [Calling limits](/guides/embed-the-dialer#calling-limits), including 1 call at once and 10 calls in 10 minutes per session and per user. An answered incoming call counts toward the limits on calls at once: the account's and the line's whoever answered it, and the session's and the user's when that session or user answered it. So a rep on an incoming call can't start an outgoing one. A ringing call doesn't count, and incoming calls are never refused or cut.
+- Per calling line, per session and per user (`external_user_id`): the limits in [Calling limits](/guides/embed-the-dialer#calling-limits), including 1 call at once and 10 calls in 10 minutes per session and per user. An answered incoming call counts toward the limits on calls at once: the account's and the line's whoever answered it, and the session's and the user's when that session or user answered it. So a rep on an incoming call can't start an outgoing one. A ringing call doesn't count, and incoming calls are never refused or cut by these limits.
+- **Every call ends after 2 hours**, outgoing or incoming, on every account. It ends as if the other person hung up: the call fires `closed` with reason `completed`. To keep talking, place a new call.
 - Each token places at most 10 calls; the SDK fetches a new one before the next.
 
 <Warning>
