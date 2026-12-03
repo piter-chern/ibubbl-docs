@@ -3970,10 +3970,10 @@
                   "type": "null"
                 }
               ],
-              "description": "Only calls an embedded dialer session with this `external_user_id` placed or answered.",
+              "description": "Only calls an embedded dialer session with this `external_user_id` placed or answered. A value no session can hold (a control, format, separator or unassigned character) returns `422 validation_error`.",
               "title": "External User Id"
             },
-            "description": "Only calls an embedded dialer session with this `external_user_id` placed or answered."
+            "description": "Only calls an embedded dialer session with this `external_user_id` placed or answered. A value no session can hold (a control, format, separator or unassigned character) returns `422 validation_error`."
           },
           {
             "name": "created_after",
@@ -4766,7 +4766,7 @@
             }
           },
           "422": {
-            "description": "`invalid_frame_ancestors` (not 1 to 10 origins, a path, a wildcard, or `http://` other than `localhost` or `127.0.0.1`), `invalid_ttl` (not 300 to 86400), `invalid_external_user_id` (not 1 to 128 characters), `invalid_media_region` (not one of the listed regions, more than 3, or one listed twice) or `validation_error` (a missing or mistyped field, or a field this endpoint doesn't take).",
+            "description": "`invalid_frame_ancestors` (not 1 to 10 origins, a path, a wildcard, or `http://` other than `localhost` or `127.0.0.1`), `invalid_ttl` (not 300 to 86400), `invalid_external_user_id` (not 1 to 128 characters, or a control, format, separator or unassigned character), `invalid_media_region` (not one of the listed regions, more than 3, or one listed twice) or `validation_error` (a missing or mistyped field, or a field this endpoint doesn't take).",
             "content": {
               "application/json": {
                 "schema": {
@@ -4923,7 +4923,7 @@
             }
           },
           "422": {
-            "description": "`invalid_line_ids` (not 1 to 20 line IDs, or one listed twice), `invalid_default_line_id` (not one of `line_ids`), `line_unavailable` (a line that is not active or not voice-enabled), `invalid_allowed_origins` (not 1 to 10 origins, a path, a wildcard, or `http://` other than `localhost` or `127.0.0.1`), `invalid_external_user_id` (not 1 to 128 characters), `invalid_ttl` (not 300 to 86400) or `validation_error` (a missing or mistyped field, or a field this endpoint doesn't take).",
+            "description": "`invalid_line_ids` (not 1 to 20 line IDs, or one listed twice), `invalid_default_line_id` (not one of `line_ids`), `line_unavailable` (a line that is not active or not voice-enabled), `invalid_allowed_origins` (not 1 to 10 origins, a path, a wildcard, or `http://` other than `localhost` or `127.0.0.1`), `invalid_external_user_id` (not 1 to 128 characters, or a control, format, separator or unassigned character), `invalid_ttl` (not 300 to 86400) or `validation_error` (a missing or mistyped field, or a field this endpoint doesn't take).",
             "content": {
               "application/json": {
                 "schema": {
@@ -5614,7 +5614,7 @@
               }
             ],
             "title": "External User Id",
-            "description": "Your own ID for the rep using this dialer, 1 to 128 characters. iBubbl stores it with the session and does not interpret it."
+            "description": "Your own ID for the rep using this dialer, 1 to 128 characters, with no control, format (such as bidirectional or zero-width), line or paragraph separator, or unassigned Unicode characters. iBubbl stores it with the session and does not interpret it."
           },
           "play_incoming_ringtone": {
             "anyOf": [
@@ -5808,7 +5808,7 @@
           "external_user_id": {
             "type": "string",
             "title": "External User Id",
-            "description": "Your own ID for the rep, 1 to 128 characters. iBubbl stores it with the session and its calls (`external_user_id` on a call) and does not interpret it. Send an opaque ID, not an email address or a name."
+            "description": "Your own ID for the rep, 1 to 128 characters, with no control, format (such as bidirectional or zero-width), line or paragraph separator, or unassigned Unicode characters. iBubbl stores it with the session and its calls (`external_user_id` on a call) and does not interpret it. Send an opaque ID, not an email address or a name."
           },
           "allowed_origins": {
             "items": {

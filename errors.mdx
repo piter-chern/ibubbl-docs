@@ -400,7 +400,7 @@ if not res.ok:
 </ResponseField>
 
 <ResponseField name="invalid_external_user_id" type="422">
-  [Create a dialer session](/api-reference/dialer/create-session) and [Create a dialer token](/api-reference/dialer/create-token): `external_user_id` isn't 1 to 128 characters. Nothing was created.
+  [Create a dialer session](/api-reference/dialer/create-session) and [Create a dialer token](/api-reference/dialer/create-token): `external_user_id` isn't 1 to 128 characters, or it contains a control character (such as a tab or a newline), a format character (such as a bidirectional override or a zero-width space), a line or paragraph separator, or an unassigned Unicode character. The `message` names the first such character by code point, for example `U+202E`. Nothing was created.
 </ResponseField>
 
 <ResponseField name="invalid_line_ids" type="422">
