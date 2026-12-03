@@ -610,7 +610,7 @@ Other names may appear: show them as a generic "call quality" warning.
 
 `ibubbl:error` has:
 
-- `code`: one of the codes below. They are stable: codes are never renamed or removed.
+- `code`: one of the codes below. They are stable: codes are never renamed or removed. New codes can be added, so handle a code you don't know by its `retryable` rather than failing on it.
 - `retryable`: whether trying the same thing again later can work. It is fixed per code.
 - `source`: where it happened: `launch` (opening the session), `token` (renewing the dialer's calling token), `microphone`, `device` (the dialer's connection for calls), `call` (a call) or `dial` (placing a call, or your `ibubbl:dial`).
 - `message`: a sentence for your logs. It may change; don't match on it.
@@ -635,6 +635,8 @@ Other names may appear: show them as a generic "call quality" warning.
 | `line_unavailable` | no | Your account has no active line, or no owner to place calls for. | Fix it in the dashboard. |
 | `request_refused` | no | iBubbl refused a request for another reason; `status` says which. | Email support with the time. |
 | `call_limit_reached` | yes | The call would go over one of your [calling limits](#calling-limits). `message` names the limit; nothing was dialed. | Wait `retry_in_s`, then let the rep call again. `ibubbl:allowance` comes with it. |
+| `number_suppressed` | no | The number has opted out of contact, so the call wasn't placed. Every call is checked. | Don't retry; tell the rep. |
+| `suppression_unavailable` | yes | iBubbl couldn't check the opt-out list, so the call wasn't placed. | Let the rep call again in a few seconds. |
 
 The dialer sends at most one error with the same `code`, `source` and `call_ref` every 10 seconds; `token_unavailable` comes once per try. A call that fails also closes with `reason: "failed"` and the same code in `error`. A busy or unanswered outbound call is not an error: it closes with `busy` or `no_answer`.
 
