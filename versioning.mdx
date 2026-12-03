@@ -50,6 +50,7 @@ The breaking changes in `/v1` so far, newest first. Each one is a **Breaking:** 
 | Date | What changed | See |
 | ---- | ------------ | --- |
 | 2026-12-13 (upcoming) | `POST /v1/messages` refuses body fields it doesn't list with `422 validation_error`, naming the field. Until then they're ignored. | [Send a message](/api-reference/messages/send) |
+| 2026-12-03 | Webhook and event-feed timestamps (the envelope's `created_at` and every field ending in `_at` in `data`) have the API's one form, `…123000Z`, where some came as `…+00:00` without microseconds. | [Event types](/webhooks/events) |
 | 2026-12-03 | Every call ends after 2 hours, outgoing and incoming. Before, a call in progress was never cut and could run for up to 4 hours. | [Calling limits](/guides/embed-the-dialer#calling-limits) |
 | 2026-11-30 | [Create a dialer session](/api-reference/dialer/create-session): `edge` renamed to `media_region`, with iBubbl's region names, and the error `invalid_edge` to `invalid_media_region`. `edge` is now refused with `422 validation_error`. | [Pick a media region](/guides/embed-the-dialer#pick-a-media-region) |
 | 2026-11-30 | The embedded dialer's `ibubbl:error` no longer carries the voice service's own error number; `code` says what went wrong. | [Errors from the dialer](/guides/embed-the-dialer#errors-from-the-dialer) |
