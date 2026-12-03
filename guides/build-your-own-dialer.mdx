@@ -27,7 +27,7 @@ Three packages:
 | `@ibubbl/dialer-react` | the browser | `<DialerProvider>`, `useDialer()` and `useCall()` for React 18 and 19. |
 | `@ibubbl/dialer-server` | **your server only** | `mintToken()` for the endpoint behind your page's `tokenProvider`, and `EventFeedClient` for the [event feed](#the-event-feed). It uses your API key: never import it in a browser bundle (a browser build gets a stub that throws). |
 
-**Your API key never leaves your server.** The browser only holds a dialer token, which lasts 15 minutes, works only on the origins you list and only for the lines you allow. The SDK gets a new one through your server before it expires.
+**Your API key never leaves your server.** The browser only holds a dialer token, which lasts 15 minutes, works only on the origins you list, and places, answers and looks up calls only on the lines you allow (incoming calls to your other lines still ring it: see [Incoming calls](#6-incoming-calls)). The SDK gets a new one through your server before it expires.
 
 The SDK runs in desktop Chrome and Safari, on an `https://` page (or `http://localhost` or `http://127.0.0.1` while you develop). Complete, runnable examples (a plain JavaScript page, a React app and the token server) are in the [SDK repository](https://github.com/piter-chern/ibubbl-sdk/tree/main/examples).
 
@@ -291,6 +291,7 @@ dialer.on('incoming', (call) => {
 **Incoming calls are a shared ring.** A call to one of your lines rings at once in every browser of your account that takes incoming calls: every SDK tab, every [embedded dialer](/guides/embed-the-dialer) and every iBubbl dashboard tab. **The first to answer gets the call**; the others close with `answered_elsewhere`. A session minted with `inbound: false` doesn't ring.
 
 - `ignore()` stops the ring on this tab only; it keeps ringing everywhere else.
+- **A token's `line_ids` don't limit what rings.** A call to any line of your account rings in every tab that takes calls, but a tab answers and looks up only calls on its token's lines. On a call to another line, `call.lineId`, `call.lineNumber` and `call.contactName` stay `null`, and answering it doesn't record your user on the call or let this tab end it through iBubbl. To take a line's calls in a tab, include that line in `line_ids`; to take none, mint with `inbound: false`.
 - **Which number rings.** A line's number is the one in [List lines](/api-reference/lines/list) (`phone_number`; `number` in the token's `lines` and in `dialer.lines`). Your contacts call that number, it rings here, and calls you place from the line show it as caller ID. To test incoming calls, call it from a phone; the line needs `can_call: true`.
   - The test call rings **every browser on your account that takes calls**: SDK tabs, embedded dialers and iBubbl dashboard tabs, not only your page. The first to answer gets it.
   - `call.lineId`, `call.lineNumber` and `call.contactName` arrive **a moment after `incoming`**, not with it: they can still be `null` a second in, and are usually set within a few seconds. Show a placeholder ("Incoming call…") until they arrive, and use `dialer.subscribe()` to catch the update (the call itself has no event for it). Then label the call by its line ("Call to: Sales line").
