@@ -6010,7 +6010,7 @@
             "type": "string",
             "format": "date-time",
             "title": "Created At",
-            "description": "When the event fired."
+            "description": "When the event was created: the same time as its webhook carries. Events arrive in feed order, not by this time: an event delivered late keeps its original time."
           },
           "data": {
             "allOf": [
@@ -6030,7 +6030,7 @@
           "data"
         ],
         "title": "FeedEvent",
-        "description": "One event: the same event, `id` and `data` as the webhook of the same type."
+        "description": "One event: the same event, `id`, `created_at` and `data` as the webhook of the same type."
       },
       "Line": {
         "properties": {
