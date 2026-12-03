@@ -27,9 +27,9 @@ Three packages:
 | `@ibubbl/dialer-react` | the browser | `<DialerProvider>`, `useDialer()` and `useCall()` for React 18 and 19. |
 | `@ibubbl/dialer-server` | **your server only** | `mintToken()` for the endpoint behind your page's `tokenProvider`, and `EventFeedClient` for the [event feed](#the-event-feed). It uses your API key: never import it in a browser bundle (a browser build gets a stub that throws). |
 
-**Your API key never leaves your server.** The browser only holds a dialer token, which lasts 15 minutes and places, answers and looks up calls only on the lines you allow (incoming calls to your other lines still ring it: see [Incoming calls](#6-incoming-calls)). The SDK gets a new one through your server before it expires.
+**Your API key never leaves your server.** The browser only holds a dialer token, which lasts 15 minutes. It places calls, and looks up and is credited with calls, only on the lines you allow. Incoming calls to any of your lines still ring it and can be answered there: see [Incoming calls](#6-incoming-calls). The SDK gets a new one through your server before it expires.
 
-**Treat the dialer token as a secret.** Other websites can't use it: a browser always sends its page's origin, and iBubbl refuses any origin you didn't list in `allowed_origins`. A script outside a browser can send any origin, though, so anyone who copies the token can use it until it expires. Give it only to the signed-in rep's page, and never log it or put it in a URL. If one leaks, [end its session](/api-reference/dialer/end-session) with the `session_id` from the token: calls from it are refused at once, and it stops ringing within 5 minutes.
+**Treat the dialer token as a secret.** Other websites can't use it: a browser always sends its page's origin, and iBubbl refuses any origin you didn't list in `allowed_origins`. A script outside a browser can send any origin, though, so anyone who copies the token can use it until it expires. Give it only to the signed-in rep's page, and never log it or put it in a URL. If one leaks, [end its session](/api-reference/dialer/end-session) with the `session_id` from the token: new calls from it are refused at once (a call already in progress continues), and it stops ringing within 5 minutes.
 
 The SDK runs in desktop Chrome and Safari, on an `https://` page (or `http://localhost` or `http://127.0.0.1` while you develop). Complete, runnable examples (a plain JavaScript page, a React app and the token server) are in the [SDK repository](https://github.com/piter-chern/ibubbl-sdk/tree/main/examples).
 
@@ -37,9 +37,9 @@ The SDK runs in desktop Chrome and Safari, on an `https://` page (or `http://loc
 
 ```bash
 # your front-end
-npm install @ibubbl/dialer@^0.2.2          # plus @ibubbl/dialer-react@^0.2.2 for React
+npm install @ibubbl/dialer@^0.2.6          # plus @ibubbl/dialer-react@^0.2.6 for React
 # your server (Node 22.14 or later)
-npm install @ibubbl/dialer-server@^0.2.2
+npm install @ibubbl/dialer-server@^0.2.6
 ```
 
 Both `@ibubbl/dialer` and `@ibubbl/dialer-server` depend on `@ibubbl/dialer-protocol`, which npm installs with them.
@@ -111,8 +111,8 @@ app.listen(port, () => console.log(`http://localhost:${port}`))
 Run it with `IBUBBL_API_KEY=… IBUBBL_LINE_IDS=… node server.ts` on Node 22.18 or later (which runs TypeScript files directly; put `"type": "module"` in your `package.json`), or with `npx tsx server.ts` on Node 22.14 to 22.17. `npm install express` alongside `@ibubbl/dialer-server`.
 
 - **Which lines.** Build `line_ids` from [List lines](/api-reference/lines/list) with `?can_call=true` (`GET /v1/lines?can_call=true`): those are your lines that can make and take calls, and each line has `can_call` too. Pick the ones this user may call from. A line that can't call is refused with `422 line_unavailable`, and its `message` names it.
-- **Pass `sessionId` through.** The page sends its `sessionId` on every refresh; send it back as `session_id`. The session, and the call limits counted per session, are then reused instead of starting over. A session is reused only when the API key, `external_user_id`, lines, default line, origins and `inbound` are all the same as when it started; otherwise iBubbl answers `409 session_mismatch`, and an ended session `409 session_ended`. Mint again without `session_id` in both cases.
-- **Send opaque user ids.** `external_user_id` is your own id for the user (1 to 128 characters). iBubbl stores it with every call the session places or answers, and returns it in [List calls](/api-reference/calls/list), the [`call.*` webhooks](/webhooks/events#call-completed) and the event feed. Use a database id, not an email or a name.
+- **Pass `sessionId` through.** The page sends its `sessionId` on every refresh; send it back as `session_id`. The session, and the call limits counted per session, are then reused instead of starting over. A session is reused only when the API key, `external_user_id`, `line_ids`, `allowed_origins` and `inbound` are all the same as when it started, and `default_line_id` too when you send it; otherwise iBubbl answers `409 session_mismatch`, and an ended session `409 session_ended`. Mint again without `session_id` in both cases.
+- **Send opaque user ids.** `external_user_id` is your own id for the user: 1 to 128 characters, with no control, format (such as bidirectional or zero-width), line or paragraph separator, or unassigned characters (else `422 invalid_external_user_id`). iBubbl stores it with every call the session places or answers, and returns it in [List calls](/api-reference/calls/list), the [`call.*` webhooks](/webhooks/events#call-completed) and the event feed. Use a database id, not an email or a name.
 - **`allowed_origins`** are the origins your page is served from (1 to 10; `https://`, or `http://localhost` or `http://127.0.0.1` while you develop). The browser calls iBubbl directly from those origins; a page on any other origin is refused. This keeps other websites out, not someone holding a copied token: treat the token as a secret (see [How it works](#how-it-works)). `http://localhost:3000` and `http://127.0.0.1:3000` are different origins: list the one in your browser's address bar, or both.
 - **Keep the error code.** Answer errors as `{ "error": { "code", "message" } }` (as above), and have your `tokenProvider` check `res.ok` and throw an `Error` with that `code` ([section 3](#3-create-the-dialer-once-and-start-it-from-a-click)). The SDK then knows whether retrying can help: `rate_limited` yes, `dialer_not_enabled` no.
 - Minting is limited to **30 tokens a minute per account**. Each open tab mints about every 7.5 minutes, so that is room for about 225 tabs.
@@ -134,8 +134,8 @@ export const dialer = new Dialer({
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ sessionId }),
     })
-    const body = await res.json()
-    if (!res.ok) throw Object.assign(new Error(body.error?.message), { code: body.error?.code })
+    const body = await res.json().catch(() => null)
+    if (!res.ok) throw Object.assign(new Error(body?.error?.message ?? `Token server: ${res.status}`), { code: body?.error?.code })
     return body
   },
 })
@@ -154,7 +154,11 @@ Call `start()` **from a click**. Browsers only let a page use the microphone and
 In React, put `<DialerProvider>` at the root, above the router:
 
 ```tsx main.tsx
+import { createRoot } from 'react-dom/client'
+import { RouterProvider } from 'react-router'
 import { DialerProvider } from '@ibubbl/dialer-react'
+import { tokenProvider } from './token-provider' // the same function as in dialer.ts above
+import { router } from './router'
 
 createRoot(document.getElementById('root')!).render(
   <DialerProvider options={{ tokenProvider }}>
@@ -271,10 +275,11 @@ try {
 }
 ```
 
-- `dialer.call()` resolves once iBubbl has accepted the call (state `connecting`) and rejects with a [`DialerError`](#errors) when it refused, for example `number_suppressed` (the contact opted out of calls) or `call_limit_reached`.
+- `dialer.call()` resolves once iBubbl has accepted the call (state `connecting`) and rejects with a [`DialerError`](#errors) when it refused, for example `number_suppressed` (the number is on your account's opt-out list: for example, the person replied STOP to a text, or you opted them out) or `call_limit_reached`. If the opt-out check itself can't run, the call is refused with `suppression_unavailable` (retryable): nothing was placed, so try again in a few seconds.
+- Rarely, iBubbl refuses a call after `dialer.call()` resolved: for example, when two tabs of your account reach a limit at the same instant, or the session ended in between. The rep hears a short spoken message, and the call closes after a few seconds with `completed`; its `id` can stay `null`. Treat a `completed` call without an `id` as not placed.
 - One active call at a time per Dialer. `dialer.activeCall` is it.
 - A call's states are `connecting`, `ringing`, `open`, `reconnecting` and `closed`. Every call fires **exactly one** `closed`, with one `reason`: `completed`, `failed` (see `error`), `rejected`, `busy`, `no_answer`, `cancelled`, `missed`, `answered_elsewhere` or `not_answered_here`. `busy` can also mean the call was refused before it rang, for example while iBubbl's calling already carries as many live calls as it can (see [Limits](#limits)).
-- `call.id` is the call's iBubbl ID, the same one [Retrieve a call](/api-reference/calls/retrieve), the `call.*` webhooks and the event feed use. An incoming call has it from `incoming`; an outgoing call gets it by the time it is `open` at the latest (its arrival is a snapshot change, so `useCall()` and `subscribe()` see it), and keeps it after `closed`.
+- `call.id` is the call's iBubbl ID, the same one [Retrieve a call](/api-reference/calls/retrieve), the `call.*` webhooks and the event feed use. An incoming call has it from `incoming`; an outgoing call usually gets it by the time it is `open` (its arrival is a snapshot change, so `useCall()` and `subscribe()` see it), and keeps it after `closed`. A call refused after it started may never get one.
 - `idempotencyKey`: retrying `dialer.call()` with the same key never places a second call. The SDK generates one when you leave it out.
 - A network drop during a call fires `reconnecting`; the call recovers by itself (`reconnected`) or ends with `closed failed` after about 30 seconds.
 - `call.hangup()` is safe to call twice. `call.sendDigits('1#')` sends keypad tones while the call is open.
@@ -340,11 +345,19 @@ If one tab loses its network connection while a call rings, the other tabs, embe
 
 **Back and Forward.** Browsers don't keep a page with a live dialer in the back/forward cache, so going Back or Forward to it loads it fresh. It doesn't ring until your code calls `start()` again.
 
+## Ending calls
+
+- `call.hangup()` ends this tab's call, or declines a ring here. It is safe to call twice.
+- `dialer.endLiveCall(id)` ends a live call this session owns, incoming or outgoing. On a call another tab or app of the same user owns, it rejects with `CallOwnedElsewhereError`; on another user's call, or one that is over, with `call_not_found`.
+- Reloading or closing the tab ends its answered call (see [Leaving the page](#8-leaving-the-page)).
+- Your server can't end a call: there is no API for it. [Ending the session](/api-reference/dialer/end-session) refuses new calls from it at once, but a call in progress continues until someone hangs up.
+- Every call ends after 2 hours (see [Limits](#limits)).
+
 ## Warnings
 
 Warnings are things the rep should know about that don't end anything. A call's warnings arrive on `call.on('warning')` and `call.on('warningCleared')` and are listed in `call.warnings`; the dialer's on `dialer.on('warning')` and `dialer.on('warningCleared')` and in `dialer.getSnapshot().warnings`. A warning stays in the list until it is cleared. The SDK exports both lists, with these texts, as [`CALL_WARNINGS`](/sdk-reference/dialer/variables/CALL_WARNINGS) and [`DIALER_WARNINGS`](/sdk-reference/dialer/variables/DIALER_WARNINGS) (each entry `{ name, meaning, ui }`), so your UI can look a warning up instead of copying this table.
 
-The names come in two styles. The kebab-case call warnings (`high-rtt`, `low-mos`, … `ice-connectivity-lost`) are the voice engine's own call-quality names, passed through unchanged. The snake_case ones (`no_audio`, `input_device_lost`, `output_device_lost` and every dialer warning) are iBubbl's. Match each name exactly as listed.
+The names come in two styles: kebab-case for network and audio quality (`high-rtt`, `low-mos`, … `ice-connectivity-lost`), snake_case for everything else (`no_audio`, `input_device_lost`, `output_device_lost` and every dialer warning). Match each name exactly as listed.
 
 **Call warnings**
 
@@ -367,7 +380,7 @@ The names come in two styles. The kebab-case call warnings (`high-rtt`, `low-mos
 
 | Warning | What it means | What to show |
 | ------- | ------------- | ------------ |
-| `registration_lost` | The dialer lost its registration for incoming calls: another tab took one of the 10 slots and the one automatic retry failed, or the tab was frozen in the background (Safari) until its voice token expired. A frozen tab registers again by itself and the warning clears; otherwise it stays until reconnect(). | Show "not receiving calls" with a button that calls dialer.reconnect(). |
+| `registration_lost` | The dialer lost its registration for incoming calls: another tab took one of the 10 slots and the one automatic retry failed, or the tab was frozen in the background (Safari) long enough for its calling credentials to expire. A frozen tab registers again by itself and the warning clears; otherwise it stays until reconnect(). | Show "not receiving calls" with a button that calls dialer.reconnect(). |
 | `offline` | The browser is offline. | Show "offline"; it clears when the network is back. |
 | `audio_blocked` | The browser will not play audio yet, so the ringtone is silent (calls and answered audio still work). | Show an "Enable sound" button whose click calls dialer.enableAudio(). |
 | `session_mismatch` | A token refresh returned another session during a live call; the current one is kept until the call ends. | Nothing for the rep; log it. |
@@ -377,7 +390,7 @@ The names come in two styles. The kebab-case call warnings (`high-rtt`, `low-mos
 
 ## Errors
 
-Everything the SDK throws or reports is a `DialerError` with a stable snake_case `code`, a fixed `retryable`, and, when iBubbl refused a request, its `status` and `requestId`:
+Everything the SDK throws or reports is a `DialerError` with a stable snake_case `code` and a fixed `retryable`. When iBubbl refused a request, the rejections of `dialer.call()`, `conversationLineFor()` and `endLiveCall()`, and a call's `error` and `closed`, also carry its `status` and `requestId`; the dialer's `error` and `tokenRefreshFailed` events carry only `code` and `retryable`:
 
 ```ts
 import { CallLimitReachedError, DialerError } from '@ibubbl/dialer'
@@ -403,12 +416,12 @@ Every code, and what produces it, is in [Errors in the calling SDK](/errors#erro
 Outgoing calls are checked against your [calling limits](/guides/embed-the-dialer#calling-limits) when they start; a call over one is refused with `call_limit_reached` (retryable, with `retry_in_s`), and these limits never cut a call in progress. `dialer.allowance` and the `allowance` event say how much is left.
 
 - **Accounts with the SDK on start lower: 100 calls and 50 different people a day** (US Eastern days), instead of 300 and 150. These are account limits, so they also count your dashboard and embedded-dialer calls. Ask [support](mailto:support@ibubbl.com) to raise them.
-- Per calling line, per session and per user (`external_user_id`): the limits in [Calling limits](/guides/embed-the-dialer#calling-limits), including 1 call at once and 10 calls in 10 minutes per session and per user. An answered incoming call counts toward the limits on calls at once: the account's and the line's whoever answered it, and the session's and the user's when that session or user answered it. So a rep on an incoming call can't start an outgoing one. A ringing call doesn't count, and incoming calls are never refused or cut by these limits.
+- Per calling line, per session and per user (`external_user_id`): the limits in [Calling limits](/guides/embed-the-dialer#calling-limits), including 1 call at once and 10 calls in 10 minutes per session and per user. An answered incoming call counts toward the limits on calls at once: the account's and the line's whoever answered it, and the session's and the user's when that session or user answered it. So a rep on an incoming call can't start an outgoing one. A ringing call doesn't count, and incoming calls are never refused or cut by these limits. A refusal for a per-user limit reports the session limit's name (`session_at_once` or `session_per_10_min`) in `CallLimitReachedError.limit`.
 - **Every call ends after 2 hours**, outgoing or incoming, on every account. It ends as if the other person hung up: the call fires `closed` with reason `completed`. To keep talking, place a new call.
 - Each token places at most 10 calls; the SDK fetches a new one before the next.
 
 <Warning>
-**Your code places these calls, so the law on automated dialing applies to you.** The account and line limits are the only hard stop iBubbl puts on scripted dialing. Calls to contacts who opted out are refused (`number_suppressed`), but consent, calling hours and do-not-call rules (such as the TCPA in the US) are your responsibility. Don't build an autodialer on the SDK.
+**Your code places these calls, so the law on automated dialing applies to you.** The account and line limits are the only hard stop iBubbl puts on scripted dialing. Calls to numbers on your account's opt-out list are always refused (`number_suppressed`), but consent, calling hours and do-not-call rules (such as the TCPA in the US) are your responsibility. Don't build an autodialer on the SDK.
 </Warning>
 
 ## The event feed

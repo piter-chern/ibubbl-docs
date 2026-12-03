@@ -9,7 +9,7 @@ openapi: 'GET /v1/calls/{call_id}/voicemail'
 
 **Description:** Download the voicemail a caller left, as MP3 audio. A call has one when its `voicemail` is not `null`; this endpoint is its `voicemail.audio_url`. iBubbl doesn't record calls themselves: only voicemails have audio.
 
-The audio is fetched from the voice provider on each request, so store it on your side if you need it again rather than downloading it repeatedly.
+The audio is fetched on each request, so store it on your side if you need it again rather than downloading it repeatedly.
 
 **Authentication:** API key in the `Authorization` header: `Authorization: Bearer ib_pk_<64 hex>`. Create keys in the dashboard under **Settings → API access**.
 

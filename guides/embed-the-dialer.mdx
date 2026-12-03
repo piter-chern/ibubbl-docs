@@ -83,6 +83,7 @@ The session lasts 8 hours unless you set `ttl_seconds` (300 to 86400). `external
 
 ```html
 <iframe
+  id="ibubbl-dialer"
   src="SESSION_URL"
   allow="microphone; autoplay"
   title="iBubbl dialer"
@@ -93,6 +94,8 @@ The session lasts 8 hours unless you set `ttl_seconds` (300 to 86400). `external
 - **`allow="microphone; autoplay"` is required.** Without it the browser blocks the microphone, and the dialer shows **Microphone blocked**. If your page sends a `Permissions-Policy` header, it must not turn the microphone off.
 - **Use the URL exactly as returned, once.** The part after `#` is a single-use launch token. A second load of the same URL shows **Link already used**; one loaded after 5 minutes shows **Link expired**.
 - **The page must be on one of `frame_ancestors`.** Anywhere else the dialer shows **Not allowed here** and the link stays usable where it belongs. Opened on its own, outside a page, it shows **Open the dialer inside your CRM**.
+- **The dialer needs to know your page's origin.** Browsers tell it, unless your page or the iframe hides the referrer (`Referrer-Policy: no-referrer`, or `referrerpolicy="no-referrer"` on the iframe). Then, notably in Firefox, it shows **Open the dialer inside your CRM**. Keep the default policy, or use `strict-origin-when-cross-origin`.
+- **Your Content Security Policy** must allow `https://ibubbl-dashboard.vercel.app` in `frame-src`. If your reps' network or firewall restricts outgoing traffic, email [support](mailto:support@ibubbl.com) for the hosts and ports the dialer's audio needs.
 - **Size.** It works from about 320 × 520 pixels.
 
 To pre-fill a number in the keypad, add `&to=` and the URL-encoded E.164 number to the end of the URL, for example `&to=%2B14155551234`. The rep still presses Call.
@@ -202,7 +205,7 @@ The dialer's [session options](#session-options) (ringtone, media region, debug 
 | Method | |
 |--------|---|
 | `IbubblDock.mount(options)` | Adds the dock. Call it once per page; a second call keeps the first dock. |
-| `IbubblDock.unmount()` | Removes the dock and its dialer. When the rep signs out, call it and [end the session](/api-reference/dialer/end-session) on your server. |
+| `IbubblDock.unmount()` | Removes the dock and its dialer. A call in progress ends with it: check `IbubblDock.getState().inCall` first. When the rep signs out, call it and [end the session](/api-reference/dialer/end-session) on your server. |
 | `IbubblDock.open()` / `IbubblDock.close()` | Opens or minimizes the panel. |
 | `IbubblDock.dial(number)` | Opens the dock with the number in the keypad (a "Call" button on a contact page). The rep still presses Call. |
 | `IbubblDock.retry()` | Tries again after the dock gave up connecting. |
@@ -265,10 +268,11 @@ The status line at the top always says whether calls ring there:
 | **Offline** | The connection is gone. Reload the page. |
 | **Can't receive calls** | The dialer couldn't register for incoming calls. Close other dialer tabs of this account, then reload. |
 | **Microphone blocked** | The browser or your iframe refused the microphone. |
-| **Session ended** | The session expired, or you ended it. Create a new one. |
+| **Session ended** | The session expired or you ended it, or the link's launch token is wrong (an altered URL). Create a new one. |
 | **Link already used** / **Link expired** / **Invalid dialer link** | Render the page again, with a new session. |
 | **Not allowed here** | This page's origin isn't in `frame_ancestors`. |
-| **Calling not enabled** | The dialer isn't turned on for your account. |
+| **Calling not enabled** | The dialer isn't turned on for your account, or the link names no session (an altered URL). |
+| **Account inactive** | Your iBubbl account is suspended or cancelled. Email [support](mailto:support@ibubbl.com). |
 
 From **Ready** the rep can:
 - dial from the **Keypad**, or pick someone from **Contacts** (your iBubbl contacts, searched by name or number);
@@ -279,7 +283,11 @@ From **Ready** the rep can:
 
 **Incoming calls ring in every open dialer and every open iBubbl dashboard tab of your account at once.** The first to answer takes the call. **Decline** stops only that dialer: the others keep ringing. If nobody answers, the caller reaches your voicemail. Calls ring only while a dialer or dashboard tab is open, so keep the page with the dialer open while reps are taking calls.
 
-**Outgoing calls** show your line's number as the caller ID: the line the contact already talks to, or your oldest active line for a new contact. Dialing a number that isn't one of your contacts yet adds it to your contacts. Calls to numbers outside the US, its territories and Canada, and to premium-rate numbers, are refused before anything is dialed. Every outgoing call is also checked against your [calling limits](#calling-limits) when it starts.
+**Outgoing calls** show your line's number as the caller ID: the line the contact already talks to, or your oldest active line for a new contact. Dialing a number that isn't one of your contacts yet adds it to your contacts. Calls go only to the US, Puerto Rico, Guam, the US Virgin Islands, American Samoa, the Northern Mariana Islands and Canada. Calls to other countries, including the Caribbean and Bermuda numbers that start with +1, and to +1 900 premium-rate numbers are refused before anything is dialed.
+
+A number that has [opted out](/concepts/suppression) is refused too, on every call. The rep sees "This number has opted out of contact.", your page gets [`ibubbl:error`](#errors-from-the-dialer) `number_suppressed`, and nothing is dialed or added to your contacts. If iBubbl can't check the opt-out list just then, the call isn't placed (`suppression_unavailable`), and the rep can try again in a few seconds.
+
+Every outgoing call is also checked against your [calling limits](#calling-limits) when it starts.
 
 **Which rep handled a call.** Calls placed from a dialer, and inbound calls answered in one, carry that session's `external_user_id` in [List calls](/api-reference/calls/list), [Retrieve a call](/api-reference/calls/retrieve) and the [`call.*` webhooks](/webhooks/events#call-completed), so your CRM can log each call against the right user.
 
@@ -572,7 +580,7 @@ On `closed`, `reason` says why, and `duration_s` is the seconds between `open` a
 
 **How the dialer knows.** When an inbound call stops ringing here without being answered or declined here, the dialer asks iBubbl what happened and waits up to about 3 seconds for the answer before it sends that call's `ibubbl:incoming-ended` and `closed`. The rep's screen clears at once, and the answer usually comes within a second. If the dialer's page goes away meanwhile (the rep reloads, or the dock replaces the session), or another call starts ringing, both messages go out at once, as `missed` and `not_answered_here`.
 
-A number refused only after it was dialed shows `open`, then `completed`. Numbers outside the US and Canada and premium-rate numbers are refused before anything is dialed, with an [`ibubbl:error`](#errors-from-the-dialer) `number_not_allowed`.
+A number refused only after it was dialed shows `open`, then `completed`. Numbers outside the US, its territories and Canada (Caribbean and Bermuda +1 numbers included) and +1 900 premium-rate numbers are refused before anything is dialed, with an [`ibubbl:error`](#errors-from-the-dialer) `number_not_allowed`.
 
 **`call-state` drives your screen; the call's record has the final word.** `ibubbl:call-state` tells your page what the rep is seeing (an inbound ring's `closed` can trail by a few seconds, as above). What finally happened to a call is in iBubbl: [Retrieve a call](/api-reference/calls/retrieve) (`GET /v1/calls/{call_id}`) and the [`call.completed`](/webhooks/events#call-completed), [`call.missed`](/webhooks/events#call-missed) and [`call.voicemail`](/webhooks/events#call-voicemail) webhooks. For example, a call that closes as `not_answered_here` could have been answered by a teammate or missed, and one that closes as `missed` may still get a voicemail: log the outcome from the call's record.
 
@@ -627,12 +635,12 @@ Other names may appear: show them as a generic "call quality" warning.
 | `account_inactive` | no | Your iBubbl account isn't active. | Email support. |
 | `rate_limited` | yes | Too many requests from this dialer. | Nothing: the dialer waits (`retry_in_s`). If it happened while opening the session, create a new one after `retry_in_s`. |
 | `token_unavailable` | yes | Renewing the dialer's calling token failed. Sent for each failed try, with `retry_in_s`. | Nothing: see [Renewing the calling token](#renewing-the-calling-token). |
-| `microphone_unavailable` | no | The browser, the rep or your iframe refused the microphone, or there is none. | Ask the rep to allow the microphone. Your iframe needs `allow="microphone"`. |
+| `microphone_unavailable` | no | The browser, the rep or your iframe refused the microphone, or there is none. | Ask the rep to allow the microphone. Your iframe needs `allow="microphone; autoplay"`. |
 | `connection_failed` | yes | The dialer couldn't reach iBubbl or the calling service, or couldn't register for calls. | Usually nothing: it reconnects by itself. If its status stays `offline`, reload it with a new session. |
 | `call_failed` | yes | A call failed, or couldn't be placed or answered. On an answered call that goes on (for example a keypad tone that couldn't be sent), the call is not ended. | Try the call again. |
 | `invalid_number` | no | The number can't be dialed, or your `ibubbl:dial` had one the dialer can't read. | Fix the number. |
 | `number_not_allowed` | no | Calls to that country, or to premium-rate numbers, are blocked. | Don't retry. |
-| `line_unavailable` | no | Your account has no active line, or no owner to place calls for. | Fix it in the dashboard. |
+| `line_unavailable` | no | Your account has no active line that can place calls. | Check your lines in the dashboard; if one is active, email support. |
 | `request_refused` | no | iBubbl refused a request for another reason; `status` says which. | Email support with the time. |
 | `call_limit_reached` | yes | The call would go over one of your [calling limits](#calling-limits). `message` names the limit; nothing was dialed. | Wait `retry_in_s`, then let the rep call again. `ibubbl:allowance` comes with it. |
 | `number_suppressed` | no | The number has opted out of contact, so the call wasn't placed. Every call is checked. | Don't retry; tell the rep. |
@@ -683,15 +691,28 @@ window.addEventListener("message", (event) => {
 With the [drop-in dock](#or-the-drop-in-dock) (version 1.1.0 or later), return that response from `getSessionUrl` as it is: the dock reads it and decides; see [When the dock cannot get a session](#when-the-dock-cannot-get-a-session).
 
 ```typescript
-// Your server: forward iBubbl's refusal as it is.
-const r = await fetch("https://api.ibubbl.com/v1/dialer/sessions", { /* as in step 1 */ });
+// Your server (inside an Express handler): forward iBubbl's refusal as it is,
+// and answer success with the URL as plain text, as in "Your endpoint" above.
+const r = await fetch("https://api.ibubbl.com/v1/dialer/sessions", {
+  method: "POST",
+  headers: {
+    Authorization: `Bearer ${process.env.IBUBBL_API_KEY}`,
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    frame_ancestors: ["https://crm.example.com"],
+    external_user_id: req.user.id,
+  }),
+  signal: AbortSignal.timeout(10_000),
+});
 const data = await r.json().catch(() => ({ detail: { error: "internal_error" } }));
 if (!r.ok) {
   const retryAfter = r.headers.get("Retry-After");
   if (retryAfter) res.set("Retry-After", retryAfter);
-  return res.status(r.status).json({ error: data.detail?.error ?? "internal_error" });
+  return res.status(r.status).json(data);
 }
-res.json({ url: data.url });
+// The dock needs the URL as plain text, not JSON.
+res.set("Cache-Control", "no-store").type("text/plain").send(data.url);
 ```
 
 ## Session options
@@ -777,7 +798,7 @@ With `debug_log: true`, the dialer sends your page its warning and error log lin
 - Lines use iBubbl's own names: they start with `[voice]`, and voice service hosts appear as `voice-service`.
 - At most 20 lines go out in 10 seconds; after a burst, one line says how many were dropped.
 
-An iframe can't take a logging function of yours. When iBubbl ships a JavaScript SDK for the dialer, it will take a logger directly.
+An iframe can't take a logging function of yours. If you need one, build on the [calling SDK](/guides/build-your-own-dialer) instead: it takes a logger directly.
 
 ## Ending a session
 
@@ -785,9 +806,10 @@ A session ends:
 - when its `ttl_seconds` runs out;
 - when you [end it](/api-reference/dialer/end-session);
 - when the API key that created it is revoked;
-- when the dialer is turned off for your account.
+- when the dialer is turned off for your account;
+- when your iBubbl account is suspended or cancelled (the dialer shows **Account inactive**).
 
-The dialer notices on its next request to iBubbl, within 10 minutes at the latest. It then shows **Session ended** (**Calling not enabled** if the dialer was turned off) and sends `ibubbl:session-expired`. Ending the session never cuts a call in progress: the dialer stops once it ends.
+A new outgoing call from an ended session is refused at once. Incoming calls stop ringing in it within 10 minutes at the latest, when the dialer next talks to iBubbl. It then shows **Session ended** (**Calling not enabled** if the dialer was turned off) and sends `ibubbl:session-expired`. Ending the session never hangs up a call in progress, and no API call does: the call goes on until someone hangs up, for at most 2 hours, and the dialer stops once it ends.
 
 End a rep's session when they sign out of your app.
 
@@ -796,6 +818,7 @@ End a rep's session when they sign out of your app.
 - Create sessions **only on your server**. Never send your API key to a browser.
 - The session `url` is a one-time credential for 5 minutes. Don't log it, store it or put it anywhere but the iframe's `src`.
 - Keep `frame_ancestors` to the origins that really embed the dialer.
+- `frame_ancestors` keeps other websites from framing the dialer in a browser. It doesn't protect a leaked URL used outside a browser, so the URL itself is the secret: create it only for a signed-in rep.
 - Anyone who can open the dialer can make and take calls on your lines until the session ends. Keep `ttl_seconds` to a working shift, and end sessions when reps sign out.
 
 ## Calling limits
@@ -811,11 +834,14 @@ Every outgoing call, from a dialer or from the iBubbl dashboard, is checked agai
 | Calls in progress on your account at once | 2 | — |
 | Calls in progress on one dialer at once | 1 | — |
 | Calls from one dialer session | 10 | the last 10 minutes |
+| Minutes of finished calls on your account (each rounded up to a minute) | off | the day |
+| Calls in progress from one of your numbers at once | off | — |
 
 - **The day** is the calendar day in US Eastern time; daily counts start again at midnight ET.
 - **Calling the same person again** never counts as a different person.
 - **Every call that starts counts**, answered or not. A refused call doesn't count.
 - Your account's limits can differ from the defaults: ask [support](mailto:support@ibubbl.com).
+- **Accounts with the [calling SDK](/guides/build-your-own-dialer) turned on start at 100 calls and 50 different people a day**, not 300 and 150. These are account limits, so they count this dialer's calls too.
 - **Every call ends after 2 hours**, outgoing or incoming, from a dialer or the dashboard, on every account. It ends as if the other person hung up: `ibubbl:call-state` `closed` says `completed`, and [`call.completed`](/webhooks/events#call-completed) reaches your webhook endpoint with the call's duration. To keep talking, place a new call.
 
 **What the rep sees.** When the dialer finds that a call would go over a limit, it doesn't place it: the rep sees a short line saying which limit was reached, and your page gets [`ibubbl:error`](#errors-from-the-dialer) `call_limit_reached` with `retry_in_s`. Near a limit (80% used or more), the dialer shows a heads-up line. A call placed another way (for example from the dashboard) that goes over a limit is answered with a short spoken message, and no call is made.

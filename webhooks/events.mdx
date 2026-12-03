@@ -819,6 +819,10 @@ Fired when an [iMessage lookup](/guides/check-imessage-availability) that answer
 </Accordion>
 
 <Accordion title="call.completed" icon="phone">
+<Note>
+**Call events are turned on per account.** Ask [support](mailto:support@ibubbl.com). You can subscribe to `call.*` types before then, but nothing arrives until they are on, and calls that ended earlier are only in [List calls](/api-reference/calls/list).
+</Note>
+
 Fired when an answered call ends, in either direction: a contact called one of your lines and someone answered, or your rep called a contact and the call was answered. `data` is the call, as [Retrieve a call](/api-reference/calls/retrieve) returns it at that moment. Every ended call fires exactly one of `call.completed` or [`call.missed`](#call-missed).
 
 ```json
@@ -852,7 +856,7 @@ Use it as your CRM's call log entry: `direction`, `duration_seconds`, the outcom
 </Accordion>
 
 <Accordion title="call.missed" icon="phone-slash">
-Fired when a call ends without being answered, in either direction. For an inbound call, nobody on your team picked up; for an outbound call, the contact didn't. `data` is the call. `missed_reason` says why: `no_answer`, `busy`, `failed`, or `cancelled` (the caller hung up before anyone answered).
+Fired when a call ends without being answered, in either direction. For an inbound call, nobody on your team picked up; for an outbound call, the contact didn't. `data` is the call. `missed_reason` says why: `no_answer`, `busy`, `failed`, or `cancelled` (the caller hung up before anyone answered). It is `null` when the call already shows `status: "voicemail"` (see below).
 
 ```json
 {
@@ -955,7 +959,7 @@ Fired when a voicemail's transcription arrives, usually within a minute of [`cal
 }
 ```
 
-Each `call.*` event fires at most once per call and type, under one envelope `id`, so de-duplicating on `id` is enough. Events cover calls that end after they are turned on for your account; earlier calls are in [List calls](/api-reference/calls/list). Events can arrive out of order: order a call's events by the envelope's `created_at`, or read the call with [Retrieve a call](/api-reference/calls/retrieve).
+Each `call.*` event fires at most once per call and type, under one envelope `id`, so de-duplicating on `id` is enough. Events cover calls that end after they are turned on for your account; earlier calls are in [List calls](/api-reference/calls/list). Events can arrive out of order: order a call's events by the envelope's `created_at`, or read the call with [Retrieve a call](/api-reference/calls/retrieve). If iBubbl can't record a call's event when the call ends, it tries again every 2 minutes, keeping that call's events in order, for up to 24 hours. Such an event arrives minutes late, with the same `id`. [List calls](/api-reference/calls/list) always has the call.
 </Accordion>
 
 </AccordionGroup>

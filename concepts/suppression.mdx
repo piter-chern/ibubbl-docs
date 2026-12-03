@@ -50,8 +50,18 @@ If your account is connected to a GoHighLevel sub-account, marking a contact Do 
 
 - All `POST /v1/messages` to the contact return `422 contact_opted_out`.
 - Automation (workflow) sends to the contact are refused the same way.
+- Outgoing calls to the number are refused too. See [Calls](#calls).
 - The contact remains visible in your dashboard with an opted-out badge, and `opted_out` is `true` on the [contact](/api-reference/contacts/retrieve).
 - **The opt-out belongs to the phone number, not the contact.** It matches every form of the number (`+14155551234` and `4155551234` are the same person). If you [delete the contact](/api-reference/contacts/delete) and the number comes back as a new contact, the new one starts with `opted_out: true` and sends are still refused.
+
+## Calls
+
+An opt-out also stops outgoing **calls** to that number, from an [embedded dialer](/guides/embed-the-dialer), the [calling SDK](/guides/build-your-own-dialer) and the dashboard. iBubbl checks every call before dialing:
+
+- **Opted out:** the call isn't placed, and your code gets `number_suppressed` (not retryable). The rep hears or sees "This number has opted out of contact."
+- **The check couldn't run:** the call isn't placed either, and your code gets `suppression_unavailable` (retryable). Try again in a few seconds.
+
+Incoming calls from an opted-out number still ring. [Blocking](/api-reference/contacts/block) a contact doesn't stop calls.
 
 ## Re-opting in
 
@@ -129,6 +139,7 @@ Both stop one-to-one sends, but they are different things:
 | Their inbound messages | Stored and sent to you as `message.inbound`, but not marked unread, not notified, and no workflow starts. | Stored and sent to you as `message.inbound`. No workflow starts. |
 | Tapbacks and typing | In a one-to-one conversation, [Add a tapback](/api-reference/messages/react) and [Start typing](/api-reference/conversations/start-typing) return `422 contact_blocked`. Removing a tapback and stopping typing still work. | The same, with `422 contact_opted_out`. |
 | Read receipts | [Mark a conversation read](/api-reference/conversations/mark-read) marks the messages read but sends no receipt (`contact_blocked`). | The same (`contact_opted_out`). |
+| Calls | Not affected. | Outgoing calls are refused (`number_suppressed`). Incoming calls still ring. |
 | After the contact is deleted | Gone: a new contact for the number isn't blocked. | Kept: a new contact for the number is opted out. |
 
 A contact can be both. Sends then return `contact_opted_out`.

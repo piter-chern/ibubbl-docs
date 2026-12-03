@@ -7,7 +7,7 @@ openapi: 'DELETE /v1/dialer/sessions/{session_id}'
 
 **Method:** `DELETE` | **Endpoint:** `/v1/dialer/sessions/{session_id}`
 
-**Description:** End an [embeddable dialer](/guides/embed-the-dialer) session now, for example when the rep signs out of your app. The dialer notices on its next request to iBubbl, within 10 minutes at the latest, and stops taking calls once any call in progress ends. Ending a session twice is safe. It works even if the dialer has since been turned off for your account.
+**Description:** End an [embeddable dialer](/guides/embed-the-dialer) or [calling SDK](/guides/build-your-own-dialer) session now, for example when the rep signs out of your app. A new outgoing call from the session is refused at once. Incoming calls stop ringing in it within 10 minutes for an embedded dialer, and within 5 minutes for the calling SDK. **It never hangs up a call in progress**, and no API call does: that call goes on until someone hangs up, for at most 2 hours. Ending a session twice is safe. It works even if the dialer has since been turned off for your account.
 
 **Authentication:** API key in the `Authorization` header: `Authorization: Bearer ib_pk_<64 hex>`. Create keys in the dashboard under **Settings → API access**.
 

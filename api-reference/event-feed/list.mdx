@@ -7,7 +7,7 @@ openapi: 'GET /v1/event-feed'
 
 **Method:** `GET` | **Endpoint:** `/v1/event-feed`
 
-**Description:** Your account's call events, oldest first, from a cursor you keep: for a server that can't receive [webhooks](/webhooks/overview). They are the same events as the [`call.*` webhooks](/webhooks/events#call-completed) (`call.completed`, `call.missed`, `call.voicemail`, `call.voicemail_transcribed`), with the same `id`s and the same `data` (the call, as [Retrieve a call](/api-reference/calls/retrieve) returns it). With `wait`, the request is held open until something new arrives (a long poll). `EventFeedClient` in `@ibubbl/dialer-server` reads it for you; see [The event feed](/guides/build-your-own-dialer#the-event-feed).
+**Description:** Your account's call events, oldest first, from a cursor you keep: for a server that can't receive [webhooks](/webhooks/overview). They are the same events as the [`call.*` webhooks](/webhooks/events#call-completed) (`call.completed`, `call.missed`, `call.voicemail`, `call.voicemail_transcribed`), with the same `id`s. `data` is the call, as [Retrieve a call](/api-reference/calls/retrieve) returns it, when the event was recorded; for an event recorded late, it can be newer than the webhook's copy, for example with a transcription already filled in. With `wait`, the request is held open until something new arrives (a long poll). `EventFeedClient` in `@ibubbl/dialer-server` reads it for you; see [The event feed](/guides/build-your-own-dialer#the-event-feed).
 
 The feed is turned on per account, together with call webhooks: ask [support](mailto:support@ibubbl.com).
 
@@ -17,7 +17,7 @@ The feed is turned on per account, together with call webhooks: ask [support](ma
 - **`sequence` is not the order.** An event whose write finished late comes after events with a larger `sequence`. Never sort or compare by it: the order of `data`, page after page, is the feed's order.
 - **`created_at` is the webhook's.** An event's `created_at` is the same as on its webhook, to the microsecond, so you can match the two exactly. An event that reaches the feed late keeps its original time, so `created_at` can be older than the event before it: it isn't the feed's order either.
 - **7 days.** Events are kept at least 7 days. A cursor that went unused for 7 days answers `410 cursor_expired`: start again without `after`.
-- **Best effort.** In the rare case iBubbl can't write an event to the feed, it is missing from the feed only: the webhooks and [List calls](/api-reference/calls/list) still have it.
+- **Recovered, not lost.** If iBubbl can't write an event to the feed at once, it tries again every 2 minutes, in order, for up to 24 hours. Such an event arrives minutes late, after events that happened later, and a cursor never skips it. [List calls](/api-reference/calls/list) always has the call.
 
 **Authentication:** API key in the `Authorization` header: `Authorization: Bearer ib_pk_<64 hex>`. Create keys in the dashboard under **Settings → API access**.
 
