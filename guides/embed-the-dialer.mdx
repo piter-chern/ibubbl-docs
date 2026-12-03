@@ -14,7 +14,7 @@ The embeddable dialer is turned on per account. Ask [support](mailto:support@ibu
 1. **Your server creates a session.** It calls [Create a dialer session](/api-reference/dialer/create-session) with your API key and the origins of the pages that will show the dialer. Your API key never reaches a browser.
 2. **Your page loads the session's `url`** in an `<iframe>`. The URL works once and must be loaded within 5 minutes, so create a session each time you render the page.
 3. **The rep clicks Start dialer.** The browser asks for the microphone. The dialer then shows **Ready**, and calls to your lines ring there.
-4. **The dialer works until the session ends,** when its time runs out or you [end it](/api-reference/dialer/end-session). A call in progress is never cut: the dialer stops once the call ends.
+4. **The dialer works until the session ends,** when its time runs out or you [end it](/api-reference/dialer/end-session). Ending the session never cuts a call in progress: the dialer stops once the call ends.
 
 ## 1. Create a session on your server
 
@@ -785,7 +785,7 @@ A session ends:
 - when the API key that created it is revoked;
 - when the dialer is turned off for your account.
 
-The dialer notices on its next request to iBubbl, within 10 minutes at the latest. It then shows **Session ended** (**Calling not enabled** if the dialer was turned off) and sends `ibubbl:session-expired`. A call in progress is never cut: the dialer stops once it ends.
+The dialer notices on its next request to iBubbl, within 10 minutes at the latest. It then shows **Session ended** (**Calling not enabled** if the dialer was turned off) and sends `ibubbl:session-expired`. Ending the session never cuts a call in progress: the dialer stops once it ends.
 
 End a rep's session when they sign out of your app.
 
@@ -798,7 +798,7 @@ End a rep's session when they sign out of your app.
 
 ## Calling limits
 
-Every outgoing call, from a dialer or from the iBubbl dashboard, is checked against your account's calling limits when it starts. A call over a limit is refused before anything rings. A call in progress is never cut, and an incoming call is never refused. An answered incoming call counts toward the limits on calls at once: toward your account's (and a line's, where set) whoever answered it, and toward a dialer's only when that dialer answered it. A ringing call doesn't count, and incoming calls never count toward the other limits.
+Every outgoing call, from a dialer or from the iBubbl dashboard, is checked against your account's calling limits when it starts. A call over a limit is refused before anything rings. These limits never cut a call in progress, and an incoming call is never refused. Separately, every call ends after 2 hours (below). An answered incoming call counts toward the limits on calls at once: toward your account's (and a line's, where set) whoever answered it, and toward a dialer's only when that dialer answered it. A ringing call doesn't count, and incoming calls never count toward the other limits.
 
 | Limit | Default | Counted over |
 |-------|---------|--------------|
@@ -814,6 +814,7 @@ Every outgoing call, from a dialer or from the iBubbl dashboard, is checked agai
 - **Calling the same person again** never counts as a different person.
 - **Every call that starts counts**, answered or not. A refused call doesn't count.
 - Your account's limits can differ from the defaults: ask [support](mailto:support@ibubbl.com).
+- **Every call ends after 2 hours**, outgoing or incoming, from a dialer or the dashboard, on every account. It ends as if the other person hung up: `ibubbl:call-state` `closed` says `completed`, and [`call.completed`](/webhooks/events#call-completed) reaches your webhook endpoint with the call's duration. To keep talking, place a new call.
 
 **What the rep sees.** When the dialer finds that a call would go over a limit, it doesn't place it: the rep sees a short line saying which limit was reached, and your page gets [`ibubbl:error`](#errors-from-the-dialer) `call_limit_reached` with `retry_in_s`. Near a limit (80% used or more), the dialer shows a heads-up line. A call placed another way (for example from the dashboard) that goes over a limit is answered with a short spoken message, and no call is made.
 
@@ -839,6 +840,6 @@ window.addEventListener("message", (event) => {
 ## Limits
 
 - 30 new sessions a minute per account. Beyond that: `429 rate_limited`, with `Retry-After`.
-- Calls: see [Calling limits](#calling-limits).
+- Calls: see [Calling limits](#calling-limits). Every call ends after 2 hours.
 - Up to 10 origins in `frame_ancestors`.
 - Tested in desktop Chrome and Safari.
