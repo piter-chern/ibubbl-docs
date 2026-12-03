@@ -5816,7 +5816,7 @@
             },
             "type": "array",
             "title": "Allowed Origins",
-            "description": "The origins (scheme, host and port, no path) of the pages that will run the SDK, 1 to 10. `https://` origins only, except `http://localhost` and `http://127.0.0.1` for development. Requests with the token from any other site are refused."
+            "description": "The origins (scheme, host and port, no path) of the pages that will run the SDK, 1 to 10. `https://` origins only, except `http://localhost` and `http://127.0.0.1` for development. A browser always sends its page's origin, so other websites can't use the token. A script outside a browser can send any origin, though: treat the token as a secret. Give it only to the signed-in rep's page, and never log it or put it in a URL."
           },
           "inbound": {
             "type": "boolean",
