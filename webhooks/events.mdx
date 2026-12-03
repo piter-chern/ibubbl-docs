@@ -11,7 +11,7 @@ Every webhook POST iBubbl sends to your URL has the same envelope shape. The `ty
 {
   "id": "evt_8b3a4e72-1c2d-4e5f-9a0b-2c3d4e5f6a7b",
   "type": "message.inbound",
-  "created_at": "2026-05-17T14:23:45.123Z",
+  "created_at": "2026-05-17T14:23:45.123000Z",
   "data": {
     "...": "event-specific fields"
   }
@@ -22,7 +22,7 @@ Every webhook POST iBubbl sends to your URL has the same envelope shape. The `ty
 | ----- | ---- | ----------- |
 | `id` | string | Unique event ID (`evt_<uuid>`). The same on every retry of the event; use it to de-duplicate retries. |
 | `type` | string | One of the event types below. |
-| `created_at` | string (ISO 8601 UTC) | When iBubbl recorded the event. |
+| `created_at` | string (ISO 8601 UTC, with microseconds and a `Z`) | When iBubbl recorded the event. Every timestamp in `data` (each field ending in `_at`) has the same form, as in API responses. |
 | `data` | object | Event-specific payload. |
 
 <Note>
@@ -101,7 +101,7 @@ Fired when a one-to-one message is accepted. That covers every accepted one-to-o
 {
   "id": "evt_8b3a4e72-1c2d-4e5f-9a0b-2c3d4e5f6a7b",
   "type": "message.queued",
-  "created_at": "2026-05-17T22:30:00.000Z",
+  "created_at": "2026-05-17T22:30:00.000000Z",
   "data": {
     "message_id": "4a5b6c7d-8e9f-0a1b-2c3d-4e5f6a7b8c9d",
     "conversation_id": "3a4b5c6d-7e8f-9a0b-1c2d-3e4f5a6b7c8d",
@@ -131,7 +131,7 @@ Fired when the message has gone out from your iBubbl line.
 {
   "id": "evt_8b3a4e72-1c2d-4e5f-9a0b-2c3d4e5f6a7b",
   "type": "message.sent",
-  "created_at": "2026-05-17T14:23:45.123Z",
+  "created_at": "2026-05-17T14:23:45.123000Z",
   "data": {
     "message_id": "4a5b6c7d-8e9f-0a1b-2c3d-4e5f6a7b8c9d",
     "conversation_id": "3a4b5c6d-7e8f-9a0b-1c2d-3e4f5a6b7c8d",
@@ -140,7 +140,7 @@ Fired when the message has gone out from your iBubbl line.
     "to_number": "+14155551234",
     "body": "Hey Sam — quick check-in about your order.",
     "status": "sent",
-    "occurred_at": "2026-05-17T14:23:45.123Z",
+    "occurred_at": "2026-05-17T14:23:45.123000Z",
     "reply_to_message_id": null,
     "channel": "imessage"
   }
@@ -161,7 +161,7 @@ Fired when the recipient's device confirms delivery. Same payload shape as `mess
 {
   "id": "evt_9c4b5d83-2e3f-5a6b-0c1d-3e4f5a6b7c8d",
   "type": "message.delivered",
-  "created_at": "2026-05-17T14:23:47.010Z",
+  "created_at": "2026-05-17T14:23:47.010000Z",
   "data": {
     "message_id": "4a5b6c7d-8e9f-0a1b-2c3d-4e5f6a7b8c9d",
     "conversation_id": "3a4b5c6d-7e8f-9a0b-1c2d-3e4f5a6b7c8d",
@@ -170,7 +170,7 @@ Fired when the recipient's device confirms delivery. Same payload shape as `mess
     "to_number": "+14155551234",
     "body": "Hey Sam — quick check-in about your order.",
     "status": "delivered",
-    "occurred_at": "2026-05-17T14:23:46.900Z",
+    "occurred_at": "2026-05-17T14:23:46.900000Z",
     "reply_to_message_id": null,
     "channel": "imessage"
   }
@@ -187,7 +187,7 @@ Fired when the recipient reads the message (only when they have read receipts tu
 {
   "id": "evt_0d5c6e94-3f4a-6b7c-1d2e-4f5a6b7c8d9e",
   "type": "message.read",
-  "created_at": "2026-05-17T14:30:02.215Z",
+  "created_at": "2026-05-17T14:30:02.215000Z",
   "data": {
     "message_id": "4a5b6c7d-8e9f-0a1b-2c3d-4e5f6a7b8c9d",
     "conversation_id": "3a4b5c6d-7e8f-9a0b-1c2d-3e4f5a6b7c8d",
@@ -196,7 +196,7 @@ Fired when the recipient reads the message (only when they have read receipts tu
     "to_number": "+14155551234",
     "body": "Hey Sam — quick check-in about your order.",
     "status": "read",
-    "occurred_at": "2026-05-17T14:30:02.100Z",
+    "occurred_at": "2026-05-17T14:30:02.100000Z",
     "reply_to_message_id": null,
     "channel": "imessage"
   }
@@ -221,7 +221,7 @@ A message to a number outside the US and Canada can fail before anything is sent
 {
   "id": "evt_8b3a4e72-1c2d-4e5f-9a0b-2c3d4e5f6a7b",
   "type": "message.failed",
-  "created_at": "2026-05-17T14:23:45.123Z",
+  "created_at": "2026-05-17T14:23:45.123000Z",
   "data": {
     "message_id": "4a5b6c7d-8e9f-0a1b-2c3d-4e5f6a7b8c9d",
     "conversation_id": "3a4b5c6d-7e8f-9a0b-1c2d-3e4f5a6b7c8d",
@@ -230,7 +230,7 @@ A message to a number outside the US and Canada can fail before anything is sent
     "to_number": "+14155551234",
     "body": "Hey Sam — quick check-in about your order.",
     "status": "failed",
-    "occurred_at": "2026-05-17T14:23:45.123Z",
+    "occurred_at": "2026-05-17T14:23:45.123000Z",
     "reply_to_message_id": null,
     "channel": "imessage",
     "failed_reason": "line_send_failed",
@@ -282,7 +282,7 @@ A PDF or `.ics` that plain SMS refused has `files_failed_reason`, `error.code` a
 {
   "id": "evt_5d6e7f80-9a1b-4c2d-8e3f-4a5b6c7d8e9f",
   "type": "message.part_failed",
-  "created_at": "2026-11-12T14:23:47.512Z",
+  "created_at": "2026-11-12T14:23:47.512000Z",
   "data": {
     "message_id": "4a5b6c7d-8e9f-0a1b-2c3d-4e5f6a7b8c9d",
     "conversation_id": "3a4b5c6d-7e8f-9a0b-1c2d-3e4f5a6b7c8d",
@@ -291,7 +291,7 @@ A PDF or `.ics` that plain SMS refused has `files_failed_reason`, `error.code` a
     "to_number": "+14155551234",
     "body": "Hi Sam, I've scheduled a call for Thursday at 2 PM.",
     "status": "delivered",
-    "occurred_at": "2026-11-12T14:23:45.123Z",
+    "occurred_at": "2026-11-12T14:23:45.123000Z",
     "reply_to_message_id": null,
     "channel": "sms",
     "files_status": "failed",
@@ -322,7 +322,7 @@ Fired when a message that hadn't been sent yet is stopped, with [Cancel a messag
 {
   "id": "evt_8b3a4e72-1c2d-4e5f-9a0b-2c3d4e5f6a7b",
   "type": "message.cancelled",
-  "created_at": "2026-05-17T14:23:45.123Z",
+  "created_at": "2026-05-17T14:23:45.123000Z",
   "data": {
     "message_id": "4a5b6c7d-8e9f-0a1b-2c3d-4e5f6a7b8c9d",
     "conversation_id": "3a4b5c6d-7e8f-9a0b-1c2d-3e4f5a6b7c8d",
@@ -331,7 +331,7 @@ Fired when a message that hadn't been sent yet is stopped, with [Cancel a messag
     "to_number": "+14155551234",
     "body": "Hey Sam — quick check-in about your order.",
     "status": "cancelled",
-    "occurred_at": "2026-05-17T14:23:45.123Z",
+    "occurred_at": "2026-05-17T14:23:45.123000Z",
     "reply_to_message_id": null,
     "channel": null
   }
@@ -348,7 +348,7 @@ Fired when a contact replies to you. This is the event most integrations care ab
 {
   "id": "evt_8b3a4e72-1c2d-4e5f-9a0b-2c3d4e5f6a7b",
   "type": "message.inbound",
-  "created_at": "2026-05-17T14:24:12.456Z",
+  "created_at": "2026-05-17T14:24:12.456000Z",
   "data": {
     "message_id": "5b6c7d8e-9f0a-1b2c-3d4e-5f6a7b8c9d0e",
     "conversation_id": "3a4b5c6d-7e8f-9a0b-1c2d-3e4f5a6b7c8d",
@@ -356,7 +356,7 @@ Fired when a contact replies to you. This is the event most integrations care ab
     "from_number": "+14155551234",
     "to_number": "+14155550100",
     "body": "yeah sounds good, what time?",
-    "received_at": "2026-05-17T14:24:12.456Z",
+    "received_at": "2026-05-17T14:24:12.456000Z",
     "attachments": [],
     "reply_to_message_id": null,
     "conversation_kind": "one_to_one",
@@ -385,7 +385,7 @@ If the message contained attachments (images, GIFs, videos, audio, files), `atta
   "kind": "image",
   "mime_type": "image/jpeg",
   "url": "https://…signed download URL…",
-  "expires_at": "2026-05-18T14:24:12.456Z",
+  "expires_at": "2026-05-18T14:24:12.456000Z",
   "size_bytes": 204811,
   "width": 1170,
   "height": 2532
@@ -405,7 +405,7 @@ For group conversations (`conversation_kind: "group"`), `sender_phone` identifie
 {
   "id": "evt_9c4b5d83-2e3f-5a6b-0c1d-3e4f5a6b7c8d",
   "type": "message.inbound",
-  "created_at": "2026-05-17T14:24:12.456Z",
+  "created_at": "2026-05-17T14:24:12.456000Z",
   "data": {
     "message_id": "6c7d8e9f-0a1b-2c3d-4e5f-6a7b8c9d0e1f",
     "conversation_id": "3a4b5c6d-7e8f-9a0b-1c2d-3e4f5a6b7c8d",
@@ -413,7 +413,7 @@ For group conversations (`conversation_kind: "group"`), `sender_phone` identifie
     "from_number": "+14155551234",
     "to_number": "+14155550100",
     "body": "what time tomorrow?",
-    "received_at": "2026-05-17T14:24:12.456Z",
+    "received_at": "2026-05-17T14:24:12.456000Z",
     "attachments": [],
     "reply_to_message_id": null,
     "conversation_kind": "group",
@@ -441,13 +441,13 @@ Fired when an edit reaches the other side: a contact edited a message they sent 
 {
   "id": "evt_8b3a4e72-1c2d-4e5f-9a0b-2c3d4e5f6a7b",
   "type": "message.edited",
-  "created_at": "2026-05-17T14:25:00.000Z",
+  "created_at": "2026-05-17T14:25:00.000000Z",
   "data": {
     "message_id": "5b6c7d8e-9f0a-1b2c-3d4e-5f6a7b8c9d0e",
     "conversation_id": "3a4b5c6d-7e8f-9a0b-1c2d-3e4f5a6b7c8d",
     "line_id": "2c3d4e5f-6a7b-8c9d-0e1f-2a3b4c5d6e7f",
     "new_body": "yeah sounds good, what time were you thinking?",
-    "edited_at": "2026-05-17T14:25:00.000Z",
+    "edited_at": "2026-05-17T14:25:00.000000Z",
     "direction": "inbound"
   }
 }
@@ -467,7 +467,7 @@ Fired when an edit of a message you sent, with [Edit a message](/api-reference/m
 {
   "id": "evt_8b3a4e72-1c2d-4e5f-9a0b-2c3d4e5f6a7b",
   "type": "message.edit_failed",
-  "created_at": "2026-05-17T14:28:04.000Z",
+  "created_at": "2026-05-17T14:28:04.000000Z",
   "data": {
     "message_id": "4a5b6c7d-8e9f-0a1b-2c3d-4e5f6a7b8c9d",
     "conversation_id": "3a4b5c6d-7e8f-9a0b-1c2d-3e4f5a6b7c8d",
@@ -475,7 +475,7 @@ Fired when an edit of a message you sent, with [Edit a message](/api-reference/m
     "direction": "outbound",
     "body": "Hey Sam — quick check-in about your order.",
     "failed_reason": "expired",
-    "failed_at": "2026-05-17T14:28:04.218734+00:00"
+    "failed_at": "2026-05-17T14:28:04.218734Z"
   }
 }
 ```
@@ -495,14 +495,14 @@ Fired when a message is unsent: one you sent, with [Unsend a message](/api-refer
 {
   "id": "evt_8b3a4e72-1c2d-4e5f-9a0b-2c3d4e5f6a7b",
   "type": "message.unsent",
-  "created_at": "2026-05-17T14:24:10.000Z",
+  "created_at": "2026-05-17T14:24:10.000000Z",
   "data": {
     "message_id": "4a5b6c7d-8e9f-0a1b-2c3d-4e5f6a7b8c9d",
     "conversation_id": "3a4b5c6d-7e8f-9a0b-1c2d-3e4f5a6b7c8d",
     "line_id": "2c3d4e5f-6a7b-8c9d-0e1f-2a3b4c5d6e7f",
     "direction": "outbound",
     "scope": "message",
-    "unsent_at": "2026-05-17T14:24:09.797234+00:00"
+    "unsent_at": "2026-05-17T14:24:09.797234Z"
   }
 }
 ```
@@ -519,7 +519,7 @@ Fired when an Undo Send of a message you sent, with [Unsend a message](/api-refe
 {
   "id": "evt_8b3a4e72-1c2d-4e5f-9a0b-2c3d4e5f6a7b",
   "type": "message.unsend_failed",
-  "created_at": "2026-05-17T14:24:31.000Z",
+  "created_at": "2026-05-17T14:24:31.000000Z",
   "data": {
     "message_id": "4a5b6c7d-8e9f-0a1b-2c3d-4e5f6a7b8c9d",
     "conversation_id": "3a4b5c6d-7e8f-9a0b-1c2d-3e4f5a6b7c8d",
@@ -527,7 +527,7 @@ Fired when an Undo Send of a message you sent, with [Unsend a message](/api-refe
     "direction": "outbound",
     "body": "Hey Sam — quick check-in about your order.",
     "failed_reason": "rejected",
-    "failed_at": "2026-05-17T14:24:31.404112+00:00"
+    "failed_at": "2026-05-17T14:24:31.404112Z"
   }
 }
 ```
@@ -542,7 +542,7 @@ Fired when a tapback reaction is added to a message. Most commonly this is a con
 {
   "id": "evt_8b3a4e72-1c2d-4e5f-9a0b-2c3d4e5f6a7b",
   "type": "message.reaction.added",
-  "created_at": "2026-05-17T14:26:00.000Z",
+  "created_at": "2026-05-17T14:26:00.000000Z",
   "data": {
     "reaction_id": "7a8b9c0d-1e2f-3a4b-5c6d-7e8f9a0b1c2d",
     "target_message_id": "4a5b6c7d-8e9f-0a1b-2c3d-4e5f6a7b8c9d",
@@ -571,7 +571,7 @@ Fired when a previously-added reaction is removed: the reactor un-tapped it, or 
 {
   "id": "evt_8b3a4e72-1c2d-4e5f-9a0b-2c3d4e5f6a7b",
   "type": "message.reaction.removed",
-  "created_at": "2026-05-17T14:27:00.000Z",
+  "created_at": "2026-05-17T14:27:00.000000Z",
   "data": {
     "reaction_id": "7a8b9c0d-1e2f-3a4b-5c6d-7e8f9a0b1c2d",
     "target_message_id": "4a5b6c7d-8e9f-0a1b-2c3d-4e5f6a7b8c9d",
@@ -594,7 +594,7 @@ Fired when a tapback you sent, from the dashboard or with [Add a tapback](/api-r
 {
   "id": "evt_8b3a4e72-1c2d-4e5f-9a0b-2c3d4e5f6a7b",
   "type": "message.reaction.failed",
-  "created_at": "2026-05-17T14:26:03.000Z",
+  "created_at": "2026-05-17T14:26:03.000000Z",
   "data": {
     "reaction_id": "7a8b9c0d-1e2f-3a4b-5c6d-7e8f9a0b1c2d",
     "target_message_id": "4a5b6c7d-8e9f-0a1b-2c3d-4e5f6a7b8c9d",
@@ -643,12 +643,12 @@ Fired when a contact opts out.
 {
   "id": "evt_8b3a4e72-1c2d-4e5f-9a0b-2c3d4e5f6a7b",
   "type": "contact.opted_out",
-  "created_at": "2026-05-17T14:28:00.000Z",
+  "created_at": "2026-05-17T14:28:00.000000Z",
   "data": {
     "contact_phone": "+14155551234",
     "source": "auto_keyword",
     "triggered_by_message_id": "5b6c7d8e-9f0a-1b2c-3d4e-5f6a7b8c9d0e",
-    "opted_out_at": "2026-05-17T14:28:00.000Z"
+    "opted_out_at": "2026-05-17T14:28:00.000000Z"
   }
 }
 ```
@@ -674,7 +674,7 @@ Fired when a [scheduled message](/guides/schedule-messages) reaches its `send_at
 {
   "id": "evt_1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f",
   "type": "scheduled_message.fired",
-  "created_at": "2026-11-20T14:00:04.190Z",
+  "created_at": "2026-11-20T14:00:04.190000Z",
   "data": {
     "id": "5d1e2f3a-4b5c-4d6e-8f70-81920a1b2c3d",
     "status": "fired",
@@ -706,7 +706,7 @@ Fired when a scheduled message is refused at its `send_at`. **No message is crea
 {
   "id": "evt_2d3e4f5a-6b7c-4d8e-9f0a-1b2c3d4e5f6a",
   "type": "scheduled_message.failed",
-  "created_at": "2026-11-20T14:00:03.802Z",
+  "created_at": "2026-11-20T14:00:03.802000Z",
   "data": {
     "id": "5d1e2f3a-4b5c-4d6e-8f70-81920a1b2c3d",
     "status": "failed",
@@ -736,7 +736,7 @@ Fired when a scheduled message is cancelled before it fires: with [Cancel a sche
 {
   "id": "evt_3e4f5a6b-7c8d-4e9f-0a1b-2c3d4e5f6a7b",
   "type": "scheduled_message.cancelled",
-  "created_at": "2026-11-19T16:20:11.902Z",
+  "created_at": "2026-11-19T16:20:11.902000Z",
   "data": {
     "id": "5d1e2f3a-4b5c-4d6e-8f70-81920a1b2c3d",
     "status": "cancelled",
@@ -766,7 +766,7 @@ Fired when a conversation moves to another of your lines. A line keeps its ID wh
 {
   "id": "evt_6e1f2a3b-4c5d-4e6f-8a9b-0c1d2e3f4a5b",
   "type": "conversation.line_changed",
-  "created_at": "2026-11-12T19:05:17.000Z",
+  "created_at": "2026-11-12T19:05:17.000000Z",
   "data": {
     "conversation_id": "3a4b5c6d-7e8f-9a0b-1c2d-3e4f5a6b7c8d",
     "kind": "one_to_one",
@@ -776,7 +776,7 @@ Fired when a conversation moves to another of your lines. A line keeps its ID wh
     "line_id": "7c8d9e0f-1a2b-4c3d-8e4f-5a6b7c8d9e0f",
     "line_number": "+14155550101",
     "cause": "continued",
-    "changed_at": "2026-11-12T19:05:17.000Z"
+    "changed_at": "2026-11-12T19:05:17.000000Z"
   }
 }
 ```
@@ -799,7 +799,7 @@ Fired when an [iMessage lookup](/guides/check-imessage-availability) that answer
 {
   "id": "evt_9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
   "type": "imessage_lookup.completed",
-  "created_at": "2026-11-13T14:53:18.841Z",
+  "created_at": "2026-11-13T14:53:18.841000Z",
   "data": {
     "id": "3e4f5a6b-7c8d-4e9f-8a1b-2c3d4e5f6a7b",
     "phone": "+14155551234",
@@ -825,7 +825,7 @@ Fired when an answered call ends, in either direction: a contact called one of y
 {
   "id": "evt_0c3e5a7b-9d1f-5b3d-8e5f-7a9b1c3d5e7f",
   "type": "call.completed",
-  "created_at": "2026-11-25T16:44:52.204Z",
+  "created_at": "2026-11-25T16:44:52.204000Z",
   "data": {
     "id": "a41c7e2d-9b3f-4d61-8e5a-0c2b4d6f8a1e",
     "direction": "inbound",
@@ -858,7 +858,7 @@ Fired when a call ends without being answered, in either direction. For an inbou
 {
   "id": "evt_7d9f1b3d-5f7b-5d9f-a1b3-d5f7b9d1f3b5",
   "type": "call.missed",
-  "created_at": "2026-11-25T18:02:36.640Z",
+  "created_at": "2026-11-25T18:02:36.640000Z",
   "data": {
     "id": "3f1d2c4b-8a9e-4f61-b2d7-5c0e9a1b7d42",
     "direction": "inbound",
@@ -891,7 +891,7 @@ Fired when a caller leaves a voicemail on one of your lines, after [`call.missed
 {
   "id": "evt_2a4c6e8a-0c2e-5a4c-b6e8-a0c2e4a6c8e0",
   "type": "call.voicemail",
-  "created_at": "2026-11-25T18:03:02.918Z",
+  "created_at": "2026-11-25T18:03:02.918000Z",
   "data": {
     "id": "3f1d2c4b-8a9e-4f61-b2d7-5c0e9a1b7d42",
     "direction": "inbound",
@@ -928,7 +928,7 @@ Fired when a voicemail's transcription arrives, usually within a minute of [`cal
 {
   "id": "evt_5b7d9f1b-3d5f-5b7d-c9f1-b3d5f7b9d1f3",
   "type": "call.voicemail_transcribed",
-  "created_at": "2026-11-25T18:03:41.077Z",
+  "created_at": "2026-11-25T18:03:41.077000Z",
   "data": {
     "id": "3f1d2c4b-8a9e-4f61-b2d7-5c0e9a1b7d42",
     "direction": "inbound",
