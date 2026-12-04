@@ -92,6 +92,6 @@ Always true for a call in this dialer: it is the owner.
 
 ### warnings
 
-> `readonly` **warnings**: readonly `string`[]
+> `readonly` **warnings**: readonly ([`CallWarningName`](/sdk-reference/dialer/type-aliases/CallWarningName) \| `string` & `object`)[]
 
-Warnings raised and not yet cleared.
+Warnings raised and not yet cleared; every name, its meaning and a suggested UI are in `CALL_WARNINGS`.

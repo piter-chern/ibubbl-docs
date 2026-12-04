@@ -37,9 +37,9 @@ The SDK runs in desktop Chrome and Safari, on an `https://` page (or `http://loc
 
 ```bash
 # your front-end
-npm install @ibubbl/dialer@^0.2.6          # plus @ibubbl/dialer-react@^0.2.6 for React
+npm install @ibubbl/dialer@^0.2.8          # plus @ibubbl/dialer-react@^0.2.8 for React
 # your server (Node 22.14 or later)
-npm install @ibubbl/dialer-server@^0.2.6
+npm install @ibubbl/dialer-server@^0.2.8
 ```
 
 Both `@ibubbl/dialer` and `@ibubbl/dialer-server` depend on `@ibubbl/dialer-protocol`, which npm installs with them.
@@ -355,7 +355,7 @@ If one tab loses its network connection while a call rings, the other tabs, embe
 
 ## Warnings
 
-Warnings are things the rep should know about that don't end anything. A call's warnings arrive on `call.on('warning')` and `call.on('warningCleared')` and are listed in `call.warnings`; the dialer's on `dialer.on('warning')` and `dialer.on('warningCleared')` and in `dialer.getSnapshot().warnings`. A warning stays in the list until it is cleared. The SDK exports both lists, with these texts, as [`CALL_WARNINGS`](/sdk-reference/dialer/variables/CALL_WARNINGS) and [`DIALER_WARNINGS`](/sdk-reference/dialer/variables/DIALER_WARNINGS) (each entry `{ name, meaning, ui }`), so your UI can look a warning up instead of copying this table.
+Warnings are things the rep should know about that don't end anything. A call's warnings arrive on `call.on('warning')` and `call.on('warningCleared')` and are listed in `call.warnings`; the dialer's on `dialer.on('warning')` and `dialer.on('warningCleared')` and in `dialer.getSnapshot().warnings`. A warning stays in the list until it is cleared. Both lists are typed with the warning names (`CallWarningName`, `DialerWarningName`), and stay open to names a later version adds. The SDK exports both lists, with these texts, as [`CALL_WARNINGS`](/sdk-reference/dialer/variables/CALL_WARNINGS) and [`DIALER_WARNINGS`](/sdk-reference/dialer/variables/DIALER_WARNINGS) (each entry `{ name, meaning, ui }`), so your UI can look a warning up instead of copying this table.
 
 The names come in two styles: kebab-case for network and audio quality (`high-rtt`, `low-mos`, … `ice-connectivity-lost`), snake_case for everything else (`no_audio`, `input_device_lost`, `output_device_lost` and every dialer warning). Match each name exactly as listed.
 
@@ -390,7 +390,7 @@ The names come in two styles: kebab-case for network and audio quality (`high-rt
 
 ## Errors
 
-Everything the SDK throws or reports is a `DialerError` with a stable snake_case `code` and a fixed `retryable`. When iBubbl refused a request, the rejections of `dialer.call()`, `conversationLineFor()` and `endLiveCall()`, and a call's `error` and `closed`, also carry its `status` and `requestId`; the dialer's `error` and `tokenRefreshFailed` events carry only `code` and `retryable`:
+Everything the SDK throws or reports is a `DialerError` with a stable snake_case `code` and a fixed `retryable`. When iBubbl refused a request, the error also carries its `message`, `status`, `requestId` and `detail`. That holds for the rejections of `dialer.call()`, `conversationLineFor()` and `endLiveCall()`, a call's `error` and `closed`, and (from SDK 0.2.8) the dialer's `error` and `tokenRefreshFailed` events when iBubbl refused a token request. An error with no answer from iBubbl, such as `connection_failed`, carries only `code` and `retryable`:
 
 ```ts
 import { CallLimitReachedError, DialerError } from '@ibubbl/dialer'

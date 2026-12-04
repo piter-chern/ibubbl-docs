@@ -150,13 +150,13 @@ Whether the microphone is muted.
 
 #### Get Signature
 
-> **get** **warnings**(): readonly `string`[]
+> **get** **warnings**(): readonly (`"high-rtt"` \| `"low-mos"` \| `"high-jitter"` \| `"high-packet-loss"` \| `"high-packets-lost-fraction"` \| `"low-bytes-received"` \| `"low-bytes-sent"` \| `"constant-audio-input-level"` \| `"ice-connectivity-lost"` \| `"no_audio"` \| `"input_device_lost"` \| `"output_device_lost"` \| `string` & `object`)[]
 
-Warnings raised and not yet cleared.
+Warnings raised and not yet cleared; every name, its meaning and a suggested UI are in `CALL_WARNINGS`.
 
 ##### Returns
 
-readonly `string`[]
+readonly (`"high-rtt"` \| `"low-mos"` \| `"high-jitter"` \| `"high-packet-loss"` \| `"high-packets-lost-fraction"` \| `"low-bytes-received"` \| `"low-bytes-sent"` \| `"constant-audio-input-level"` \| `"ice-connectivity-lost"` \| `"no_audio"` \| `"input_device_lost"` \| `"output_device_lost"` \| `string` & `object`)[]
 
 ## Methods
 
@@ -256,6 +256,8 @@ call.on('mute', (muted) => { muteButton.textContent = muted ? 'Unmute' : 'Mute' 
 > **sendDigits**(`digits`): `void`
 
 Sends DTMF digits (0-9, *, #, w for a pause). Only while the call is open.
+Throws `invalid_state` (nothing is sent) unless `digits` is 1–32 of
+0-9 * # w, or when the call isn't open.
 
 #### Parameters
 

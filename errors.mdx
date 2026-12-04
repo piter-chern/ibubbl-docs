@@ -580,7 +580,7 @@ The [calling SDK](/guides/build-your-own-dialer) throws or reports every failure
 | `attempt_expired` | ✅ | The prepared call expired before it was placed. Place it again. |
 | `call_owned_elsewhere` | ❌ | The call belongs to another tab or app of the same user (`external_user_id`); only its owner can end it (`CallOwnedElsewhereError`). Another user's call is `call_not_found`. |
 | `call_not_found` | ❌ | From SDK 0.2.0: the call isn't one this dialer session can see (unknown, another session's, too old, or already over). `dialer.endLiveCall(id)` rejects with it for a call that has ended or that belongs to another user (a live call of another tab of the same user is `call_owned_elsewhere` instead); `liveCalls` drops it at the next refresh. |
-| `invalid_state` | ❌ | The command doesn't fit the current state, such as `accept()` on a closed call or a bad option. Fix the code. |
+| `invalid_state` | ❌ | The command doesn't fit the current state, or an argument is invalid: `accept()` on a closed call, a bad option, or `sendDigits()` with anything but 1–32 of 0-9 * # w (before SDK 0.2.8, that was `request_refused`). Fix the code. |
 | `request_refused` | ❌ | iBubbl refused the request for another reason; `message` says why. |
 | `audio_blocked` | ❌ | A **warning**, not an error: the browser won't play sound yet, so the ringtone is silent. Call `dialer.enableAudio()` from a click. |
 | `unknown_error` | ❌ | Anything not listed above. The raw detail is only in the SDK's debug log. |
