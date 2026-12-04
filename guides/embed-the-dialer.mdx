@@ -829,16 +829,17 @@ Every outgoing call, from a dialer or from the iBubbl dashboard, is checked agai
 | Different people one number calls | 100 | the day |
 | Calls from your account, all numbers together | 300 | the day |
 | Different people your account calls | 150 | the day |
-| Calls in progress on your account at once | 2 | — |
+| Calls in progress on your account at once | 1 during the beta | — |
 | Calls in progress on one dialer at once | 1 | — |
 | Calls from one dialer session | 10 | the last 10 minutes |
 | Minutes of finished calls on your account (each rounded up to a minute) | off | the day |
-| Calls in progress from one of your numbers at once | off | — |
+| Calls in progress from one of your numbers at once | 1 during the beta | — |
 
 - **The day** is the calendar day in US Eastern time; daily counts start again at midnight ET.
 - **Calling the same person again** never counts as a different person.
 - **Every call that starts counts**, answered or not. A refused call doesn't count.
 - Your account's limits can differ from the defaults: ask [support](mailto:support@ibubbl.com).
+- **During the beta, each account and each of your numbers can have 1 call in progress at once.** A second call while one is in progress is refused with `call_limit_reached`. This will rise to 1 call at once per number, with no account-wide cap; the [changelog](/changelog) will say when.
 - **Accounts with the [calling SDK](/guides/build-your-own-dialer) turned on start at 100 calls and 50 different people a day**, not 300 and 150. These are account limits, so they count this dialer's calls too.
 - **Every call ends after 2 hours**, outgoing or incoming, from a dialer or the dashboard, on every account. It ends as if the other person hung up: `ibubbl:call-state` `closed` says `completed`, and [`call.completed`](/webhooks/events#call-completed) reaches your webhook endpoint with the call's duration. To keep talking, place a new call.
 
