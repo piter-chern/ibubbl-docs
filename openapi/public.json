@@ -4146,7 +4146,7 @@
           "Calls"
         ],
         "summary": "Get a call's voicemail",
-        "description": "Download the voicemail a caller left, as MP3 audio. A call has one when its `voicemail` is not null; this is its `voicemail.audio_url`. iBubbl doesn't record calls themselves: only voicemails have audio.\n\nThe audio is fetched from the voice provider on each request, so store it on your side if you need it again. Downloads have their own budget of 60 a minute per account (`429 rate_limited` with `Retry-After`).",
+        "description": "Download the voicemail a caller left, as MP3 audio. A call has one when its `voicemail` is not null; this is its `voicemail.audio_url`. iBubbl doesn't record calls themselves: only voicemails have audio.\n\nThe audio is fetched on each request, so store it on your side if you need it again. Downloads have their own budget of 60 a minute per account (`429 rate_limited` with `Retry-After`).",
         "operationId": "getCallVoicemail",
         "parameters": [
           {
@@ -5463,7 +5463,7 @@
               }
             ],
             "title": "Duration Seconds",
-            "description": "Length of the recording in seconds. Null if the voice provider didn't report it.",
+            "description": "Length of the recording in seconds. Null if the length isn't known.",
             "examples": [
               12
             ]

@@ -7,7 +7,7 @@ openapi: 'GET /v1/event-feed'
 
 **Method:** `GET` | **Endpoint:** `/v1/event-feed`
 
-**Description:** Your account's call events, oldest first, from a cursor you keep: for a server that can't receive [webhooks](/webhooks/overview). They are the same events as the [`call.*` webhooks](/webhooks/events#call-completed) (`call.completed`, `call.missed`, `call.voicemail`, `call.voicemail_transcribed`), with the same `id`s. `data` is the call, as [Retrieve a call](/api-reference/calls/retrieve) returns it, when the event was recorded; for an event recorded late, it can be newer than the webhook's copy, for example with a transcription already filled in. With `wait`, the request is held open until something new arrives (a long poll). `EventFeedClient` in `@ibubbl/dialer-server` reads it for you; see [The event feed](/guides/build-your-own-dialer#the-event-feed).
+**Description:** Your account's call events, oldest first, from a cursor you keep: for a server that can't receive [webhooks](/webhooks/overview). They are the same events as the [`call.*` webhooks](/webhooks/events#call-completed) (`call.completed`, `call.missed`, `call.voicemail`, `call.voicemail_transcribed`), with the same `id`s and the same `data`: the call, as [Retrieve a call](/api-reference/calls/retrieve) returns it, when the event was recorded. With `wait`, the request is held open until something new arrives (a long poll). `EventFeedClient` in `@ibubbl/dialer-server` reads it for you; see [The event feed](/guides/build-your-own-dialer#the-event-feed).
 
 The feed is turned on per account, together with call webhooks: ask [support](mailto:support@ibubbl.com).
 
