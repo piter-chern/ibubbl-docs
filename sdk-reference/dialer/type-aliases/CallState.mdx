@@ -4,8 +4,7 @@ title: "Type Alias: CallState"
 
 > **CallState** = `"connecting"` \| `"ringing"` \| `"open"` \| `"reconnecting"` \| `"closed"`
 
-A call's state as the CRM sees it. connecting: outbound, placed, not yet
- ringing; ringing: outbound callee alerted (early_media says whether audio
- already plays), or inbound ringing here; open: media flows; reconnecting:
- media or signalling dropped, the voice service is recovering; closed:
- over, once.
+A call's state. `connecting`: placed, not yet ringing. `ringing`: the
+ callee's phone rings (outgoing), or the call rings here (incoming).
+ `open`: answered; audio flows. `reconnecting`: the connection dropped and
+ the call is recovering. `closed`: over (once).

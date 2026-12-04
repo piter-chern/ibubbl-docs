@@ -14,7 +14,7 @@ The stable set of error codes. `retryable` is fixed per code: whether
 
 > `readonly` **link\_invalid**: `object`
 
-The embedded dialer's launch link is not valid.
+The embedded dialer's launch link is not valid. Embedded dialer only; `@ibubbl/dialer` never reports it.
 
 #### link\_invalid.retryable
 
@@ -24,7 +24,7 @@ The embedded dialer's launch link is not valid.
 
 > `readonly` **link\_used**: `object`
 
-The embedded dialer's launch link was already used.
+The embedded dialer's launch link was already used. Embedded dialer only; `@ibubbl/dialer` never reports it.
 
 #### link\_used.retryable
 
@@ -34,7 +34,7 @@ The embedded dialer's launch link was already used.
 
 > `readonly` **link\_expired**: `object`
 
-The embedded dialer's launch link expired.
+The embedded dialer's launch link expired. Embedded dialer only; `@ibubbl/dialer` never reports it.
 
 #### link\_expired.retryable
 
@@ -175,7 +175,7 @@ The request was refused for another reason.
 > `readonly` **call\_limit\_reached**: `object`
 
 A call over one of the account's calling limits; `retry_in_s` says when
- the reported limit frees up (backend migration 0203).
+ the reported limit frees up.
 
 #### call\_limit\_reached.retryable
 

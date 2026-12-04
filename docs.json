@@ -235,6 +235,9 @@
               {
                 "group": "Types",
                 "pages": [
+                  "sdk-reference/dialer/type-aliases/AllowanceCounter",
+                  "sdk-reference/dialer/type-aliases/AllowanceLine",
+                  "sdk-reference/dialer/type-aliases/AllowanceLineState",
                   "sdk-reference/dialer/type-aliases/AudioDevice",
                   "sdk-reference/dialer/type-aliases/AudioDevices",
                   "sdk-reference/dialer/type-aliases/AudioInfo",
@@ -249,6 +252,7 @@
                   "sdk-reference/dialer/type-aliases/CloseReason",
                   "sdk-reference/dialer/type-aliases/ConversationLine",
                   "sdk-reference/dialer/type-aliases/DialerErrorCode",
+                  "sdk-reference/dialer/type-aliases/DialerErrorInfo",
                   "sdk-reference/dialer/type-aliases/DialerEvents",
                   "sdk-reference/dialer/type-aliases/DialerLine",
                   "sdk-reference/dialer/type-aliases/DialerLogEntry",
@@ -265,6 +269,7 @@
                   "sdk-reference/dialer/type-aliases/PreviewLine",
                   "sdk-reference/dialer/type-aliases/TokenRefreshFailedInfo",
                   "sdk-reference/dialer/type-aliases/TokenRequest",
+                  "sdk-reference/dialer/type-aliases/TokenRequestReason",
                   "sdk-reference/dialer/type-aliases/TokenResponse",
                   "sdk-reference/dialer/type-aliases/WarningInfo"
                 ]
@@ -273,6 +278,7 @@
                 "group": "Constants",
                 "pages": [
                   "sdk-reference/dialer/variables/CALL_WARNINGS",
+                  "sdk-reference/dialer/variables/DIALER_ERRORS",
                   "sdk-reference/dialer/variables/DIALER_WARNINGS"
                 ]
               }
@@ -338,120 +344,6 @@
                 ]
               }
             ]
-          },
-          {
-            "group": "@ibubbl/dialer-protocol",
-            "pages": [
-              "sdk-reference/dialer-protocol/index",
-              {
-                "group": "Functions",
-                "pages": [
-                  "sdk-reference/dialer-protocol/functions/afterCallError",
-                  "sdk-reference/dialer-protocol/functions/allowanceMessage",
-                  "sdk-reference/dialer-protocol/functions/allowanceSummary",
-                  "sdk-reference/dialer-protocol/functions/callLimitRetryMs",
-                  "sdk-reference/dialer-protocol/functions/closeReason",
-                  "sdk-reference/dialer-protocol/functions/connectionMessage",
-                  "sdk-reference/dialer-protocol/functions/createCallTracker",
-                  "sdk-reference/dialer-protocol/functions/createErrorThrottle",
-                  "sdk-reference/dialer-protocol/functions/createLogForwarder",
-                  "sdk-reference/dialer-protocol/functions/createTokenRenewal",
-                  "sdk-reference/dialer-protocol/functions/deviceConnectionState",
-                  "sdk-reference/dialer-protocol/functions/errorForApi",
-                  "sdk-reference/dialer-protocol/functions/errorInfo",
-                  "sdk-reference/dialer-protocol/functions/errorMessage",
-                  "sdk-reference/dialer-protocol/functions/formatLogArgs",
-                  "sdk-reference/dialer-protocol/functions/helloMessage",
-                  "sdk-reference/dialer-protocol/functions/isDialerErrorCode",
-                  "sdk-reference/dialer-protocol/functions/isMintTokenResponse",
-                  "sdk-reference/dialer-protocol/functions/isoAt",
-                  "sdk-reference/dialer-protocol/functions/jittered",
-                  "sdk-reference/dialer-protocol/functions/maskPhone",
-                  "sdk-reference/dialer-protocol/functions/maskPhoneNumbers",
-                  "sdk-reference/dialer-protocol/functions/microphoneDetail",
-                  "sdk-reference/dialer-protocol/functions/microphoneMessage",
-                  "sdk-reference/dialer-protocol/functions/newCallRef",
-                  "sdk-reference/dialer-protocol/functions/normalizeDialInput",
-                  "sdk-reference/dialer-protocol/functions/readAllowance",
-                  "sdk-reference/dialer-protocol/functions/readDialRequest",
-                  "sdk-reference/dialer-protocol/functions/refreshTokenWithRetry",
-                  "sdk-reference/dialer-protocol/functions/scheduledDelay",
-                  "sdk-reference/dialer-protocol/functions/scrubLogText",
-                  "sdk-reference/dialer-protocol/functions/scrubText",
-                  "sdk-reference/dialer-protocol/functions/warningName"
-                ]
-              },
-              {
-                "group": "Types",
-                "pages": [
-                  "sdk-reference/dialer-protocol/type-aliases/AllowanceCounter",
-                  "sdk-reference/dialer-protocol/type-aliases/AllowanceLine",
-                  "sdk-reference/dialer-protocol/type-aliases/AllowanceLineState",
-                  "sdk-reference/dialer-protocol/type-aliases/CallAllowance",
-                  "sdk-reference/dialer-protocol/type-aliases/CallDirection",
-                  "sdk-reference/dialer-protocol/type-aliases/CallErrorCause",
-                  "sdk-reference/dialer-protocol/type-aliases/CallErrorFact",
-                  "sdk-reference/dialer-protocol/type-aliases/CallInfo",
-                  "sdk-reference/dialer-protocol/type-aliases/CallLike",
-                  "sdk-reference/dialer-protocol/type-aliases/CallState",
-                  "sdk-reference/dialer-protocol/type-aliases/CallStateMessage",
-                  "sdk-reference/dialer-protocol/type-aliases/CallTracker",
-                  "sdk-reference/dialer-protocol/type-aliases/CallTrackerDeps",
-                  "sdk-reference/dialer-protocol/type-aliases/CloseFacts",
-                  "sdk-reference/dialer-protocol/type-aliases/CloseReason",
-                  "sdk-reference/dialer-protocol/type-aliases/DeviceConnectionState",
-                  "sdk-reference/dialer-protocol/type-aliases/DialerAllowanceMessage",
-                  "sdk-reference/dialer-protocol/type-aliases/DialerErrorCode",
-                  "sdk-reference/dialer-protocol/type-aliases/DialerErrorInfo",
-                  "sdk-reference/dialer-protocol/type-aliases/DialerErrorMessage",
-                  "sdk-reference/dialer-protocol/type-aliases/DialerLine",
-                  "sdk-reference/dialer-protocol/type-aliases/DialerLogMessage",
-                  "sdk-reference/dialer-protocol/type-aliases/ErrorExtras",
-                  "sdk-reference/dialer-protocol/type-aliases/ErrorSource",
-                  "sdk-reference/dialer-protocol/type-aliases/ErrorThrottle",
-                  "sdk-reference/dialer-protocol/type-aliases/LogForwarder",
-                  "sdk-reference/dialer-protocol/type-aliases/LogLevel",
-                  "sdk-reference/dialer-protocol/type-aliases/MicrophoneDetail",
-                  "sdk-reference/dialer-protocol/type-aliases/MintTokenRequest",
-                  "sdk-reference/dialer-protocol/type-aliases/MintTokenResponse",
-                  "sdk-reference/dialer-protocol/type-aliases/NetworkState",
-                  "sdk-reference/dialer-protocol/type-aliases/Protocol2Message",
-                  "sdk-reference/dialer-protocol/type-aliases/RingOutcome",
-                  "sdk-reference/dialer-protocol/type-aliases/ThrottledError",
-                  "sdk-reference/dialer-protocol/type-aliases/TokenHealth",
-                  "sdk-reference/dialer-protocol/type-aliases/TokenRefreshDeps",
-                  "sdk-reference/dialer-protocol/type-aliases/TokenRenewal",
-                  "sdk-reference/dialer-protocol/type-aliases/TokenRenewalDeps",
-                  "sdk-reference/dialer-protocol/type-aliases/TokenRequestReason"
-                ]
-              },
-              {
-                "group": "Constants",
-                "pages": [
-                  "sdk-reference/dialer-protocol/variables/ANSWERED_RETRY_MS",
-                  "sdk-reference/dialer-protocol/variables/CALL_DETAILS_RETRY_MS",
-                  "sdk-reference/dialer-protocol/variables/CALL_SIGNALING_HOLD_MS",
-                  "sdk-reference/dialer-protocol/variables/CLOSE_REASONS",
-                  "sdk-reference/dialer-protocol/variables/DIALER_ERRORS",
-                  "sdk-reference/dialer-protocol/variables/END_RETRY_DELAYS_MS",
-                  "sdk-reference/dialer-protocol/variables/ERROR_THROTTLE_MS",
-                  "sdk-reference/dialer-protocol/variables/JITTER_RATIO",
-                  "sdk-reference/dialer-protocol/variables/LOG_MAX_CHARS",
-                  "sdk-reference/dialer-protocol/variables/LOG_MAX_PER_WINDOW",
-                  "sdk-reference/dialer-protocol/variables/LOG_WINDOW_MS",
-                  "sdk-reference/dialer-protocol/variables/PROTOCOL_VERSION",
-                  "sdk-reference/dialer-protocol/variables/RATE_LIMIT_WAIT_MS",
-                  "sdk-reference/dialer-protocol/variables/REDACTED",
-                  "sdk-reference/dialer-protocol/variables/REREGISTER_DELAY_MS",
-                  "sdk-reference/dialer-protocol/variables/RING_OUTCOME_DEADLINE_MS",
-                  "sdk-reference/dialer-protocol/variables/RING_OUTCOME_RETRY_MS",
-                  "sdk-reference/dialer-protocol/variables/SENSITIVE_KEY",
-                  "sdk-reference/dialer-protocol/variables/SLOW_LANE_MS",
-                  "sdk-reference/dialer-protocol/variables/TOKEN_REFRESH_LEAD_MS",
-                  "sdk-reference/dialer-protocol/variables/TOKEN_RETRY_DELAYS_MS"
-                ]
-              }
-            ]
           }
         ]
       },
@@ -484,6 +376,10 @@
     {
       "source": "/webhooks/signatures",
       "destination": "/guides/webhook-signatures"
+    },
+    {
+      "source": "/sdk-reference/dialer-protocol/:slug*",
+      "destination": "/sdk-reference/index"
     }
   ]
 }
