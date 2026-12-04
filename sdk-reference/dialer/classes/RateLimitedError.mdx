@@ -8,46 +8,6 @@ Too many requests; wait `retryAfterSeconds`.
 
 - [`DialerError`](/sdk-reference/dialer/classes/DialerError)
 
-## Constructors
-
-### Constructor
-
-> **new RateLimitedError**(`message`, `retryAfterMs`, `extras?`): `RateLimitedError`
-
-From a 429 refusal.
-
-#### Parameters
-
-##### message
-
-`string`
-
-##### retryAfterMs
-
-`number` \| `null`
-
-##### extras?
-
-###### status?
-
-`number` \| `null`
-
-###### requestId?
-
-`string` \| `null`
-
-###### detail?
-
-`Readonly`\<`Record`\<`string`, `unknown`\>\> \| `null`
-
-#### Returns
-
-`RateLimitedError`
-
-#### Overrides
-
-[`DialerError`](/sdk-reference/dialer/classes/DialerError).[`constructor`](/sdk-reference/dialer/classes/DialerError#constructor)
-
 ## Properties
 
 ### code

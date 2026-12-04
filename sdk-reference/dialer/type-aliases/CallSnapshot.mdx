@@ -20,7 +20,7 @@ The backend's calls.id (/v1/calls, call.* webhooks, the event feed); null until 
 
 > `readonly` **ref**: `string`
 
-The SDK's own per-call id.
+A stable local key for this call while the page lives (use it as a React key: `call.getSnapshot().ref`). Not an iBubbl id: see `id`.
 
 ***
 
@@ -72,7 +72,7 @@ The contact's name, when the backend knows it (inbound: a moment after `incoming
 
 ### closeError
 
-> `readonly` **closeError**: [`DialerErrorInfo`](/sdk-reference/dialer-protocol/type-aliases/DialerErrorInfo) \| `null`
+> `readonly` **closeError**: [`DialerErrorInfo`](/sdk-reference/dialer/type-aliases/DialerErrorInfo) \| `null`
 
 ***
 
