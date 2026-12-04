@@ -171,8 +171,6 @@ Return a new URL on every call: each one works once. Don't log it.
 </script>
 ```
 
-Returning the response needs version 1.1.0 or later of the dock. With version 1.0.0, return `r.text()` and throw when `!r.ok`; the dock then retries every failure the same way.
-
 `/embed/v1/dock.js` always serves the latest version 1 of the dock, so you get compatible fixes within minutes. To pin an exact version instead, load a numbered file with its integrity hash:
 
 ```html
@@ -183,7 +181,7 @@ Returning the response needs version 1.1.0 or later of the dock. With version 1.
 ></script>
 ```
 
-A numbered file never changes. Versions 1.1.0 (`sha384-BFJAiUDO8O7SWd9pLb7nhIBubLNi7mD4YEH7eTyjodnMR5lortIU1dyjZVqU2D9M`) and 1.0.0 (`sha384-qzizEpjtdGVNChNbx9QPdeydeisJ7fqDunJf1RdmVJCZN2Eyxj1ureFYyrEKxpSM`) stay available. Newer ones are listed in the [changelog](/changelog).
+A numbered file never changes. New versions are listed in the [changelog](/changelog).
 
 The dialer's [session options](#session-options) (ringtone, media region, debug logs) are set by your server when it creates the session, so the dock needs nothing for them, and `onEvent` receives `ibubbl:log` with every version of the dock.
 
@@ -191,14 +189,14 @@ The dialer's [session options](#session-options) (ringtone, media region, debug 
 
 | Option | Default | |
 |--------|---------|---|
-| `getSessionUrl` | required | A function returning the session `url` (a string, `{ url }`, or a promise of either). Since 1.1.0 it can also return your endpoint's `fetch` response as it is, return `{ error: "<code>" }`, or throw an `Error` with a `code`. Called on mount and each time the session must be renewed. It gets 15 seconds, including reading the response. |
+| `getSessionUrl` | required | A function returning the session `url` (a string, `{ url }`, or a promise of either). It can also return your endpoint's `fetch` response as it is, return `{ error: "<code>" }`, or throw an `Error` with a `code`. Called on mount and each time the session must be renewed. It gets 15 seconds, including reading the response. |
 | `position` | `"bottom-right"` | Or `"bottom-left"`. |
 | `zIndex` | `2147483000` | The dock's stacking order, if your own overlays must sit above it. |
 | `theme` | `"auto"` | `"light"`, `"dark"`, or `"auto"` to follow the computer's setting. It styles the dock and the dialer inside it. |
 | `accentColor` | `"#2563EB"` | Any CSS color, used for the button and the dock's header. The icon and text on it switch between black and white to stay readable. |
 | `notifications` | `false` | Show a system notification for an incoming call while your page is in the background, one per call. It uses your page's notification permission. Browsers ask for it only after a click on your page, so until the rep decides, the dock's header shows **Turn on alerts**. You can also call `IbubblDock.enableNotifications()` from a button of your own. |
 | `singleTab` | `true` | Run one dialer per browser, not one per tab. See [More than one tab](#more-than-one-tab). |
-| `onEvent` | — | Receives every message from the dialer, as listed in [Messages between your page and the dialer](#messages-between-your-page-and-the-dialer) and [Call state, quality and errors](#call-state-quality-and-errors). Since 1.1.0, also the dock's own problems, as `ibubbl:error` with `source: "dock"` (see [When the dock cannot get a session](#when-the-dock-cannot-get-a-session)). |
+| `onEvent` | — | Receives every message from the dialer, as listed in [Messages between your page and the dialer](#messages-between-your-page-and-the-dialer) and [Call state, quality and errors](#call-state-quality-and-errors). Also the dock's own problems, as `ibubbl:error` with `source: "dock"` (see [When the dock cannot get a session](#when-the-dock-cannot-get-a-session)). |
 
 ### Methods
 
@@ -210,7 +208,7 @@ The dialer's [session options](#session-options) (ringtone, media region, debug 
 | `IbubblDock.dial(number)` | Opens the dock with the number in the keypad (a "Call" button on a contact page). The rep still presses Call. |
 | `IbubblDock.retry()` | Tries again after the dock gave up connecting. |
 | `IbubblDock.enableNotifications()` | Turns on call notifications and asks for the permission if the rep hasn't decided yet. Call it from a click, for example in your settings. Returns a promise of `"granted"`, `"denied"`, `"default"` or `"unsupported"`. |
-| `IbubblDock.getState()` | A snapshot: `phase`, `open`, `dialer` (the status below), `ringing`, `inCall`, `role` and, since 1.1.0, `error`: the last problem as `{ code, retryable }`, or `null` once a dialer is ready. |
+| `IbubblDock.getState()` | A snapshot: `phase`, `open`, `dialer` (the status below), `ringing`, `inCall`, `role` and `error`: the last problem as `{ code, retryable }`, or `null` once a dialer is ready. |
 | `IbubblDock.version` | The dock's version. |
 
 The dock logs its problems to the browser console, prefixed with `[IbubblDock]`. A common one: `getSessionUrl` returned an error page instead of a URL.
@@ -221,7 +219,7 @@ When `getSessionUrl` fails, the dock decides from the refusal's code whether to 
 
 | Code | Where it comes from | The dock |
 |------|---------------------|----------|
-| `unauthorized`, `forbidden`, `dialer_not_enabled`, `account_inactive`, `invalid_frame_ancestors`, `invalid_ttl`, `invalid_external_user_id`, `invalid_media_region`, `validation_error`, `not_found` | iBubbl's refusal, passed on by your endpoint | Stops at once and shows **Reconnect** (`retryable: false`): a new attempt can't fix it. Versions 1.1.1 and earlier of the dock don't know `invalid_media_region` and retry it with backoff. |
+| `unauthorized`, `forbidden`, `dialer_not_enabled`, `account_inactive`, `invalid_frame_ancestors`, `invalid_ttl`, `invalid_external_user_id`, `invalid_media_region`, `validation_error`, `not_found` | iBubbl's refusal, passed on by your endpoint | Stops at once and shows **Reconnect** (`retryable: false`): a new attempt can't fix it. |
 | `session_refused` | Your endpoint answered 4xx without one of iBubbl's codes (for example the rep's own sign-in expired) | Stops at once (`retryable: false`). |
 | `rate_limited` | iBubbl's 429, or your endpoint's | Tries again after `Retry-After`, never sooner than its own backoff. |
 | `session_unavailable` | Your endpoint answered 5xx, couldn't be reached, threw, or took longer than 15 seconds | Tries again with backoff (`retryable: true`). |
@@ -688,7 +686,7 @@ window.addEventListener("message", (event) => {
 | `dialer_not_enabled` | 403 | No: ask support to turn the dialer on. |
 | `invalid_frame_ancestors` / `invalid_ttl` / `invalid_external_user_id` / `invalid_media_region` / `validation_error` | 422 | No: fix the request. |
 
-With the [drop-in dock](#or-the-drop-in-dock) (version 1.1.0 or later), return that response from `getSessionUrl` as it is: the dock reads it and decides; see [When the dock cannot get a session](#when-the-dock-cannot-get-a-session).
+With the [drop-in dock](#or-the-drop-in-dock), return that response from `getSessionUrl` as it is: the dock reads it and decides; see [When the dock cannot get a session](#when-the-dock-cannot-get-a-session).
 
 ```typescript
 // Your server (inside an Express handler): forward iBubbl's refusal as it is,
