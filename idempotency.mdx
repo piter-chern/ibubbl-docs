@@ -123,7 +123,7 @@ def send_with_retry(to: str, body: str, max_attempts: int = 3) -> dict:
 
 Idempotency keys are scoped **per customer account**. Two different iBubbl accounts can use the same key without collision — but within a single account, the namespace is shared across all API keys for that account. (If you have multiple API keys for the same account, they share the idempotency-key space.)
 
-The namespace is also shared by [Send a message](/api-reference/messages/send) and [Schedule a message](/api-reference/scheduled-messages/create): a key you've used on one returns `409 idempotency_conflict` on the other. One key means one message, whether it goes now or later. Keys starting with `sched:` are reserved for iBubbl and refused with `422 validation_error` on both.
+The namespace is also shared by [Send a message](/api-reference/messages/send) and [Schedule a message](/api-reference/scheduled-messages/create): a key you've used on one returns `409 idempotency_conflict` on the other. One key means one message, whether it goes now or later. Keys starting with `sched:` are reserved for iBubbl and refused with `422 validation_error` on both. Keys starting with `ibubbl-member` are reserved too: [Send a message](/api-reference/messages/send) refuses them with `422 validation_error`.
 
 ## Scheduled messages
 
