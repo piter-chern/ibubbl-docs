@@ -88,7 +88,7 @@ Over RCS, a tapback on a photo you sent reaches the Android phone as a text such
 - **Events can arrive out of order.** Retries, and events that fire close together, mean `message.read` can reach you before `message.delivered`. Order by the envelope's `created_at` (and treat `status` transitions as described below), not by arrival time.
 - **Events can arrive more than once.** Delivery is at-least-once. De-duplicate on the envelope `id`; for the rare case where the same change is recorded twice, also de-duplicate on `data.message_id` plus `type`.
 - **Failed deliveries are retried** up to 5 times over about 37 minutes. See [Retries and deduplication](/guides/webhook-retries) for the schedule and de-duplication code.
-- **A message's status can move "backwards".** `message.failed` can follow `message.sent` (and even `message.read`), and a failed message can later move to `delivered` or `read`. See [`message.failed`](#message-failed). When in doubt, `GET /v1/messages/{id}` returns the current state.
+- **A message's status can move "backwards".** `message.failed` can follow `message.sent` (and even `message.read`), and a failed message can later move to `sent`, `delivered` or `read`. See [`message.failed`](#message-failed). When in doubt, `GET /v1/messages/{id}` returns the current state.
 
 ## Event types
 
@@ -125,7 +125,7 @@ A retried delivery of this event repeats the original payload.
 </Accordion>
 
 <Accordion title="message.sent" icon="paper-plane">
-Fired when the message has gone out from your iBubbl line.
+Fired when the message has gone out from your iBubbl line. It can arrive after a [`message.failed`](#message-failed) for the same message, when a send that failed went out after all.
 
 ```json
 {
@@ -214,6 +214,8 @@ It also fires when a `queued` message expires: then `status` is `"expired"` (the
 `message.failed` can follow a `message.sent` for the same message. That happens when iMessage reports the send failed after it was handed over. It can also follow `message.read` when no delivery was ever confirmed. A message with a confirmed delivery never moves to `failed`.
 
 A failed message can also move back. If Apple later confirms delivery or a read for a message that failed with an `imessage_*` reason, it moves to `delivered` or `read` and you receive that event.
+
+A one-to-one message that failed with `imessage_error:4` can move back to `sent`: Messages sometimes fails a send with error 4 and then sends it once it can reach the network again (for example, when your line's texting connection drops for a few minutes and comes back). iBubbl checks for this for 24 hours after the failure, and when it sees the message went out you receive `message.sent` after this `message.failed`. Sending the message again in the meantime can give the contact two copies. See [Statuses that move backwards](/concepts/message-lifecycle#statuses-that-move-backwards).
 
 A message to a number outside the US and Canada can fail before anything is sent, when the recipient isn't on iMessage and the message may not go by SMS: then no `message.sent` comes before `message.failed`. Its `failed_reason` is one of the four `international_*` codes below (`retryable: false`; they never move back), or `routing_check_failed` when iBubbl couldn't finish checking iMessage (`retryable: true`). See [Numbers outside the US and Canada](/concepts/lines-and-routing#numbers-outside-the-us-and-canada).
 
