@@ -35,7 +35,7 @@ Webhook payloads identify the contact and line by **phone number** (`from_number
 
 ### The `channel` field
 
-`message.sent`, `message.delivered`, `message.read`, `message.failed`, `message.part_failed`, `message.cancelled` and `message.inbound` carry `channel`: how the message travelled.
+`message.sent`, `message.delivered`, `message.read`, `message.failed`, `message.part_failed`, `message.part_sent`, `message.cancelled` and `message.inbound` carry `channel`: how the message travelled.
 
 | Value | Meaning |
 | ----- | ------- |
@@ -215,7 +215,7 @@ It also fires when a `queued` message expires: then `status` is `"expired"` (the
 
 A failed message can also move back. If Apple later confirms delivery or a read for a message that failed with an `imessage_*` reason, it moves to `delivered` or `read` and you receive that event.
 
-A one-to-one message, or a message in a group that goes by SMS or RCS, that failed with `imessage_error:4` can move back to `sent` (not an iMessage group, and not a message with files or a link preview): Messages sometimes fails a send with error 4 and then sends it once it can reach the network again (for example, when your line's texting connection drops for a few minutes and comes back). iBubbl checks for this for 24 hours after the failure, and when it sees the message went out you receive `message.sent` after this `message.failed`. Sending the message again in the meantime can give the contact two copies. See [Statuses that move backwards](/concepts/message-lifecycle#statuses-that-move-backwards).
+A one-to-one message, or a message in a group that goes by SMS or RCS, that failed with `imessage_error:4` can move back to `sent` (not an iMessage group, and not a message with a link preview): Messages sometimes fails a send with error 4 and then sends it once it can reach the network again (for example, when your line's texting connection drops for a few minutes and comes back). iBubbl checks for this for 24 hours after the failure, and when it sees the message went out you receive `message.sent` after this `message.failed`. Sending the message again in the meantime can give the contact two copies. See [Statuses that move backwards](/concepts/message-lifecycle#statuses-that-move-backwards).
 
 A message to a number outside the US and Canada can fail before anything is sent, when the recipient isn't on iMessage and the message may not go by SMS: then no `message.sent` comes before `message.failed`. Its `failed_reason` is one of the four `international_*` codes below (`retryable: false`; they never move back), or `routing_check_failed` when iBubbl couldn't finish checking iMessage (`retryable: true`). See [Numbers outside the US and Canada](/concepts/lines-and-routing#numbers-outside-the-us-and-canada).
 
@@ -315,6 +315,42 @@ A PDF or `.ics` that plain SMS refused has `files_failed_reason`, `error.code` a
 ```
 
 `status` is the text's outcome as of this event. `files_failed_reason` uses the same codes as `failed_reason` on [`message.failed`](#message-failed); `parts` lists each file that failed. Neither the files nor the message can be retried.
+
+Files that failed with `imessage_error:4` can still go out by themselves, up to 24 hours later: Messages sometimes fails a send with error 4 and sends it once your line can reach the network again. When iBubbl sees they went out, you receive [`message.part_sent`](#message-part-sent).
+</Accordion>
+
+<Accordion title="message.part_sent" icon="file-circle-check">
+Fired when files that [`message.part_failed`](#message-part-failed) reported as failed went out after all. It happens when Messages failed the files with error 4 (`imessage_error:4`, for example while your line's texting connection was down) and then sent them, or when a delivery receipt arrives for them. It fires at most once each time the files go from failed to sent, and only for files you were told had failed. This is rolling out line by line.
+
+```json
+{
+  "id": "evt_6e7f8091-a2b3-4c4d-9e5f-6a7b8c9d0e1f",
+  "type": "message.part_sent",
+  "created_at": "2026-12-11T16:50:34.210000Z",
+  "data": {
+    "message_id": "4a5b6c7d-8e9f-0a1b-2c3d-4e5f6a7b8c9d",
+    "conversation_id": "3a4b5c6d-7e8f-9a0b-1c2d-3e4f5a6b7c8d",
+    "line_id": "2c3d4e5f-6a7b-8c9d-0e1f-2a3b4c5d6e7f",
+    "from_number": "+14155550100",
+    "to_number": "+14155551234",
+    "body": "Here are the photos from today's visit.",
+    "status": "sent",
+    "occurred_at": "2026-12-11T16:50:33.912000Z",
+    "reply_to_message_id": null,
+    "channel": "rcs",
+    "files_status": "sent",
+    "parts": [
+      {
+        "attachment_id": "9b8c7d6e-5f4a-3b2c-1d0e-9f8a7b6c5d4e",
+        "mime_type": "image/jpeg",
+        "status": "sent"
+      }
+    ]
+  }
+}
+```
+
+`status` is the text's outcome as of this event. The text heals on its own, so it can still read `failed` if the files went out first; [`message.sent`](#message-sent) follows when the text goes out. `files_status` is `sent` or `delivered`. `parts` lists each file that is now sent or delivered when the files went out one message per file; it is empty when they went out as a single message. There is no `error` object. Files whose failure was `sms_attachment_refused` never go out later, so this event never follows one.
 </Accordion>
 
 <Accordion title="message.cancelled" icon="ban">
