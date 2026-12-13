@@ -117,6 +117,18 @@ To address the group on later sends, poll `GET /v1/messages/{id}` until `chat_gu
 The `message.sent` event for a new group's first message can occasionally be delivered twice. De-duplicate on `data.message_id` plus `type`.
 </Note>
 
+## Groups that turned into iMessage groups
+
+A group that goes by text message (SMS or RCS) turns into an iMessage group on its members' phones when its last member without iMessage is removed. The members then write in a new iMessage group with your line, and its messages reach you in a new conversation. Sends to the old group answer [`422 group_flipped`](/errors#error-catalog).
+
+iBubbl then merges the two conversations into one, the iMessage group's:
+
+- Every message of the old conversation moves to the new one, keeping its `message_id`. It reports the new `conversation_id`, also on [Retrieve a message](/api-reference/messages/retrieve) and in later webhooks.
+- The old `conversation_id` names nothing: [List messages](/api-reference/messages/list) for it returns an empty page, and [Mark a conversation read](/api-reference/conversations/mark-read) and the typing endpoints answer `404 not_found` with `detail.folded_into`, the new conversation's ID.
+- A send to the old `chat_guid` answers `422 group_flipped` with `detail.conversation_id` and `detail.chat_guid`, the group to send to.
+- Messages from before the change came by the old text chat: a tapback, an edit, an unsend or a reply aimed at one answers `422 group_flipped`.
+- [`conversation.folded`](/webhooks/events#conversation-folded) tells you about the merge once, with both IDs.
+
 ## Limitations
 
 These apply in v1:

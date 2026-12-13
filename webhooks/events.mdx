@@ -830,6 +830,32 @@ Fired when a conversation moves to another of your lines. A line keeps its ID wh
 For a group, `continued` means the group starts again from the new line, with the same people: `chat_guid` is `null` until the next message, sent from the dashboard, creates the new group, and the old `chat_guid` returns `404 group_not_found`. The conversation keeps its `conversation_id`. See [When a line is no longer yours](/concepts/lines-and-routing#when-a-line-is-no-longer-yours).
 </Accordion>
 
+<Accordion title="conversation.folded" icon="code-merge">
+Fired once when iBubbl merges a group conversation into another: a group that went by text message (SMS or RCS) whose members' phones turned it into an iMessage group. Its messages move to the iMessage group's conversation, and the old `conversation_id` names nothing from then on. See [Groups that turned into iMessage groups](/concepts/group-conversations#groups-that-turned-into-imessage-groups).
+
+```json
+{
+  "id": "evt_2b7c8d9e-0f1a-4b2c-8d3e-4f5a6b7c8d9e",
+  "type": "conversation.folded",
+  "created_at": "2026-12-12T22:40:39.012000Z",
+  "data": {
+    "conversation_id": "8d9e0f1a-2b3c-4d5e-8f6a-7b8c9d0e1f2a",
+    "folded_conversation_id": "1f2a3b4c-5d6e-4f7a-8b9c-0d1e2f3a4b5c",
+    "chat_guid": "iMessage;+;chat123456789012345678",
+    "folded_chat_guid": "RCS;+;chat123456789012345678",
+    "folded_at": "2026-12-12T22:40:39.012000Z"
+  }
+}
+```
+
+- `conversation_id`: the iMessage group's conversation, which now holds every message of both.
+- `folded_conversation_id`: the conversation that was merged and no longer exists.
+- `chat_guid`: the iMessage group's `chat_guid`, the one to [send to](/api-reference/messages/send).
+- `folded_chat_guid`: the old group's `chat_guid`. A send to it answers [`422 group_flipped`](/errors#error-catalog) naming the iMessage group.
+
+Messages that were in the merged conversation keep their `message_id` and now report the new `conversation_id`. Update your records from `folded_conversation_id` to `conversation_id`.
+</Accordion>
+
 <Accordion title="imessage_lookup.completed" icon="magnifying-glass">
 Fired when an [iMessage lookup](/guides/check-imessage-availability) that answered `202` (pending) has its answer. It fires once per lookup, including when the result is `unknown`. A lookup answered at once (`200`) fires nothing. `data` is the lookup, as [Retrieve a lookup](/api-reference/imessage-lookups/retrieve) returns it.
 

@@ -78,7 +78,7 @@ if not res.ok:
 </ResponseField>
 
 <ResponseField name="not_found" type="404">
-  The requested resource doesn't exist, OR it exists but belongs to a different customer (existence is hidden across tenants). Verify the resource ID is correct and was created on the same account whose key you're using. A [deleted contact](/api-reference/contacts/delete) answers `404` too, including as the `contact_id` of a send.
+  The requested resource doesn't exist, OR it exists but belongs to a different customer (existence is hidden across tenants). Verify the resource ID is correct and was created on the same account whose key you're using. A [deleted contact](/api-reference/contacts/delete) answers `404` too, including as the `contact_id` of a send. [Mark a conversation read](/api-reference/conversations/mark-read) and the typing endpoints answer `404` for a group conversation that was [merged into its iMessage group](/concepts/group-conversations#groups-that-turned-into-imessage-groups), with `detail.folded_into`: the ID of the conversation it was merged into.
 </ResponseField>
 
 <ResponseField name="line_not_found" type="404">
@@ -220,7 +220,11 @@ if not res.ok:
 </ResponseField>
 
 <ResponseField name="group_flipped" type="422">
-  [Send a message](/api-reference/messages/send) only: this group went by text message (SMS or RCS), and its members' phones turned it into an iMessage group when its last member without iMessage was removed. The members now write in a new iMessage group with your line, which reaches you as a new conversation (a new `conversation_id` on their next [`message.inbound`](/webhooks/events#message-inbound)). Nothing was sent. Retrying won't help: send to the new conversation, or start a new group with everyone.
+  [Send a message](/api-reference/messages/send): this group went by text message (SMS or RCS), and its members' phones turned it into an iMessage group when its last member without iMessage was removed. The members now write in a new iMessage group with your line, which reaches you as a new conversation (a new `conversation_id` on their next [`message.inbound`](/webhooks/events#message-inbound)). Nothing was sent. Retrying won't help: send to the new conversation, or start a new group with everyone.
+
+  Once iBubbl has [merged the two conversations](/concepts/group-conversations#groups-that-turned-into-imessage-groups), a send to the old group's `chat_guid` answers this too, and `detail.conversation_id` and `detail.chat_guid` name the iMessage group to send to.
+
+  It also answers a [tapback](/api-reference/messages/react), an [edit](/api-reference/messages/edit), an [unsend](/api-reference/messages/unsend) or a reply (`reply_to_message_id`) aimed at a message from before the change, which came by the old text chat.
 </ResponseField>
 
 <ResponseField name="group_leave_in_flight" type="409">
@@ -498,7 +502,7 @@ if not res.ok:
 | `contact_opted_out` | 422 | ❌ Cannot bypass. |
 | `contact_blocked` | 422 | ❌ Not until the contact is [unblocked](/api-reference/contacts/unblock). |
 | `group_line_left` | 422 | ❌ Not until your line is back in the group. |
-| `group_flipped` | 422 | ❌ Send to the group's new iMessage conversation, or start a new group. |
+| `group_flipped` | 422 | ❌ Send to the group's new iMessage conversation (`detail.chat_guid` when present), or start a new group. |
 | `unresponsive_contact` | 422 | ❌ Not until the contact replies. |
 | `group_outbound_blocked_suppression` | 422 | ❌ Cannot bypass; leave out the opted-out participants. |
 | `insufficient_participants` | 422 | ❌ Fix the participant list, or send one-to-one. |
