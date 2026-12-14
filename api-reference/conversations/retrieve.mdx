@@ -1,0 +1,142 @@
+---
+title: 'Retrieve a conversation'
+openapi: 'GET /v1/conversations/{conversation_id}'
+---
+
+### Retrieve a conversation
+
+**Method:** `GET` | **Endpoint:** `/v1/conversations/{conversation_id}`
+
+**Description:** A conversation: who it's with, the line it's on and, for a group, its `chat_guid` and its name. A group's `group_name` is the name Messages shows, and it stays in step with Messages: a rename made on a member's phone shows up here within about a minute. See [Group names](/concepts/group-conversations#group-names).
+
+**Authentication:** API key in the `Authorization` header: `Authorization: Bearer ib_pk_<64 hex>`. Create keys in the dashboard under **Settings → API access**.
+
+**Rate limit:** None of its own, like [Retrieve a message](/api-reference/messages/retrieve).
+
+#### Request Body
+None. The path parameter `conversation_id` is the conversation's ID (a UUID): `conversation_id` on every [message](/api-reference/messages/retrieve) and on every [`message.*` webhook](/webhooks/events).
+
+#### How it behaves
+
+- **`group_name` is `null` when the group has no name.** Messages then shows the members' names. It is always `null` for a one-to-one conversation.
+- **`group_rename_available` says whether you can [rename the group](/api-reference/conversations/rename) now.** Renaming is rolling out line by line; it is `false` for a group on a line that can't be renamed from iBubbl yet, for a group still being created, and for a one-to-one conversation.
+- **`group_rename` is the rename in progress**, in the shape [Retrieve a rename](/api-reference/conversations/get-name-change) returns, or `null`. A rename started in the dashboard shows here too.
+- **`chat_guid` is the group's chat identifier**, as on messages: `null` for a one-to-one conversation, and for a group whose first message hasn't gone out yet.
+
+<RequestExample>
+
+```bash cURL
+curl https://api.ibubbl.com/v1/conversations/3a4b5c6d-7e8f-9a0b-1c2d-3e4f5a6b7c8d \
+  -H "Authorization: Bearer $IBUBBL_API_KEY"
+```
+
+```typescript TypeScript
+const conversationId = "3a4b5c6d-7e8f-9a0b-1c2d-3e4f5a6b7c8d";
+
+const res = await fetch(`https://api.ibubbl.com/v1/conversations/${conversationId}`, {
+  headers: { Authorization: `Bearer ${process.env.IBUBBL_API_KEY}` },
+  signal: AbortSignal.timeout(10_000),
+});
+
+const conversation = await res.json();
+if (!res.ok) throw new Error(`${res.status} ${conversation.detail?.error}`);
+console.log(conversation.group_name, conversation.group_rename_available);
+```
+
+```python Python
+import os
+
+import requests
+
+API_KEY = os.environ["IBUBBL_API_KEY"]
+
+conversation_id = "3a4b5c6d-7e8f-9a0b-1c2d-3e4f5a6b7c8d"
+
+res = requests.get(
+    f"https://api.ibubbl.com/v1/conversations/{conversation_id}",
+    headers={"Authorization": f"Bearer {API_KEY}"},
+    timeout=10,
+)
+conversation = res.json()
+if not res.ok:
+    raise RuntimeError(f"{res.status_code} {conversation['detail']['error']}")
+print(conversation["group_name"], conversation["group_rename_available"])
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200 OK
+{
+  "id": "3a4b5c6d-7e8f-9a0b-1c2d-3e4f5a6b7c8d",
+  "conversation_kind": "group",
+  "contact_id": null,
+  "line_id": "9f8e7d6c-5b4a-4392-8170-6f5e4d3c2b1a",
+  "line_number": "+14155550100",
+  "chat_guid": "any;+;00000000000000000000000000000000",
+  "group_name": "Launch crew",
+  "group_rename_available": true,
+  "group_rename": null,
+  "created_at": "2026-12-01T15:04:05.000000Z"
+}
+```
+
+```json 404 Not Found
+{
+  "detail": {
+    "error": "not_found",
+    "message": "Conversation not found"
+  }
+}
+```
+
+</ResponseExample>
+
+#### Responses
+**200 OK**
+
+| Field | Description |
+|-------|-------------|
+| `id` | The conversation's ID. |
+| `conversation_kind` | `one_to_one` or `group`. |
+| `contact_id` | The contact, for a `one_to_one`. `null` for a group. |
+| `line_id` | The line (your number) the conversation is on. |
+| `line_number` | That line's number (E.164), or `null` when the line is no longer on your account. |
+| `chat_guid` | The group's chat identifier. `null` for a `one_to_one`, and for a group still being created. |
+| `group_name` | The group's name as Messages shows it, or `null` when it has none (and for a `one_to_one`). |
+| `group_rename_available` | Whether you can rename this group through the API now. |
+| `group_rename` | The rename in progress (see [Retrieve a rename](/api-reference/conversations/get-name-change)), or `null`. |
+| `created_at` | When the conversation was created (UTC). |
+
+**401 Unauthorized**
+```json
+{
+  "detail": {
+    "error": "unauthorized",
+    "message": "Invalid or revoked API key"
+  }
+}
+```
+
+**403 Forbidden**
+```json
+{
+  "detail": {
+    "error": "forbidden",
+    "message": "Account is suspended"
+  }
+}
+```
+Your iBubbl account is suspended or cancelled (`message` is then `Account is cancelled`).
+
+**404 Not Found**
+```json
+{
+  "detail": {
+    "error": "not_found",
+    "message": "Conversation not found"
+  }
+}
+```
+Also returned for a malformed ID and a conversation that belongs to another account. For a group conversation that was [merged into its iMessage group](/concepts/group-conversations#groups-that-turned-into-imessage-groups), `detail.folded_into` is the ID of the conversation it was merged into.

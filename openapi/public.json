@@ -500,7 +500,7 @@
             }
           },
           "429": {
-            "description": "`rate_limited`: more than 300 conversation actions in 60 seconds from your account (all keys, and tapbacks, read, typing, edit, unsend and cancel requests and scheduled-message creates, updates, cancels and send-nows, count together; list requests have their own budget). Wait `Retry-After` seconds, then send the same request again.",
+            "description": "`rate_limited`: more than 300 conversation actions in 60 seconds from your account (all keys, and tapbacks, read, typing, edit, unsend and cancel requests, group renames, and scheduled-message creates, updates, cancels and send-nows, count together; list requests have their own budget). Wait `Retry-After` seconds, then send the same request again.",
             "headers": {
               "Retry-After": {
                 "description": "Seconds to wait before retrying.",
@@ -622,7 +622,7 @@
             }
           },
           "429": {
-            "description": "`rate_limited`: more than 300 conversation actions in 60 seconds from your account (all keys, and tapbacks, read, typing, edit, unsend and cancel requests and scheduled-message creates, updates, cancels and send-nows, count together; list requests have their own budget). Wait `Retry-After` seconds, then send the same request again.",
+            "description": "`rate_limited`: more than 300 conversation actions in 60 seconds from your account (all keys, and tapbacks, read, typing, edit, unsend and cancel requests, group renames, and scheduled-message creates, updates, cancels and send-nows, count together; list requests have their own budget). Wait `Retry-After` seconds, then send the same request again.",
             "headers": {
               "Retry-After": {
                 "description": "Seconds to wait before retrying.",
@@ -734,7 +734,7 @@
             }
           },
           "429": {
-            "description": "`rate_limited`: more than 300 conversation actions in 60 seconds from your account (all keys, and tapbacks, read, typing, edit, unsend and cancel requests and scheduled-message creates, updates, cancels and send-nows, count together; list requests have their own budget). Wait `Retry-After` seconds, then send the same request again.",
+            "description": "`rate_limited`: more than 300 conversation actions in 60 seconds from your account (all keys, and tapbacks, read, typing, edit, unsend and cancel requests, group renames, and scheduled-message creates, updates, cancels and send-nows, count together; list requests have their own budget). Wait `Retry-After` seconds, then send the same request again.",
             "headers": {
               "Retry-After": {
                 "description": "Seconds to wait before retrying.",
@@ -856,7 +856,7 @@
             }
           },
           "429": {
-            "description": "`rate_limited`: more than 300 conversation actions in 60 seconds from your account (all keys, and tapbacks, read, typing, edit, unsend and cancel requests and scheduled-message creates, updates, cancels and send-nows, count together; list requests have their own budget). Wait `Retry-After` seconds, then send the same request again.",
+            "description": "`rate_limited`: more than 300 conversation actions in 60 seconds from your account (all keys, and tapbacks, read, typing, edit, unsend and cancel requests, group renames, and scheduled-message creates, updates, cancels and send-nows, count together; list requests have their own budget). Wait `Retry-After` seconds, then send the same request again.",
             "headers": {
               "Retry-After": {
                 "description": "Seconds to wait before retrying.",
@@ -958,7 +958,7 @@
             }
           },
           "429": {
-            "description": "`rate_limited`: more than 300 conversation actions in 60 seconds from your account (all keys, and tapbacks, read, typing, edit, unsend and cancel requests and scheduled-message creates, updates, cancels and send-nows, count together; list requests have their own budget). Wait `Retry-After` seconds, then send the same request again.",
+            "description": "`rate_limited`: more than 300 conversation actions in 60 seconds from your account (all keys, and tapbacks, read, typing, edit, unsend and cancel requests, group renames, and scheduled-message creates, updates, cancels and send-nows, count together; list requests have their own budget). Wait `Retry-After` seconds, then send the same request again.",
             "headers": {
               "Retry-After": {
                 "description": "Seconds to wait before retrying.",
@@ -1108,7 +1108,7 @@
             }
           },
           "429": {
-            "description": "`rate_limited`: more than 300 conversation actions in 60 seconds from your account (all keys, and tapbacks, read, typing, edit, unsend and cancel requests and scheduled-message creates, updates, cancels and send-nows, count together; list requests have their own budget). Wait `Retry-After` seconds, then send the same request again.",
+            "description": "`rate_limited`: more than 300 conversation actions in 60 seconds from your account (all keys, and tapbacks, read, typing, edit, unsend and cancel requests, group renames, and scheduled-message creates, updates, cancels and send-nows, count together; list requests have their own budget). Wait `Retry-After` seconds, then send the same request again.",
             "headers": {
               "Retry-After": {
                 "description": "Seconds to wait before retrying.",
@@ -1466,7 +1466,7 @@
             }
           },
           "429": {
-            "description": "`rate_limited`: more than 300 conversation actions in 60 seconds from your account (all keys, and tapbacks, read, typing, edit, unsend and cancel requests and scheduled-message creates, updates, cancels and send-nows, count together; list requests have their own budget). Wait `Retry-After` seconds, then send the same request again.",
+            "description": "`rate_limited`: more than 300 conversation actions in 60 seconds from your account (all keys, and tapbacks, read, typing, edit, unsend and cancel requests, group renames, and scheduled-message creates, updates, cancels and send-nows, count together; list requests have their own budget). Wait `Retry-After` seconds, then send the same request again.",
             "headers": {
               "Retry-After": {
                 "description": "Seconds to wait before retrying.",
@@ -1568,7 +1568,7 @@
             }
           },
           "429": {
-            "description": "`rate_limited`: more than 300 conversation actions in 60 seconds from your account (all keys, and tapbacks, read, typing, edit, unsend and cancel requests and scheduled-message creates, updates, cancels and send-nows, count together; list requests have their own budget). Wait `Retry-After` seconds, then send the same request again.",
+            "description": "`rate_limited`: more than 300 conversation actions in 60 seconds from your account (all keys, and tapbacks, read, typing, edit, unsend and cancel requests, group renames, and scheduled-message creates, updates, cancels and send-nows, count together; list requests have their own budget). Wait `Retry-After` seconds, then send the same request again.",
             "headers": {
               "Retry-After": {
                 "description": "Seconds to wait before retrying.",
@@ -1670,7 +1670,7 @@
             }
           },
           "429": {
-            "description": "`rate_limited`: more than 300 conversation actions in 60 seconds from your account (all keys, and tapbacks, read, typing, edit, unsend and cancel requests and scheduled-message creates, updates, cancels and send-nows, count together; list requests have their own budget). Wait `Retry-After` seconds, then send the same request again.",
+            "description": "`rate_limited`: more than 300 conversation actions in 60 seconds from your account (all keys, and tapbacks, read, typing, edit, unsend and cancel requests, group renames, and scheduled-message creates, updates, cancels and send-nows, count together; list requests have their own budget). Wait `Retry-After` seconds, then send the same request again.",
             "headers": {
               "Retry-After": {
                 "description": "Seconds to wait before retrying.",
@@ -2808,7 +2808,7 @@
             }
           },
           "429": {
-            "description": "`rate_limited`: more than 300 conversation actions in 60 seconds from your account (all keys, and tapbacks, read, typing, edit, unsend and cancel requests and scheduled-message creates, updates, cancels and send-nows, count together; list requests have their own budget). Wait `Retry-After` seconds, then send the same request again.",
+            "description": "`rate_limited`: more than 300 conversation actions in 60 seconds from your account (all keys, and tapbacks, read, typing, edit, unsend and cancel requests, group renames, and scheduled-message creates, updates, cancels and send-nows, count together; list requests have their own budget). Wait `Retry-After` seconds, then send the same request again.",
             "headers": {
               "Retry-After": {
                 "description": "Seconds to wait before retrying.",
@@ -2890,7 +2890,7 @@
             }
           },
           "429": {
-            "description": "`rate_limited`: more than 300 conversation actions in 60 seconds from your account (all keys, and tapbacks, read, typing, edit, unsend and cancel requests and scheduled-message creates, updates, cancels and send-nows, count together; list requests have their own budget). Wait `Retry-After` seconds, then send the same request again.",
+            "description": "`rate_limited`: more than 300 conversation actions in 60 seconds from your account (all keys, and tapbacks, read, typing, edit, unsend and cancel requests, group renames, and scheduled-message creates, updates, cancels and send-nows, count together; list requests have their own budget). Wait `Retry-After` seconds, then send the same request again.",
             "headers": {
               "Retry-After": {
                 "description": "Seconds to wait before retrying.",
@@ -2990,7 +2990,7 @@
             }
           },
           "429": {
-            "description": "`rate_limited`: more than 300 conversation actions in 60 seconds from your account (all keys, and tapbacks, read, typing, edit, unsend and cancel requests and scheduled-message creates, updates, cancels and send-nows, count together; list requests have their own budget). Wait `Retry-After` seconds, then send the same request again.",
+            "description": "`rate_limited`: more than 300 conversation actions in 60 seconds from your account (all keys, and tapbacks, read, typing, edit, unsend and cancel requests, group renames, and scheduled-message creates, updates, cancels and send-nows, count together; list requests have their own budget). Wait `Retry-After` seconds, then send the same request again.",
             "headers": {
               "Retry-After": {
                 "description": "Seconds to wait before retrying.",
@@ -2999,6 +2999,276 @@
                 }
               }
             },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`forbidden`: your iBubbl account is suspended or cancelled.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/conversations/{conversation_id}": {
+      "get": {
+        "tags": [
+          "Conversations"
+        ],
+        "summary": "Retrieve a conversation",
+        "description": "A conversation: who it's with, the line it's on and, for a group, its `chat_guid` and its name.\n\nA group's `group_name` is the name Messages shows, kept in step with Messages: a rename made on a member's phone shows up within about a minute. `group_rename_available` says whether you can rename the group through the API now (`PATCH`), and `group_rename` is the rename in progress, if any.",
+        "operationId": "retrieveConversation",
+        "parameters": [
+          {
+            "name": "conversation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Conversation Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The conversation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Conversation"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: no conversation with this ID on your account. When the conversation was a group that turned into an iMessage group and was merged into it, `detail.folded_into` is the ID of the conversation it was merged into.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`forbidden`: your iBubbl account is suspended or cancelled.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Conversations"
+        ],
+        "summary": "Rename a group",
+        "description": "Give a group conversation a new name, or remove its name (`group_name: null`). The name is changed in Messages, so every member sees it: on iMessage and RCS, and on SMS for members using iPhones.\n\nRenaming is asynchronous: the group's line renames it in Messages, usually within 10 seconds. The answer is `202` with the rename (`state: queued`), a `Location` header to follow it, and `Retry-After`. The conversation's `group_name` changes once the rename is `applied`, and a `conversation.renamed` webhook goes out then. A rename that is refused or fails sends no webhook: follow the rename to learn its outcome.\n\nOne change at a time per group: while a rename (or a member change made in the dashboard) is in progress, another is refused with `409`.\n\nRenaming is rolling out line by line: a group whose line can't be renamed from iBubbl yet answers `422 rename_unavailable` (`group_rename_available` on the conversation says so in advance).\n\nCounts toward the conversation-actions rate limit (300 a minute per account).",
+        "operationId": "renameGroup",
+        "parameters": [
+          {
+            "name": "conversation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Conversation Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConversationUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "The rename is queued.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupNameChange"
+                }
+              }
+            },
+            "headers": {
+              "Location": {
+                "description": "Where to follow the rename (`GET /v1/conversations/{conversation_id}/name-changes/{change_id}`).",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Retry-After": {
+                "description": "Seconds to wait before checking the rename again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: no conversation with this ID on your account. When the conversation was a group that turned into an iMessage group and was merged into it, `detail.folded_into` is the ID of the conversation it was merged into.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`rename_in_flight` (another rename of this group is in progress; `detail.change_id` is that rename, so you can follow it), `participant_change_in_flight` (a member change made in the dashboard is in progress), `group_leave_in_flight` (your line is leaving the group), or `group_not_ready` (the group is still being created: try again once its first message has sent). Nothing was changed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`validation_error` (the body isn't exactly `{\"group_name\": ...}`), `invalid_group_name` (see `group_name`), `not_a_group` (a one-to-one conversation), `rename_unavailable` (renaming isn't available on this group's line yet), `group_line_left` (your line is no longer in the group), `group_create_blocked` (the group needs attention in the dashboard first), or `no_eligible_line` (the group's line is no longer active on your account). Nothing was changed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`rate_limited`: more than 300 conversation actions in 60 seconds from your account (all keys, and tapbacks, read, typing, edit, unsend and cancel requests, group renames, and scheduled-message creates, updates, cancels and send-nows, count together; list requests have their own budget). Wait `Retry-After` seconds, then send the same request again.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`forbidden`: your iBubbl account is suspended or cancelled.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/conversations/{conversation_id}/name-changes/{change_id}": {
+      "get": {
+        "tags": [
+          "Conversations"
+        ],
+        "summary": "Retrieve a rename",
+        "description": "Follow a rename until it's `done`, then read its `outcome`. While it isn't done, the answer carries `Retry-After`: wait that many seconds before asking again. A rename is done within 3 minutes at most.",
+        "operationId": "retrieveGroupNameChange",
+        "parameters": [
+          {
+            "name": "conversation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Conversation Id"
+            }
+          },
+          {
+            "name": "change_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Change Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The rename.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupNameChange"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before checking the rename again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: no such conversation on your account (with `detail.folded_into` when the group was merged into another conversation; its renames moved with it), or no such rename of this conversation.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5523,6 +5793,128 @@
         ],
         "title": "ContactList"
       },
+      "Conversation": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id",
+            "description": "The conversation's ID."
+          },
+          "conversation_kind": {
+            "type": "string",
+            "enum": [
+              "one_to_one",
+              "group"
+            ],
+            "title": "Conversation Kind",
+            "description": "`one_to_one`: you and one contact. `group`: a group chat."
+          },
+          "contact_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Id",
+            "description": "The contact, for a `one_to_one`. Null for a group."
+          },
+          "line_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Line Id",
+            "description": "The line (your number) the conversation is on."
+          },
+          "line_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Number",
+            "description": "That line's number (E.164). Null when the line is no longer on your account."
+          },
+          "chat_guid": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chat Guid",
+            "description": "The group's chat identifier, as on messages. Null for a `one_to_one`, and for a group still being created."
+          },
+          "group_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Group Name",
+            "description": "The group's name as Messages shows it. Null when the group has no name (Messages then shows the members' names), and for a `one_to_one`. A rename made on a member's phone shows up here within about a minute."
+          },
+          "group_rename_available": {
+            "type": "boolean",
+            "title": "Group Rename Available",
+            "description": "Whether you can rename this group through the API now. Renaming is rolling out line by line; false for a `one_to_one`."
+          },
+          "group_rename": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GroupNameChange"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The rename in progress, or null."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At",
+            "description": "When the conversation was created (UTC)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "conversation_kind",
+          "contact_id",
+          "line_id",
+          "line_number",
+          "chat_guid",
+          "group_name",
+          "group_rename_available",
+          "group_rename",
+          "created_at"
+        ],
+        "title": "Conversation",
+        "example": {
+          "id": "3a4b5c6d-7e8f-9a0b-1c2d-3e4f5a6b7c8d",
+          "conversation_kind": "group",
+          "contact_id": null,
+          "line_id": "9f8e7d6c-5b4a-4392-8170-6f5e4d3c2b1a",
+          "line_number": "+14155550100",
+          "chat_guid": "any;+;00000000000000000000000000000000",
+          "group_name": "Launch crew",
+          "group_rename_available": true,
+          "group_rename": null,
+          "created_at": "2026-12-01T15:04:05.000000Z"
+        }
+      },
       "ConversationRead": {
         "properties": {
           "conversation_id": {
@@ -5580,6 +5972,32 @@
           "marked_count": 2,
           "read_receipt": "queued",
           "read_receipt_skipped_reason": null
+        }
+      },
+      "ConversationUpdate": {
+        "properties": {
+          "group_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Group Name",
+            "description": "The group's new name, or `null` (or `\"\"`) to remove its name, so Messages shows the members' names. Required: a body without it is refused, never read as a removal. Outer whitespace is trimmed. A name needs something visible, at most 128 UTF-16 units (an emoji counts as 2), no line breaks, and can't be only phone numbers or emails."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "group_name"
+        ],
+        "title": "ConversationUpdate",
+        "example": {
+          "group_name": "Launch crew"
         }
       },
       "DialerSessionCreate": {
@@ -6031,6 +6449,140 @@
         ],
         "title": "FeedEvent",
         "description": "One event: the same event, `id`, `created_at` and `data` as the webhook of the same type."
+      },
+      "GroupNameChange": {
+        "properties": {
+          "change_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Change Id",
+            "description": "The rename's ID."
+          },
+          "conversation_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Conversation Id",
+            "description": "The group conversation."
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "set",
+              "clear"
+            ],
+            "title": "Action",
+            "description": "`set`: give the group this name. `clear`: remove its name, so Messages shows the members' names."
+          },
+          "group_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Group Name",
+            "description": "The name asked for, trimmed. Null for `clear`."
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "claimed",
+              "done"
+            ],
+            "title": "State",
+            "description": "`queued`: waiting for the line's Mac. `claimed`: the Mac is renaming the group in Messages. `done`: finished; see `outcome`."
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "applied",
+                  "refused",
+                  "failed",
+                  "unknown"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcome",
+            "description": "Null until `done`. `applied`: Messages has the name (or already had it: `code` is `same`); the conversation's `group_name` now shows it. `refused` and `failed`: nothing changed. `unknown`: the rename may or may not have reached Messages; read the conversation again in about a minute, as its `group_name` follows Messages."
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code",
+            "description": "Why, for an outcome other than a plain `applied`: for example `same` (Messages already had this name), `mac_unavailable` or `unconfirmed`. Null otherwise."
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message",
+            "description": "A sentence you can show a user, for any outcome but `applied`. Null otherwise."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At",
+            "description": "When the rename was asked for (UTC)."
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At",
+            "description": "When it finished (UTC). Null until `done`."
+          }
+        },
+        "type": "object",
+        "required": [
+          "change_id",
+          "conversation_id",
+          "action",
+          "group_name",
+          "state",
+          "outcome",
+          "code",
+          "message",
+          "created_at",
+          "finished_at"
+        ],
+        "title": "GroupNameChange",
+        "example": {
+          "change_id": "6b7c8d9e-0f1a-4b2c-8d3e-4f5a6b7c8d9e",
+          "conversation_id": "3a4b5c6d-7e8f-9a0b-1c2d-3e4f5a6b7c8d",
+          "action": "set",
+          "group_name": "Launch crew",
+          "state": "done",
+          "outcome": "applied",
+          "code": null,
+          "message": null,
+          "created_at": "2026-12-14T18:00:00.000000Z",
+          "finished_at": "2026-12-14T18:00:04.212000Z"
+        }
       },
       "Line": {
         "properties": {

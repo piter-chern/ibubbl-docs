@@ -856,6 +856,36 @@ Fired once when iBubbl merges a group conversation into another: a group that we
 Messages that were in the merged conversation keep their `message_id` and now report the new `conversation_id`. Update your records from `folded_conversation_id` to `conversation_id`.
 </Accordion>
 
+<Accordion title="conversation.renamed" icon="pen-to-square">
+Fired when a group's name changes in iBubbl: a rename you made with [Rename a group](/api-reference/conversations/rename), in the dashboard or when you created the group, once Messages took it, or a rename a member made on their phone, once iBubbl saw it in Messages (within about a minute). It fires once per change. See [Group names](/concepts/group-conversations#group-names).
+
+```json
+{
+  "id": "evt_4d5e6f7a-8b9c-4d0e-9f1a-2b3c4d5e6f7a",
+  "type": "conversation.renamed",
+  "created_at": "2026-12-14T18:00:04.530000Z",
+  "data": {
+    "conversation_id": "3a4b5c6d-7e8f-9a0b-1c2d-3e4f5a6b7c8d",
+    "chat_guid": "any;+;00000000000000000000000000000000",
+    "line_id": "9f8e7d6c-5b4a-4392-8170-6f5e4d3c2b1a",
+    "line_number": "+14155550100",
+    "group_name": "Launch crew",
+    "previous_group_name": "Q3 Deals",
+    "source": "api",
+    "change_id": "6b7c8d9e-0f1a-4b2c-8d3e-4f5a6b7c8d9e",
+    "renamed_at": "2026-12-14T18:00:04.512000Z"
+  }
+}
+```
+
+- `group_name`: the new name, or `null` when the name was removed (Messages then shows the members' names). `previous_group_name`: the name before, or `null`.
+- `source`: `api` ([Rename a group](/api-reference/conversations/rename)), `dashboard` (someone renamed it in the iBubbl dashboard), `create` (the name given when the group was created reached Messages), or `messages` (iBubbl saw a new name in Messages: a member renamed the group on their phone or another device; who did isn't known).
+- `change_id`: the rename, for `api`, `dashboard` and `create` (see [Retrieve a rename](/api-reference/conversations/get-name-change)). `null` for `messages`.
+- `line_number` is the line's number while it's still yours, and `null` once it belongs to another account.
+
+It fires only when the name really changed. A rename that ends `refused`, `failed` or `unknown` sends nothing, and neither does one that asked for the name the group already had: follow the rename to learn how it ended. Renames are rolling out line by line.
+</Accordion>
+
 <Accordion title="imessage_lookup.completed" icon="magnifying-glass">
 Fired when an [iMessage lookup](/guides/check-imessage-availability) that answered `202` (pending) has its answer. It fires once per lookup, including when the result is `unknown`. A lookup answered at once (`200`) fires nothing. `data` is the lookup, as [Retrieve a lookup](/api-reference/imessage-lookups/retrieve) returns it.
 

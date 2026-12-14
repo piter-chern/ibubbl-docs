@@ -1,0 +1,216 @@
+---
+title: 'Rename a group'
+openapi: 'PATCH /v1/conversations/{conversation_id}'
+---
+
+### Rename a group
+
+**Method:** `PATCH` | **Endpoint:** `/v1/conversations/{conversation_id}`
+
+**Description:** Give a group conversation a new name, or remove its name. The name is changed in Messages, so every member sees it: on iMessage and RCS, and on SMS for members using iPhones. See [Group names](/concepts/group-conversations#group-names).
+
+**Authentication:** API key in the `Authorization` header: `Authorization: Bearer ib_pk_<64 hex>`. Create keys in the dashboard under **Settings → API access**.
+
+**Rate limit:** 300 conversation actions per 60 seconds per account, shared with tapbacks, read, typing, edits, unsends, cancels and scheduled-message changes. Over that, `429 rate_limited` with a `Retry-After` header; see [Rate limits](/concepts/limits#rate-limits).
+
+#### Request Body
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `group_name` | string or `null` | Yes | The group's new name, or `null` (or `""`) to remove its name, so Messages shows the members' names. Outer spaces are trimmed. |
+
+`group_name` is required: a body without it (such as `{}`) is refused with `422 validation_error`, never read as removing the name. No other field is accepted.
+
+A name needs something visible, at most 128 UTF-16 units (an emoji counts as 2), and no line breaks, and it can't be only phone numbers or emails. Anything else answers `422 invalid_group_name`. A name given when you [create a group](/api-reference/messages/send) can be at most 80 characters.
+
+#### How it behaves
+
+- **Renaming is asynchronous.** The group's line renames it in Messages, usually within 10 seconds. The answer is `202` with the rename (`state: "queued"`), a `Location` header to follow it, and `Retry-After: 2`.
+- **The conversation's `group_name` changes once the rename is `applied`**, and a [`conversation.renamed`](/webhooks/events#conversation-renamed) webhook goes out then. A rename that ends `refused`, `failed` or `unknown` sends no webhook: [follow the rename](/api-reference/conversations/get-name-change) to learn how it ended.
+- **Asking for the name the group already has still goes to Messages**, because iBubbl's copy can lag a rename made on a phone. It ends `applied` with `code: "same"`, and sends no webhook.
+- **One change at a time per group.** While a rename, or a member change made in the dashboard, is in progress, another is refused with `409`. `409 rename_in_flight` carries `detail.change_id`, the rename in progress, so you can follow it instead.
+- **Renaming is rolling out line by line.** A group on a line that can't be renamed from iBubbl yet answers `422 rename_unavailable`; [Retrieve a conversation](/api-reference/conversations/retrieve)'s `group_rename_available` tells you in advance.
+- **Members can rename the group too**, from their phones. Messages has the last word, and iBubbl's `group_name` follows it.
+
+| `outcome` | Meaning |
+|---|---|
+| `applied` | Messages has the name (or already had it: `code: "same"`). `group_name` now shows it. |
+| `refused` | The line's Mac refused it, for example Messages couldn't find the group. Nothing changed; `message` says why. |
+| `failed` | It didn't happen, for example the line's Mac didn't pick it up within 2 minutes. Nothing changed. |
+| `unknown` | It may or may not have reached Messages. Don't retry at once: wait about a minute and [retrieve the conversation](/api-reference/conversations/retrieve), whose `group_name` follows Messages. |
+
+<RequestExample>
+
+```bash cURL
+# Rename, then follow the rename until it's done (Retry-After seconds apart, 3 minutes at most).
+LOCATION=$(curl -s -D - -o /dev/null -X PATCH \
+  https://api.ibubbl.com/v1/conversations/3a4b5c6d-7e8f-9a0b-1c2d-3e4f5a6b7c8d \
+  -H "Authorization: Bearer $IBUBBL_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"group_name": "Launch crew"}' | awk -F': ' 'tolower($1)=="location" {print $2}' | tr -d '\r')
+
+for i in $(seq 1 60); do
+  BODY=$(curl -s "https://api.ibubbl.com$LOCATION" -H "Authorization: Bearer $IBUBBL_API_KEY")
+  echo "$BODY" | grep -q '"state":"done"' && break
+  sleep 3
+done
+echo "$BODY"
+```
+
+```typescript TypeScript
+const API = "https://api.ibubbl.com";
+const headers = { Authorization: `Bearer ${process.env.IBUBBL_API_KEY}` };
+const conversationId = "3a4b5c6d-7e8f-9a0b-1c2d-3e4f5a6b7c8d";
+
+const res = await fetch(`${API}/v1/conversations/${conversationId}`, {
+  method: "PATCH",
+  headers: { ...headers, "Content-Type": "application/json" },
+  body: JSON.stringify({ group_name: "Launch crew" }), // null removes the name
+  signal: AbortSignal.timeout(10_000),
+});
+let change = await res.json();
+if (res.status === 409 && change.detail?.change_id) {
+  // Another rename is in progress: follow that one instead.
+  change = { change_id: change.detail.change_id, state: "queued" };
+} else if (!res.ok) {
+  throw new Error(`${res.status} ${change.detail?.error}`);
+}
+
+// Follow it until it's done: wait Retry-After (backing off to 10 s), give up after 3 minutes.
+const url = `${API}/v1/conversations/${conversationId}/name-changes/${change.change_id}`;
+const deadline = Date.now() + 180_000;
+let wait = 2;
+while (change.state !== "done" && Date.now() < deadline) {
+  await new Promise((r) => setTimeout(r, wait * 1000));
+  const poll = await fetch(url, { headers, signal: AbortSignal.timeout(10_000) });
+  change = await poll.json();
+  wait = Math.min(Number(poll.headers.get("Retry-After") ?? wait) * 1.5, 10);
+}
+console.log(change.outcome, change.code, change.message);
+```
+
+```python Python
+import os
+import time
+
+import requests
+
+API = "https://api.ibubbl.com"
+HEADERS = {"Authorization": f"Bearer {os.environ['IBUBBL_API_KEY']}"}
+
+conversation_id = "3a4b5c6d-7e8f-9a0b-1c2d-3e4f5a6b7c8d"
+
+res = requests.patch(
+    f"{API}/v1/conversations/{conversation_id}",
+    headers=HEADERS,
+    json={"group_name": "Launch crew"},  # None removes the name
+    timeout=10,
+)
+change = res.json()
+if res.status_code == 409 and change["detail"].get("change_id"):
+    # Another rename is in progress: follow that one instead.
+    change = {"change_id": change["detail"]["change_id"], "state": "queued"}
+elif not res.ok:
+    raise RuntimeError(f"{res.status_code} {change['detail']['error']}")
+
+# Follow it until it's done: wait Retry-After (backing off to 10 s), give up after 3 minutes.
+url = f"{API}/v1/conversations/{conversation_id}/name-changes/{change['change_id']}"
+deadline, wait = time.monotonic() + 180, 2.0
+while change["state"] != "done" and time.monotonic() < deadline:
+    time.sleep(wait)
+    poll = requests.get(url, headers=HEADERS, timeout=10)
+    change = poll.json()
+    wait = min(float(poll.headers.get("Retry-After", wait)) * 1.5, 10)
+print(change.get("outcome"), change.get("code"), change.get("message"))
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 202 Accepted
+{
+  "change_id": "6b7c8d9e-0f1a-4b2c-8d3e-4f5a6b7c8d9e",
+  "conversation_id": "3a4b5c6d-7e8f-9a0b-1c2d-3e4f5a6b7c8d",
+  "action": "set",
+  "group_name": "Launch crew",
+  "state": "queued",
+  "outcome": null,
+  "code": null,
+  "message": null,
+  "created_at": "2026-12-14T18:00:00.000000Z",
+  "finished_at": null
+}
+```
+
+```json 409 Conflict
+{
+  "detail": {
+    "error": "rename_in_flight",
+    "message": "This group is already being renamed. Try again in a moment.",
+    "change_id": "6b7c8d9e-0f1a-4b2c-8d3e-4f5a6b7c8d9e"
+  }
+}
+```
+
+</ResponseExample>
+
+#### Responses
+**202 Accepted**
+
+The rename, as [Retrieve a rename](/api-reference/conversations/get-name-change) returns it, with `state: "queued"`. Headers: `Location` (where to follow it) and `Retry-After: 2`.
+
+| Field | Description |
+|-------|-------------|
+| `change_id` | The rename's ID. |
+| `conversation_id` | The group conversation. |
+| `action` | `set` (a new name) or `clear` (no name). |
+| `group_name` | The name asked for, trimmed. `null` for `clear`. |
+| `state` | `queued`, `claimed` (the line is renaming the group) or `done`. |
+| `outcome` | `null` until `done`; then `applied`, `refused`, `failed` or `unknown` (table above). |
+| `code` | Why, for any outcome but a plain `applied`: for example `same`, `mac_unavailable` or `unconfirmed`. |
+| `message` | A sentence you can show a user, for any outcome but `applied`. |
+| `created_at` / `finished_at` | When it was asked for, and when it finished (UTC). |
+
+**404 Not Found**
+```json
+{
+  "detail": {
+    "error": "not_found",
+    "message": "Conversation not found"
+  }
+}
+```
+Also returned for a malformed ID and a conversation that belongs to another account, before any other check. A group that was [merged into its iMessage group](/concepts/group-conversations#groups-that-turned-into-imessage-groups) carries `detail.folded_into`.
+
+**409 Conflict**: nothing was changed.
+
+| `error` | Meaning |
+|---|---|
+| `rename_in_flight` | Another rename of this group is in progress. `detail.change_id` is that rename: follow it. |
+| `participant_change_in_flight` | A member change made in the dashboard is in progress. Try again in a moment. |
+| `group_leave_in_flight` | Your line is leaving this group. Afterwards it answers `group_line_left`. |
+| `group_not_ready` | The group is still being created. Try again once its first message has gone out. |
+
+**422 Unprocessable Entity**: nothing was changed.
+
+| `error` | Meaning |
+|---|---|
+| `validation_error` | The body isn't exactly `{"group_name": ...}`. |
+| `invalid_group_name` | The name breaks the rules above. |
+| `not_a_group` | A one-to-one conversation has no name to change. |
+| `rename_unavailable` | Renaming isn't available on this group's line yet. |
+| `group_line_left` | Your line is no longer in this group. |
+| `group_create_blocked` | The group needs attention in the dashboard first. |
+| `no_eligible_line` | The group's line is no longer active on your account. |
+
+**429 Too Many Requests**
+```json
+{
+  "detail": {
+    "error": "rate_limited",
+    "message": "Too many conversation actions; wait 12s (limit 300 a minute per account)."
+  }
+}
+```
+Wait the `Retry-After` header's seconds, then send the same request again.

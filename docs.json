@@ -145,6 +145,9 @@
           {
             "group": "Conversations",
             "pages": [
+              "api-reference/conversations/retrieve",
+              "api-reference/conversations/rename",
+              "api-reference/conversations/get-name-change",
               "api-reference/conversations/mark-read",
               "api-reference/conversations/start-typing",
               "api-reference/conversations/stop-typing"

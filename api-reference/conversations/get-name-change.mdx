@@ -1,0 +1,118 @@
+---
+title: 'Retrieve a rename'
+openapi: 'GET /v1/conversations/{conversation_id}/name-changes/{change_id}'
+---
+
+### Retrieve a rename
+
+**Method:** `GET` | **Endpoint:** `/v1/conversations/{conversation_id}/name-changes/{change_id}`
+
+**Description:** Follow a [group rename](/api-reference/conversations/rename) until it's `done`, then read its `outcome`. This is the URL in the rename's `Location` header. A rename is done within 3 minutes at most, usually within 10 seconds.
+
+**Authentication:** API key in the `Authorization` header: `Authorization: Bearer ib_pk_<64 hex>`. Create keys in the dashboard under **Settings → API access**.
+
+**Rate limit:** None of its own. While the rename isn't done, the answer carries `Retry-After`: wait that many seconds before asking again.
+
+#### Request Body
+None. `conversation_id` is the group conversation; `change_id` is the rename's ID from [Rename a group](/api-reference/conversations/rename) (or from `detail.change_id` on its `409 rename_in_flight`, or `group_rename` on [Retrieve a conversation](/api-reference/conversations/retrieve)).
+
+#### How it behaves
+
+- **`state`** goes `queued` → `claimed` (the group's line is renaming it in Messages) → `done`.
+- **`outcome`** is `null` until `done`, then:
+  - `applied`: Messages has the name. With `code: "same"`, it already had it.
+  - `refused` or `failed`: nothing changed. `message` says why, in a sentence you can show a user.
+  - `unknown`: the rename may or may not have reached Messages. Wait about a minute and [retrieve the conversation](/api-reference/conversations/retrieve): its `group_name` follows Messages.
+- **Only an `applied` rename that changed the name sends [`conversation.renamed`](/webhooks/events#conversation-renamed).** To learn about a `refused`, `failed` or `unknown` one, follow it here.
+
+<RequestExample>
+
+```bash cURL
+curl -i https://api.ibubbl.com/v1/conversations/3a4b5c6d-7e8f-9a0b-1c2d-3e4f5a6b7c8d/name-changes/6b7c8d9e-0f1a-4b2c-8d3e-4f5a6b7c8d9e \
+  -H "Authorization: Bearer $IBUBBL_API_KEY"
+```
+
+```typescript TypeScript
+const url =
+  "https://api.ibubbl.com/v1/conversations/3a4b5c6d-7e8f-9a0b-1c2d-3e4f5a6b7c8d" +
+  "/name-changes/6b7c8d9e-0f1a-4b2c-8d3e-4f5a6b7c8d9e";
+
+const res = await fetch(url, {
+  headers: { Authorization: `Bearer ${process.env.IBUBBL_API_KEY}` },
+  signal: AbortSignal.timeout(10_000),
+});
+const change = await res.json();
+if (!res.ok) throw new Error(`${res.status} ${change.detail?.error}`);
+console.log(change.state, change.outcome, res.headers.get("Retry-After"));
+```
+
+```python Python
+import os
+
+import requests
+
+url = (
+    "https://api.ibubbl.com/v1/conversations/3a4b5c6d-7e8f-9a0b-1c2d-3e4f5a6b7c8d"
+    "/name-changes/6b7c8d9e-0f1a-4b2c-8d3e-4f5a6b7c8d9e"
+)
+res = requests.get(url, headers={"Authorization": f"Bearer {os.environ['IBUBBL_API_KEY']}"}, timeout=10)
+change = res.json()
+if not res.ok:
+    raise RuntimeError(f"{res.status_code} {change['detail']['error']}")
+print(change["state"], change["outcome"], res.headers.get("Retry-After"))
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200 OK
+{
+  "change_id": "6b7c8d9e-0f1a-4b2c-8d3e-4f5a6b7c8d9e",
+  "conversation_id": "3a4b5c6d-7e8f-9a0b-1c2d-3e4f5a6b7c8d",
+  "action": "set",
+  "group_name": "Launch crew",
+  "state": "done",
+  "outcome": "applied",
+  "code": null,
+  "message": null,
+  "created_at": "2026-12-14T18:00:00.000000Z",
+  "finished_at": "2026-12-14T18:00:04.212000Z"
+}
+```
+
+```json 404 Not Found
+{
+  "detail": {
+    "error": "not_found",
+    "message": "Rename not found"
+  }
+}
+```
+
+</ResponseExample>
+
+#### Responses
+**200 OK**
+
+The rename; the fields are described on [Rename a group](/api-reference/conversations/rename#responses). While `state` isn't `done`, the `Retry-After` header says how many seconds to wait.
+
+```json
+{
+  "change_id": "6b7c8d9e-0f1a-4b2c-8d3e-4f5a6b7c8d9e",
+  "conversation_id": "3a4b5c6d-7e8f-9a0b-1c2d-3e4f5a6b7c8d",
+  "action": "set",
+  "group_name": "Launch crew",
+  "state": "done",
+  "outcome": "failed",
+  "code": "mac_unavailable",
+  "message": "The line's Mac didn't pick this up. Nothing changed.",
+  "created_at": "2026-12-14T18:00:00.000000Z",
+  "finished_at": "2026-12-14T18:02:01.000000Z"
+}
+```
+
+**404 Not Found**
+
+- `"message": "Conversation not found"`: no such conversation on your account (also a malformed ID). For a group that was [merged into its iMessage group](/concepts/group-conversations#groups-that-turned-into-imessage-groups), `detail.folded_into` is the conversation it was merged into; its renames moved with it.
+- `"message": "Rename not found"`: no such rename of this conversation (also a malformed `change_id`).

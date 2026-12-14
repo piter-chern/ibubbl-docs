@@ -129,12 +129,95 @@ iBubbl then merges the two conversations into one, the iMessage group's:
 - Messages from before the change came by the old text chat: a tapback, an edit, an unsend or a reply aimed at one answers `422 group_flipped`.
 - [`conversation.folded`](/webhooks/events#conversation-folded) tells you about the merge once, with both IDs.
 
+## Group names
+
+Messages is the source of truth for a group's name. iBubbl keeps each group's `group_name` in step with it:
+
+- **Read it** with [Retrieve a conversation](/api-reference/conversations/retrieve). `null` means the group has no name, and Messages shows the members' names.
+- **A member can rename the group on their phone.** iBubbl sees it in Messages within about a minute, updates `group_name`, and sends [`conversation.renamed`](/webhooks/events#conversation-renamed) with `source: "messages"`.
+- **Rename it, or remove its name**, with [Rename a group](/api-reference/conversations/rename). The name is changed in Messages, so every member sees it (on SMS, only members using iPhones). Renaming is asynchronous: the answer is `202` with a `Location` to follow, and the rename usually finishes within 10 seconds.
+- **A name given when you create a group** (`group_name` with `participant_phones` on [Send a message](/api-reference/messages/send)) is set in Messages once the group exists.
+
+Renaming is rolling out line by line. On a line that can't be renamed from iBubbl yet, [Retrieve a conversation](/api-reference/conversations/retrieve) shows `group_rename_available: false` and [Rename a group](/api-reference/conversations/rename) answers `422 rename_unavailable`.
+
+**Follow a rename until it's done.** Only an `applied` rename that changed the name sends `conversation.renamed`; a `refused`, `failed` or `unknown` one sends nothing, so poll [Retrieve a rename](/api-reference/conversations/get-name-change), waiting `Retry-After` between calls:
+
+<CodeGroup>
+
+```bash cURL
+LOCATION=$(curl -s -D - -o /dev/null -X PATCH "https://api.ibubbl.com/v1/conversations/$CONVERSATION_ID" \
+  -H "Authorization: Bearer $IBUBBL_API_KEY" -H "Content-Type: application/json" \
+  -d '{"group_name": "Launch crew"}' | awk -F': ' 'tolower($1)=="location" {print $2}' | tr -d '\r')
+for i in $(seq 1 60); do
+  BODY=$(curl -s "https://api.ibubbl.com$LOCATION" -H "Authorization: Bearer $IBUBBL_API_KEY")
+  echo "$BODY" | grep -q '"state":"done"' && break
+  sleep 3
+done
+echo "$BODY"
+```
+
+```typescript TypeScript
+async function renameGroup(conversationId: string, name: string | null) {
+  const headers = { Authorization: `Bearer ${process.env.IBUBBL_API_KEY}` };
+  const res = await fetch(`https://api.ibubbl.com/v1/conversations/${conversationId}`, {
+    method: "PATCH",
+    headers: { ...headers, "Content-Type": "application/json" },
+    body: JSON.stringify({ group_name: name }),
+  });
+  if (res.status !== 202) throw new Error(`${res.status} ${(await res.json()).detail?.error}`);
+  const location = `https://api.ibubbl.com${res.headers.get("Location")}`;
+  const deadline = Date.now() + 180_000;
+  let wait = 2;
+  while (Date.now() < deadline) {
+    await new Promise((r) => setTimeout(r, wait * 1000));
+    const poll = await fetch(location, { headers });
+    const change = await poll.json();
+    if (change.state === "done") return change; // outcome: applied | refused | failed | unknown
+    wait = Math.min(Number(poll.headers.get("Retry-After") ?? wait) * 1.5, 10);
+  }
+  throw new Error("rename still in progress after 3 minutes");
+}
+```
+
+```python Python
+import os
+import time
+
+import requests
+
+API = "https://api.ibubbl.com"
+HEADERS = {"Authorization": f"Bearer {os.environ['IBUBBL_API_KEY']}"}
+
+
+def rename_group(conversation_id, name):
+    res = requests.patch(f"{API}/v1/conversations/{conversation_id}", headers=HEADERS,
+                         json={"group_name": name}, timeout=10)
+    if res.status_code != 202:
+        raise RuntimeError(f"{res.status_code} {res.json()['detail']['error']}")
+    location = API + res.headers["Location"]
+    deadline, wait = time.monotonic() + 180, 2.0
+    while time.monotonic() < deadline:
+        time.sleep(wait)
+        poll = requests.get(location, headers=HEADERS, timeout=10)
+        change = poll.json()
+        if change["state"] == "done":
+            return change  # outcome: applied | refused | failed | unknown
+        wait = min(float(poll.headers.get("Retry-After", wait)) * 1.5, 10)
+    raise RuntimeError("rename still in progress after 3 minutes")
+```
+
+</CodeGroup>
+
+**On `outcome: "unknown"`**, the rename may or may not have reached Messages. Don't retry at once: wait about a minute, then [retrieve the conversation](/api-reference/conversations/retrieve). Its `group_name` follows Messages, so it shows what the members see.
+
+**Name limits.** A rename takes up to 128 UTF-16 units (an emoji counts as 2); a name given when you create a group, up to 80 characters. Both need something visible, no line breaks, and can't be only phone numbers or emails.
+
 ## Limitations
 
 These apply in v1:
 
 - **No participant management.** The API can't add or remove participants, and removals made elsewhere aren't seen (see [Participants](#participants)). Adding a participant from the dashboard changes the group's `chat_guid`.
-- **No renaming.** `group_name` can only be set when the group is created, and later renames aren't picked up.
+- **One change at a time per group.** A rename and a member change made in the dashboard can't run at once: the second is refused with `409` until the first finishes.
 - **Editing and unsending work in groups.** [Edit](/api-reference/messages/edit) and [Unsend](/api-reference/messages/unsend) work on group messages you sent, and only members using iMessage see an edit. When a member edits or unsends a message they sent, you receive `message.edited` or `message.unsent` with `direction: "inbound"`.
 - **No attachments.** `attachments` on `POST /v1/messages` works one-to-one only; group sends are text only.
 - **At least 2 participants.** Single-participant "groups" aren't a thing in iMessage; use the `to` or `contact_id` shape for 1:1 sends.
