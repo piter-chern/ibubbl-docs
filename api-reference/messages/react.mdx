@@ -121,7 +121,7 @@ The tapback is accepted and on its way.
 | `conversation_id` | That message's conversation. |
 | `type` / `emoji` | The tapback, as its name and as an emoji. |
 | `direction` | Always `outbound`: a tapback you sent. |
-| `status` | `pending` (accepted, not on the phone yet), `sent` (on the phone; `message.reaction.added` has fired), `failed` (never sent; see `failed_reason`) or `removed` (you removed it, or a newer tapback replaced it). |
+| `status` | `pending` (accepted, not on the phone yet), `sent` (on the phone; `message.reaction.added` has fired), `failed` (not sent; see `failed_reason`. One that failed with `messages_error` and that Messages sends later comes back as a new tapback, with its own `id`) or `removed` (you removed it, or a newer tapback replaced it). |
 | `failed_reason` | Why a `failed` tapback wasn't sent: `sms_target`, `target_not_found`, `rejected`, `messages_error`, `expired`, `retract_rejected`, `target_unsent` or `line_inactive` (its line was paused or retired before it went out). Tapbacks sent from the dashboard can also fail with a few more codes, listed on [`message.reaction.failed`](/webhooks/events#message-reaction-failed). Otherwise `null`. |
 | `created_at` / `removed_at` | When you sent it, and when it was removed or replaced (UTC; `removed_at` is `null` while it's active). |
 

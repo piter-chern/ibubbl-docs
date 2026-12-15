@@ -574,7 +574,7 @@ Fired when an Undo Send of a message you sent, with [Unsend a message](/api-refe
 </Accordion>
 
 <Accordion title="message.reaction.added" icon="heart">
-Fired when a tapback reaction is added to a message. Most commonly this is a contact reacting to one of your messages (`direction: "inbound"`). A tapback you send, from the dashboard or with [Add a tapback](/api-reference/messages/react), fires as `direction: "outbound"` once it has reached the contact's phone; if it can't be sent, [`message.reaction.failed`](#message-reaction-failed) fires instead.
+Fired when a tapback reaction is added to a message. Most commonly this is a contact reacting to one of your messages (`direction: "inbound"`). A tapback you send, from the dashboard or with [Add a tapback](/api-reference/messages/react), fires as `direction: "outbound"` once it has reached the contact's phone; if it can't be sent, [`message.reaction.failed`](#message-reaction-failed) fires instead. A tapback that failed with `messages_error` and that Messages then sends after all fires `message.reaction.added` again, with a new `reaction_id` (see [`message.reaction.failed`](#message-reaction-failed)).
 
 ```json
 {
@@ -648,14 +648,14 @@ Fired when a tapback you sent, from the dashboard or with [Add a tapback](/api-r
 
 A tapback on one file also carries `attachment_id` and `target_part` (see [Tapbacks on one file](#tapbacks-on-one-file)).
 
-`action` is `add` when the tapback never reached the contact (no `message.reaction.added` fired for it), or `remove` when taking it back failed and it may still show on their phone.
+`action` is `add` when the tapback didn't reach the contact, or `remove` when taking it back failed and it may still show on their phone. An `add` usually comes with no `message.reaction.added` before it; with `messages_error` it can follow one (see below).
 
 `failed_reason` values (treat them as opaque codes; new ones may be added):
 
 - `sms_target` — the message or the conversation is on SMS, where tapbacks can't be sent
 - `target_not_found` — your line couldn't find the message on its side
 - `rejected` — your line refused the tapback
-- `messages_error` — Messages on your line reported an error
+- `messages_error` — Messages on your line reported an error. This can come after `message.reaction.added`: Messages took the tapback, then failed it (for example while your line's texting connection was down). If Messages then sends it after all, usually within a minute or two of the connection coming back and for up to 24 hours after the failure, the tapback comes back as a **new** reaction: `message.reaction.added` fires with a new `reaction_id`, and the failed one stays failed. Rolling out line by line, for tapbacks sent by SMS or RCS.
 - `expired` — it couldn't be sent within 10 minutes, so it was dropped rather than sent late
 - `target_unsent` — the contact unsent the message before the tapback went out
 - `line_inactive` — the line it would go out on was paused or retired before it went out
@@ -671,7 +671,7 @@ A tapback from the dashboard that goes out as a text message, in a one-to-one co
 - `unresponsive_contact` — the contact hasn't replied to your recent messages (one-to-one only)
 - `international_sms_not_enabled`, `international_sms_country_unsupported`, `international_sms_line_unsupported` — the international SMS rules refuse it (one-to-one only)
 
-[Retrieve](/api-reference/messages/retrieve) shows nothing for a failed tapback; this event is how you learn of it. A failed tapback can be sent again with [Add a tapback](/api-reference/messages/react), which starts a new reaction.
+[Retrieve](/api-reference/messages/retrieve) shows nothing for a failed tapback; this event is how you learn of it. A failed tapback can be sent again with [Add a tapback](/api-reference/messages/react), which starts a new reaction. After `messages_error`, wait a few minutes first: it may still go out on its own.
 </Accordion>
 
 <Accordion title="contact.opted_out" icon="ban">
