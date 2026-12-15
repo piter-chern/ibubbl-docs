@@ -6998,7 +6998,7 @@
               "removed"
             ],
             "title": "Status",
-            "description": "`pending`: accepted, not yet on the contact's phone. `sent`: delivered to Messages (`message.reaction.added` fires then). `failed`: never sent, see `failed_reason` (`message.reaction.failed` fires). `removed`: you removed it, or a newer tapback of yours on the same message replaced it."
+            "description": "`pending`: accepted, not yet on the contact's phone. `sent`: delivered to Messages (`message.reaction.added` fires then). `failed`: not sent, see `failed_reason` (`message.reaction.failed` fires; with `messages_error` that can come after `message.reaction.added`). `removed`: you removed it, or a newer tapback of yours on the same message replaced it."
           },
           "failed_reason": {
             "anyOf": [
@@ -7010,7 +7010,7 @@
               }
             ],
             "title": "Failed Reason",
-            "description": "Why a `failed` tapback wasn't sent: `sms_target` (the message went by SMS), `target_not_found` (your line couldn't find the message), `rejected` (your line refused to send it), `messages_error` (Messages reported an error sending it), `expired` (it couldn't go out in time), `retract_rejected` (removing it was refused, so it may still show on the contact's phone), `target_unsent` (the message was unsent) or `line_inactive` (its line was suspended or archived before it went out). Null otherwise."
+            "description": "Why a `failed` tapback wasn't sent: `sms_target` (the message went by SMS), `target_not_found` (your line couldn't find the message), `rejected` (your line refused to send it), `messages_error` (Messages reported an error sending it; if Messages sends it after all, it comes back as a new tapback with its own `id` and `message.reaction.added`), `expired` (it couldn't go out in time), `retract_rejected` (removing it was refused, so it may still show on the contact's phone), `target_unsent` (the message was unsent) or `line_inactive` (its line was suspended or archived before it went out). Null otherwise."
           },
           "created_at": {
             "anyOf": [
