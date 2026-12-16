@@ -282,7 +282,7 @@ Your contact sees each file's name, most visibly on a PDF. iBubbl keeps the name
 - **Uploads:** the file name in the upload's `multipart` part.
 - **URLs:** the server's `Content-Disposition` file name, or else the last part of the URL's path.
 
-The name is cleaned before it is used: any folders, control characters and `/\:*?"<>|` are removed, it is cut to 100 characters before the extension, and the extension is always the file type's own. So `Invoice 1042.PDF` arrives as `Invoice 1042.pdf`, and a PNG at `…/photo.jpg` as `photo.png`. Two files with the same name in one message become `Invoice.pdf` and `Invoice (2).pdf`. With no usable name, iBubbl generates one.
+The name is cleaned before it is used: any folders, control characters and `/\:*?"<>|` are removed, it is cut to 100 characters before the extension, and the extension is always the file type's own. So `Invoice 1042.PDF` arrives as `Invoice 1042.pdf`, and a PNG at `…/photo.jpg` as `photo.png`. Two files in one message never share a name, even one that differs only in its extension: the first keeps its name and each later one is numbered, so two `Invoice.pdf` become `Invoice.pdf` and `Invoice (2).pdf`, and `IMG.heic` with `IMG.jpg` become `IMG.heic` and `IMG (2).jpg`. The extension never changes. With no usable name, iBubbl generates one.
 
 The `filename` field on each of a message's `attachments` shows the name that was sent. It is `null` for files your contacts send you, and for files sent before names were kept (see the [Changelog](/changelog)).
 
