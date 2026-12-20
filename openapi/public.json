@@ -66,7 +66,7 @@
             }
           },
           "422": {
-            "description": "Request rejected; see `detail.error`. `validation_error` (bad request shape; for a `to` that isn't in its standard E.164 form, `detail.suggested` holds the standard form), `contact_opted_out`, `contact_blocked`, `no_eligible_line` (no line on your account can send it: none is active, or the group's line no longer serves your account), `unresponsive_contact`, `cold_cap_exhausted`, `followup_cap_exhausted`, `daily_cap_exhausted`, `group_outbound_blocked_suppression`, `insufficient_participants`, `group_member_not_imessage` (a member of the new group is known not to be on iMessage, so the group would silently leave them out), `group_includes_own_line` (your line's own number is in `participant_phones`), `group_member_invalid_handle` (a `participant_phones` entry that isn't a full phone number or email address), `group_too_large` (more than 32 people, counting your line; more than 10 when the group would go by text message), `group_already_exists` (your line already has a group with exactly these people; `detail.conversation_id` and `detail.chat_guid` name it, and `chat_guid` is null until that group has started), `group_create_blocked` (the group's last start may have reached another group with the same people, so it can't send until that is checked), `group_line_left` (your line is no longer in this group: someone removed it, or it left; it can send there again once it is back in the group), `group_flipped` (the group turned into an iMessage group on its members' phones when its last member without iMessage was removed; start a new group with everyone instead. Once its conversation is merged into that iMessage group's, `detail.conversation_id` and `detail.chat_guid` name the group to send to), `group_sms_feature_unsupported` (an `effect` or a `reply_to_message_id` sent to a group that goes by text message), `reply_target_not_found`, `reply_target_unsent`, `reply_target_partly_unsent`, `first_message_needs_text`, `attachment_fetch_failed`, `attachment_too_large`, `unsupported_attachment`, `attachment_combination_not_supported`, `file_expired`, `sms_attachment_refused` (a calendar file, `.ics`, to a contact who can only take SMS), or `account_setup_incomplete` (your account has no active manager in the dashboard; add or reactivate one, then retry).",
+            "description": "Request rejected; see `detail.error`. `validation_error` (bad request shape; for a `to` that isn't in its standard E.164 form, `detail.suggested` holds the standard form), `contact_opted_out`, `contact_blocked`, `no_eligible_line` (no line on your account can send it: none is active, or the group's line no longer serves your account), `unresponsive_contact`, `cold_cap_exhausted`, `followup_cap_exhausted`, `daily_cap_exhausted`, `group_outbound_blocked_suppression`, `insufficient_participants`, `group_member_not_imessage` (a member of the new group is known not to be on iMessage, so the group would silently leave them out), `group_includes_own_line` (your line's own number is in `participant_phones`), `group_member_invalid_handle` (a `participant_phones` entry that isn't a full phone number or email address), `group_too_large` (more than 32 people, counting your line; more than 10 when the group would go by text message), `group_already_exists` (your line already has a group with exactly these people; `detail.conversation_id` and `detail.chat_guid` name it, and `chat_guid` is null until that group has started; `detail.members_differ` is true when your line's phone lists these people in that group but iBubbl doesn't yet: it catches up shortly), `group_members_conflict` (your line's phone still lists another group with exactly these people, so a new group with them can't start right now; `detail.conversation_id` names that group when iBubbl has it), `group_create_blocked` (the group's last start may have reached another group with the same people, so it can't send until that is checked), `group_line_left` (your line is no longer in this group: someone removed it, or it left; it can send there again once it is back in the group), `group_flipped` (the group turned into an iMessage group on its members' phones when its last member without iMessage was removed; start a new group with everyone instead. Once its conversation is merged into that iMessage group's, `detail.conversation_id` and `detail.chat_guid` name the group to send to), `group_sms_feature_unsupported` (an `effect` or a `reply_to_message_id` sent to a group that goes by text message), `reply_target_not_found`, `reply_target_unsent`, `reply_target_partly_unsent`, `first_message_needs_text`, `attachment_fetch_failed`, `attachment_too_large`, `unsupported_attachment`, `attachment_combination_not_supported`, `file_expired`, `sms_attachment_refused` (a calendar file, `.ics`, to a contact who can only take SMS), or `account_setup_incomplete` (your account has no active manager in the dashboard; add or reactivate one, then retry).",
             "content": {
               "application/json": {
                 "schema": {
@@ -1494,7 +1494,7 @@
             }
           },
           "422": {
-            "description": "`validation_error` (no field, a null `send_at` or `link_preview`, an unknown field, a `send_at` without a time zone, or text that breaks the `link_preview` rules), `send_at_too_soon`, `send_at_too_far`, `scheduled_empty` (removing the text of a message without files), `first_message_needs_text` (removing it from the first message to a contact) or `not_editable` (it has already fired, failed or been cancelled).",
+            "description": "`validation_error` (no field, a null `send_at` or `link_preview`, an unknown field, a `send_at` without a time zone, or text that breaks the `link_preview` rules), `send_at_too_soon`, `send_at_too_far`, `scheduled_empty` (removing the text of a message without files), `first_message_needs_text` (removing it from the first message to a contact while a new conversation can't be opened with files alone, for example when one of your lines is offline) or `not_editable` (it has already fired, failed or been cancelled).",
             "content": {
               "application/json": {
                 "schema": {
@@ -7874,7 +7874,7 @@
               }
             ],
             "title": "Body",
-            "description": "The message text. Plain text only; emoji + Unicode are supported. For a line break, include a newline (`\\n` in the JSON string); use `\\n`, not `\\r\\n`. A retry with the same `idempotency_key` must send the identical body, line breaks included, or it returns `409 idempotency_conflict`. Required unless `attachments` is set; with attachments it is sent as their caption, and it is required for the first message to a contact (`422 first_message_needs_text`).",
+            "description": "The message text. Plain text only; emoji + Unicode are supported. For a line break, include a newline (`\\n` in the JSON string); use `\\n`, not `\\r\\n`. A retry with the same `idempotency_key` must send the identical body, line breaks included, or it returns `409 idempotency_conflict`. Required unless `attachments` is set; with attachments it is sent as their caption. The first message to a contact can be files alone; it's refused with `422 first_message_needs_text` only when a new conversation can't be opened that way right now (for example, one of your lines is offline). If a new conversation still can't be opened when it goes out, it fails with `failed_reason` `new_chat_needs_text`.",
             "examples": [
               "Hey Sam \u2014 quick check-in about your order."
             ]
@@ -8093,7 +8093,7 @@
               }
             ],
             "title": "Body",
-            "description": "The message text. Required unless `attachments` is set; with attachments it is sent as their caption, and it is required for the first message to a contact (`422 first_message_needs_text`).",
+            "description": "The message text. Required unless `attachments` is set; with attachments it is sent as their caption. The first message to a contact can be files alone; it's refused with `422 first_message_needs_text` only when a new conversation can't be opened that way right now (for example, one of your lines is offline). If a new conversation still can't be opened when it fires, it fails with `failed_reason` `new_chat_needs_text`.",
             "examples": [
               "Hi Sam, a reminder about your appointment tomorrow at 10."
             ]
@@ -8224,7 +8224,7 @@
               }
             ],
             "title": "Body",
-            "description": "The new text. `null` or `\"\"` removes the text, which only a message with files can do (`422 scheduled_empty`), and not when it is the first message to the contact (`422 first_message_needs_text`). Files, `effect` and the reply can't be changed.",
+            "description": "The new text. `null` or `\"\"` removes the text, which only a message with files can do (`422 scheduled_empty`), and, on the first message to the contact, only while a new conversation can be opened with files alone (`422 first_message_needs_text` otherwise, for example while one of your lines is offline). Files, `effect` and the reply can't be changed.",
             "examples": [
               "Hi Sam, a reminder: your appointment moved to 11:30."
             ]
@@ -9335,7 +9335,7 @@
               }
             ],
             "title": "Filename",
-            "description": "The name the recipient sees: an upload's `filename`, or a URL file's name (its `Content-Disposition`, else the last part of its path). Null for received files, and for files sent before names were kept or without a usable name.",
+            "description": "The name the recipient sees: an upload's `filename`, or a URL file's name (its `Content-Disposition`, else the last part of its path). Two files in one message never share a name: a later file whose name repeats, or differs only in its extension, is numbered (`IMG.heic` and `IMG (2).jpg`). Null for received files, and for files sent before names were kept or without a usable name.",
             "examples": [
               "Invoice 1042.pdf"
             ]
@@ -9593,7 +9593,7 @@
               }
             ],
             "title": "Filename",
-            "description": "The name the recipient will see. Null for files without a usable name, and for messages scheduled in the dashboard.",
+            "description": "The name the recipient will see. Two files in one message never share a name: a later file whose name repeats, or differs only in its extension, is numbered (`IMG.heic` and `IMG (2).jpg`). Null for files without a usable name, and for messages scheduled in the dashboard.",
             "examples": [
               "Invoice 1042.pdf"
             ]
