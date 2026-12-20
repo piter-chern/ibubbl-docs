@@ -19,7 +19,7 @@ At least one of:
 | Field | Type | Description |
 | ----- | ---- | ----------- |
 | `send_at` | string (ISO 8601 with a time zone) | The new time, with the same rules as when scheduling: 1 minute to 90 days from now (`422 send_at_too_soon` / `send_at_too_far`). `null` is `422 validation_error`. |
-| `body` | string or null | The new text. `null` or `""` removes the text, which only a message with files can do (`422 scheduled_empty` otherwise), and not when it's the first message to the contact (`422 first_message_needs_text`). With `link_preview` on, the new text must still end in exactly one `http(s)` link (`422 validation_error`). |
+| `body` | string or null | The new text. `null` or `""` removes the text, which only a message with files can do (`422 scheduled_empty` otherwise), and, on the first message to the contact, only while a new conversation can be opened with files alone (`422 first_message_needs_text` otherwise). With `link_preview` on, the new text must still end in exactly one `http(s)` link (`422 validation_error`). |
 | `link_preview` | boolean | Turn the [preview card](/api-reference/scheduled-messages/create#link-preview-cards) on or off. With it on, the text the message will have (the new `body`, or the current one) must end in exactly one `http(s)` link, and the message can't have files, an `effect` or a reply (`422 validation_error`). `null` is `422 validation_error`. On a message scheduled in the dashboard, `false` doesn't remove the card its text gets anyway (see [`link_preview`](/api-reference/scheduled-messages/retrieve)). |
 
 A field you leave out stays as it is. Files, `effect` and the reply can't be changed: [cancel](/api-reference/scheduled-messages/cancel) it and schedule a new one. Any other field, or an empty body `{}`, is `422 validation_error`.
@@ -157,7 +157,7 @@ The scheduled message, updated.
 - `validation_error`: no field, a `null` `send_at` or `link_preview`, an unknown field, a time without a time zone, or a change that breaks the [preview card's rules](/api-reference/scheduled-messages/create#link-preview-cards).
 - `send_at_too_soon` / `send_at_too_far`: the new `send_at` is under 1 minute from now, or more than 90 days.
 - `scheduled_empty`: removing the text of a message without files.
-- `first_message_needs_text`: removing the text of the first message to a contact.
+- `first_message_needs_text`: removing the text of the first message to a contact while a new conversation can't be opened with files alone (for example, one of your lines is offline).
 - `not_editable`: it has already fired, failed or been cancelled.
 
 **429 Too Many Requests**

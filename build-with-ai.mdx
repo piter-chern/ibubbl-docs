@@ -109,8 +109,10 @@ ATTACHMENTS (POST /v1/messages; https://docs.ibubbl.com/guides/attachments)
   id (file_ + 32 lowercase hex), mixed freely; 1:1 only (to or contact_id;
   never with chat_guid or participant_phones). iBubbl downloads URLs during
   the request: set the client timeout to 60 s for sends with URLs.
-- body is optional with attachments (it is the caption), but the first
-  message to a contact must have a body, else 422 first_message_needs_text.
+- body is optional with attachments (it is the caption), also on the first
+  message to a contact; 422 first_message_needs_text only when a new
+  conversation can't be opened with files alone right now (add a body or
+  retry later).
 - Types and limits: JPEG/PNG/WebP/HEIC/HEIF and GIF 25 MiB each, MP4/MOV
   50 MiB, PDF 50 MiB, MP3/M4A/AAC audio 25 MiB alone; 86 MB in all. With other
   files, audio must be one MP3 of at most 2 MB, else 422

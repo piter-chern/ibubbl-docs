@@ -260,7 +260,7 @@ A message to a number outside the US and Canada can fail before anything is sent
 - `queue_expired` — the message was still `queued` 60–65 minutes after it was accepted, so it was dropped. This one arrives with `status: "expired"`, not `"failed"`, and `channel: null`. Its `idempotency_key` is released, so send it again if it still matters.
 - `no_eligible_line` — a queued message lost the line it was waiting for, so it can't go out
 - `contact_opted_out` — the contact opted out after the message was accepted and before it went out, so it was withdrawn. Never resend it.
-- `new_chat_needs_text` — the first message to this contact had no text (only files or a voice memo). A new conversation has to start with text: send a text first, then the files.
+- `new_chat_needs_text` — the first message to this contact had no text (only files or a voice memo), and the line couldn't open a new conversation for it. Send a text first, then the files.
 - `international_sms_not_enabled` — the number is outside the US and Canada and isn't on iMessage, and international SMS isn't turned on for your account. Nothing was sent. Resending fails the same way (`retryable: false`).
 - `international_sms_country_unsupported` — the recipient isn't on iMessage, and SMS to their country isn't supported (or the country can't be told from the number). Nothing was sent (`retryable: false`).
 - `international_sms_line_unsupported` — the recipient isn't on iMessage, and the message's line can't send international SMS. Nothing was sent (`retryable: false`); send from another line.

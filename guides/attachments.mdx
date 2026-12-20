@@ -315,7 +315,7 @@ Attachments work only for one-to-one sends (`to` or `contact_id`). With `chat_gu
 
 `body` is optional when you send `attachments`. If you include it, it's the caption.
 
-**The first message to a contact must include text.** Messages can't open a new conversation with files alone, so a send with `attachments` and no `body` to a contact you've never exchanged a message with is refused with `422 first_message_needs_text`. Add a `body`. Once the contact has a message from you (sent, or still waiting to go out) or has sent you one, files without text are fine.
+**The first message to a contact can be files alone.** A send with `attachments` and no `body` to a contact you've never exchanged a message with opens the new conversation with those files. iBubbl refuses it with `422 first_message_needs_text` only when a new conversation can't be opened that way right now, for example while one of your lines is offline: add a `body`, or try again later. Once the contact has a message from you (sent, or still waiting to go out) or has sent you one, files without text always go.
 
 ## What your contact sees
 
@@ -348,7 +348,7 @@ A refused request creates no message, so its `idempotency_key` stays unused. Eac
 | `attachment_too_large` | 422 | A file is over its kind's limit, or the files are over 86 MB in all. | Send a smaller file, or split the files across messages. |
 | `unsupported_attachment` | 422 | A file's type isn't in the table above. | Convert it to a supported type. |
 | `attachment_combination_not_supported` | 422 | The files can't go together, for example an M4A with a photo, or two audio files. | Send the audio in a message of its own. |
-| `first_message_needs_text` | 422 | Files without `body` to a contact you've never exchanged a message with. | Add a `body`. |
+| `first_message_needs_text` | 422 | Files without `body` to a contact you've never exchanged a message with, at a moment when a new conversation can't be opened with files alone (for example, one of your lines is offline). | Add a `body`, or try again later. |
 | `validation_error` | 422 | The request's shape: an empty `attachments` list, more than 10 items, something that is neither an `https` URL nor a file ID (`file_` and 32 lower-case hex characters), `attachments` with `chat_guid` or `participant_phones`, `attachments` with `effect` or `reply_to_message_id`, or neither `body` nor `attachments`. | Fix the request. |
 | `rate_limited` | 429 | Rare: iBubbl is downloading too many attachment sends at once. Comes with a `Retry-After` header (5 seconds). | Wait `Retry-After` seconds, then send the same request again with the same `idempotency_key`. |
 

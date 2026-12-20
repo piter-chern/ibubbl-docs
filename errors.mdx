@@ -346,7 +346,7 @@ if not res.ok:
 </ResponseField>
 
 <ResponseField name="first_message_needs_text" type="422">
-  `POST /v1/messages` and [scheduled messages](/api-reference/scheduled-messages/create): you sent `attachments` without a `body` (or [removed the text](/api-reference/scheduled-messages/update) of a scheduled one) to a contact you've never exchanged a message with. Messages can't open a new conversation with files alone. Add a `body`. See [Captions and the first message](/guides/attachments#captions-and-the-first-message).
+  `POST /v1/messages` and [scheduled messages](/api-reference/scheduled-messages/create): you sent `attachments` without a `body` (or [removed the text](/api-reference/scheduled-messages/update) of a scheduled one) to a contact you've never exchanged a message with, and a new conversation can't be opened with files alone right now (for example, one of your lines is offline). Add a `body`, or try again later. See [Captions and the first message](/guides/attachments#captions-and-the-first-message).
 </ResponseField>
 
 <ResponseField name="file_not_found" type="404">
@@ -551,7 +551,7 @@ if not res.ok:
 | `link_changed` | 422 | ❌ Keep the link as sent, at the end. |
 | `multi_part` | 422 | ❌ Use the dashboard. |
 | `target_unsent` / `target_partly_unsent` | 422 | ❌ The contact unsent the message. |
-| `first_message_needs_text` | 422 | ❌ Add a `body`. |
+| `first_message_needs_text` | 422 | ⚠️ Add a `body`, or try again later. |
 | `send_at_too_soon` / `send_at_too_far` | 422 | ❌ Pick a `send_at` 1 minute to 90 days ahead. |
 | `scheduled_limit_reached` | 422 | ⚠️ After some scheduled messages fire, or after you cancel some. |
 | `scheduled_group_unsupported` | 422 | ❌ Schedule one-to-one messages only. |
