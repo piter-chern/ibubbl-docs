@@ -123,8 +123,12 @@ ATTACHMENTS (POST /v1/messages; https://docs.ibubbl.com/guides/attachments)
   file_expired; 404 file_not_found for a file id that is not this account's
   or was deleted. The message names the file as attachments[i].
 - The items, in order, are part of the idempotency payload; a replay never
-  downloads or copies again. effect and reply_to_message_id are not allowed
-  with attachments (422 validation_error): send them as a separate message.
+  downloads or copies again. effect is not allowed with attachments (422
+  validation_error): send it as a separate message. reply_to_message_id is:
+  one iMessage quotes it and carries the files (with a voice memo and text,
+  the text quotes it). On SMS or RCS, or when the message opens a new
+  conversation, the files go without the quote and reply_to_message_id
+  becomes null.
 - Response: every message has attachments: [{kind, mime_type, size_bytes,
   filename}] ([] for text). filename is the name the recipient sees (null
   for received files). No file contents or URLs.

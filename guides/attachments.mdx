@@ -309,7 +309,7 @@ Every file in a message that passes these rules goes out together with its capti
 
 Attachments work only for one-to-one sends (`to` or `contact_id`). With `chat_guid` or `participant_phones` the request is refused with `422 validation_error`.
 
-**Effects and replies can't be combined with attachments.** A request with `attachments` and `effect` or `reply_to_message_id` is refused with `422 validation_error` ("Effects and replies cannot be combined with attachments"). Send the files and the reply or effect as two messages.
+<a id="replies-with-files"></a>**A reply can carry files; an effect can't.** A request with `attachments` and `reply_to_message_id` sends one iMessage that quotes the earlier message and carries the files. With a voice memo and text, the text quotes it and the memo follows. iMessage only: when the message goes out as SMS or RCS, or opens a new conversation with the contact, the files are sent without the quote and the message's `reply_to_message_id` becomes `null`. A request with `attachments` and `effect` is refused with `422 validation_error` ("Effects cannot be combined with attachments"): send the files and the effect as two messages.
 
 ## Captions and the first message
 
@@ -349,7 +349,7 @@ A refused request creates no message, so its `idempotency_key` stays unused. Eac
 | `unsupported_attachment` | 422 | A file's type isn't in the table above. | Convert it to a supported type. |
 | `attachment_combination_not_supported` | 422 | The files can't go together, for example an M4A with a photo, or two audio files. | Send the audio in a message of its own. |
 | `first_message_needs_text` | 422 | Files without `body` to a contact you've never exchanged a message with, at a moment when a new conversation can't be opened with files alone (for example, one of your lines is offline). | Add a `body`, or try again later. |
-| `validation_error` | 422 | The request's shape: an empty `attachments` list, more than 10 items, something that is neither an `https` URL nor a file ID (`file_` and 32 lower-case hex characters), `attachments` with `chat_guid` or `participant_phones`, `attachments` with `effect` or `reply_to_message_id`, or neither `body` nor `attachments`. | Fix the request. |
+| `validation_error` | 422 | The request's shape: an empty `attachments` list, more than 10 items, something that is neither an `https` URL nor a file ID (`file_` and 32 lower-case hex characters), `attachments` with `chat_guid` or `participant_phones`, `attachments` with `effect`, or neither `body` nor `attachments`. | Fix the request. |
 | `rate_limited` | 429 | Rare: iBubbl is downloading too many attachment sends at once. Comes with a `Retry-After` header (5 seconds). | Wait `Retry-After` seconds, then send the same request again with the same `idempotency_key`. |
 
 Uploads have their own errors (`unsupported_attachment`, `attachment_too_large`, `file_quota_exceeded`, `upload_timeout`, `rate_limited`); see [Upload a file](/api-reference/files/upload#responses). The other send errors (opt-outs, limits and so on) work as for any send; see [Errors when sending](/guides/send-messages#errors-when-sending) and the [error catalog](/errors).

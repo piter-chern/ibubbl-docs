@@ -336,7 +336,7 @@ Two optional fields make a send look like one typed in Messages:
 - `reply_to_message_id` sends the message as an **inline reply** that quotes an earlier message. Pass a message `id`, or the `message_id` from a [`message.inbound`](/webhooks/events) webhook to reply to something the contact sent.
 - `effect` adds an **iMessage effect**, such as confetti or a slam. The values are in the table below.
 
-Use either or both, with `to`, `contact_id` or `chat_guid`. Neither can be combined with `attachments` (`422 validation_error`): send the files and the reply or effect as two messages. This example replies to an inbound message with confetti:
+Use either or both, with `to`, `contact_id` or `chat_guid`. A reply can carry `attachments`: the files go in the message that quotes it (see [Send attachments](/guides/attachments#replies-with-files)). An effect can't (`422 validation_error`): send the files and the effect as two messages. This example replies to an inbound message with confetti:
 
 <CodeGroup>
 
@@ -616,7 +616,7 @@ A refused send creates no message, so its `idempotency_key` stays unused and you
 
 | `detail.error` | HTTP | What to do |
 | -------------- | ---- | ---------- |
-| `validation_error` | 422 | Fix the request: zero or two addressing fields, a number not in E.164, an empty `body`, `group_name` without `participant_phones`, fewer than 2 `participant_phones`, an unknown `effect`, a `reply_to_message_id` that isn't a UUID, either of those with `participant_phones` or `attachments`, or `attachments` that aren't 1–10 `https` URLs or are sent to a group. |
+| `validation_error` | 422 | Fix the request: zero or two addressing fields, a number not in E.164, an empty `body`, `group_name` without `participant_phones`, fewer than 2 `participant_phones`, an unknown `effect`, a `reply_to_message_id` that isn't a UUID, either of those with `participant_phones`, an `effect` with `attachments`, or `attachments` that aren't 1–10 `https` URLs or are sent to a group. |
 | `not_found` | 404 | The `contact_id` doesn't exist on this account. |
 | `group_not_found` | 404 | No group with that `chat_guid`. It may have changed when someone joined: read it again from `GET /v1/messages/{id}`. |
 | `idempotency_conflict` | 409 | You reused a key with a different payload. Send the original payload, or use a new key for a new message. |
