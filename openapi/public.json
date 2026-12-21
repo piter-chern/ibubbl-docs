@@ -7924,7 +7924,7 @@
               }
             ],
             "title": "Reply To Message Id",
-            "description": "Send as an inline reply that quotes an earlier message (a UUID: the `id` of a message, or the `message_id` of a `message.inbound` event). The message must be in the conversation you are sending to: the same contact for a 1:1 send, the same group for a `chat_guid` send; otherwise `422 reply_target_not_found`. A message the contact unsent returns `422 reply_target_unsent`, and one they unsent part of `422 reply_target_partly_unsent`. iMessage only: when the message goes out as SMS (see `channel`) it is sent as plain text, without the quote. Not allowed with `participant_phones`. With `attachments`, the quote goes on the one message that carries the files, or, for a voice memo sent with text, on the text. When the quote can't go with the files (the message goes as SMS or RCS, or it opens a new conversation), they are sent without it and the message's `reply_to_message_id` becomes `null`.",
+            "description": "Send as an inline reply that quotes an earlier message (a UUID: the `id` of a message, or the `message_id` of a `message.inbound` event). The message must be in the conversation you are sending to: the same contact for a 1:1 send, the same group for a `chat_guid` send; otherwise `422 reply_target_not_found`. A message the contact unsent returns `422 reply_target_unsent`, and one they unsent part of `422 reply_target_partly_unsent`. Not allowed with `participant_phones`. With `attachments`, the quote goes on the one message that carries the files, or, for a voice memo sent with text, on the text. iMessage only: when the message goes out as SMS or RCS (see `channel`), or opens a new conversation, it is sent without the quote, and the message's `reply_to_message_id` becomes `null` once it is sent. The request isn't refused for that: the route is chosen when the message is sent.",
             "examples": [
               "8b3a4e72-1c2d-4e5f-9a0b-2c3d4e5f6a7b"
             ]
@@ -8142,7 +8142,7 @@
               }
             ],
             "title": "Reply To Message Id",
-            "description": "Send as an inline reply quoting an earlier message in this 1:1 conversation, as on `POST /v1/messages`. Checked when you schedule; if the contact unsends that message before it fires, the message goes without the quote.",
+            "description": "Send as an inline reply quoting an earlier message in this 1:1 conversation, as on `POST /v1/messages`. Checked when you schedule; if the contact unsends that message before it fires, the message goes without the quote. iMessage only: when it goes out as SMS or RCS, it is sent without the quote, and the sent message's `reply_to_message_id` becomes `null`.",
             "examples": [
               "8b3a4e72-1c2d-4e5f-9a0b-2c3d4e5f6a7b"
             ]

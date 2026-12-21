@@ -448,7 +448,7 @@ Send the value in the `effect` column. Values are lowercase and exact: anything 
 A bubble effect animates the message bubble; a screen effect fills the recipient's screen.
 
 <Warning>
-**iMessage only.** If the message goes out as SMS (RCS included), it is sent as plain text: the quote and the effect are dropped, and the API doesn't refuse the send. The `message.sent` webhook carries `channel` (`imessage` or `sms`), so you can see which way it went; [`GET /v1/messages/{id}`](/api-reference/messages/retrieve) returns it too. See [Lines and routing](/concepts/lines-and-routing).
+**iMessage only.** If the message goes out as SMS (RCS included), it is sent as plain text: the quote and the effect are dropped, and the API doesn't refuse the send. A reply that goes out that way has `reply_to_message_id: null` once it is sent. The `message.sent` webhook carries `channel` (`imessage` or `sms`), so you can see which way it went; [`GET /v1/messages/{id}`](/api-reference/messages/retrieve) returns it too. See [Lines and routing](/concepts/lines-and-routing).
 </Warning>
 
 <Note>
