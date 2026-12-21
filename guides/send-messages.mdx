@@ -425,6 +425,19 @@ print(data["id"], data["status"], data["effect"], data["reply_to_message_id"])
 
 The `202` response echoes both fields; they are `null` on a send without them.
 
+### Replies are an iMessage feature
+
+A quoted reply only shows on iMessage: your lines can't send one as SMS or RCS, so the message arrives without the quote. Offer Reply in your app only on messages whose `channel` is `"imessage"`. Every message object and every `message.*` webhook carries `channel`: `"sms"` includes RCS, and it is `null` until it is known.
+
+| You reply to | Response | What the contact gets |
+| ------------ | -------- | --------------------- |
+| A message with `channel: "imessage"`, in a chat that still goes by iMessage | `202`, `reply_to_message_id` echoed | A quoted reply |
+| A message with `channel: "sms"` (SMS or RCS), one-to-one or inside an iMessage group | `202`, `reply_to_message_id: null` | A plain message without the quote |
+| A message with `channel: "imessage"` or `null`, in a one-to-one chat that has since gone to SMS or RCS | `202`, `reply_to_message_id` echoed, then `null` once it is sent | A plain message without the quote |
+| Any message in a group that goes by text message (SMS or RCS) | `422 group_sms_feature_unsupported` | Nothing is sent |
+
+A reply that can't be quoted is not refused for that, outside a text-message group: the route is chosen when the message is sent. To see whether a message went as a quoted reply, read `reply_to_message_id` on the `message.sent` webhook or [`GET /v1/messages/{id}`](/api-reference/messages/retrieve). A [scheduled message](/api-reference/scheduled-messages/create) follows the same rules, and its reply target is checked again when it fires.
+
 ### Effects
 
 Send the value in the `effect` column. Values are lowercase and exact: anything else returns `422 validation_error`.
@@ -448,11 +461,11 @@ Send the value in the `effect` column. Values are lowercase and exact: anything 
 A bubble effect animates the message bubble; a screen effect fills the recipient's screen.
 
 <Warning>
-**iMessage only.** If the message goes out as SMS (RCS included), it is sent as plain text: the quote and the effect are dropped, and the API doesn't refuse the send. A reply that goes out that way has `reply_to_message_id: null` once it is sent. The `message.sent` webhook carries `channel` (`imessage` or `sms`), so you can see which way it went; [`GET /v1/messages/{id}`](/api-reference/messages/retrieve) returns it too. See [Lines and routing](/concepts/lines-and-routing).
+**iMessage only.** If the message goes out as SMS (RCS included), it is sent as plain text: the quote and the effect are dropped, and the API doesn't refuse the send. A reply that goes out that way has `reply_to_message_id: null` once it is sent. The `message.sent` webhook carries `channel` (`imessage` or `sms`), so you can see which way it went; [`GET /v1/messages/{id}`](/api-reference/messages/retrieve) returns it too. See [Replies are an iMessage feature](#replies-are-an-imessage-feature) and [Lines and routing](/concepts/lines-and-routing).
 </Warning>
 
 <Note>
-**The reply must be in the same conversation.** For a `to` or `contact_id` send, `reply_to_message_id` must be a message in your one-to-one conversation with that contact; for a `chat_guid` send, a message in that group. Anything else, including an ID from another account, returns `422 reply_target_not_found`. A message the contact unsent returns `422 reply_target_unsent`, and one they unsent part of returns `422 reply_target_partly_unsent`.
+**The reply must be in the same conversation.** For a `to` or `contact_id` send, `reply_to_message_id` must be a message in your one-to-one conversation with that contact; for a `chat_guid` send, a message in that group. Anything else, including an ID from another account, returns `422 reply_target_not_found`. A message the contact unsent returns `422 reply_target_unsent`, and one they unsent part of returns `422 reply_target_partly_unsent`, unless it went or came by SMS or RCS: that reply is sent without the quote anyway (`202`).
 </Note>
 
 <Note>

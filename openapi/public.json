@@ -7924,7 +7924,7 @@
               }
             ],
             "title": "Reply To Message Id",
-            "description": "Send as an inline reply that quotes an earlier message (a UUID: the `id` of a message, or the `message_id` of a `message.inbound` event). The message must be in the conversation you are sending to: the same contact for a 1:1 send, the same group for a `chat_guid` send; otherwise `422 reply_target_not_found`. A message the contact unsent returns `422 reply_target_unsent`, and one they unsent part of `422 reply_target_partly_unsent`. Not allowed with `participant_phones`. With `attachments`, the quote goes on the one message that carries the files, or, for a voice memo sent with text, on the text. iMessage only: when the message goes out as SMS or RCS (see `channel`), or opens a new conversation, it is sent without the quote, and the message's `reply_to_message_id` becomes `null` once it is sent. The request isn't refused for that: the route is chosen when the message is sent.",
+            "description": "Send as an inline reply that quotes an earlier message (a UUID: the `id` of a message, or the `message_id` of a `message.inbound` event). The message must be in the conversation you are sending to: the same contact for a 1:1 send, the same group for a `chat_guid` send; otherwise `422 reply_target_not_found`. A message the contact unsent returns `422 reply_target_unsent`, and one they unsent part of `422 reply_target_partly_unsent`. Not allowed with `participant_phones`. With `attachments`, the quote goes on the one message that carries the files, or, for a voice memo sent with text, on the text. iMessage only: a reply to a message whose `channel` is `sms` (SMS or RCS) is sent without the quote, and this response already shows `reply_to_message_id` `null`. When the message itself goes out as SMS or RCS (see `channel`), or opens a new conversation, it is sent without the quote, and its `reply_to_message_id` becomes `null` once it is sent. Neither is refused: the route is chosen when the message is sent. In a group that goes by text message, a reply is `422 group_sms_feature_unsupported`.",
             "examples": [
               "8b3a4e72-1c2d-4e5f-9a0b-2c3d4e5f6a7b"
             ]
@@ -8142,7 +8142,7 @@
               }
             ],
             "title": "Reply To Message Id",
-            "description": "Send as an inline reply quoting an earlier message in this 1:1 conversation, as on `POST /v1/messages`. Checked when you schedule; if the contact unsends that message before it fires, the message goes without the quote. iMessage only: when it goes out as SMS or RCS, it is sent without the quote, and the sent message's `reply_to_message_id` becomes `null`.",
+            "description": "Send as an inline reply quoting an earlier message in this 1:1 conversation, as on `POST /v1/messages`. Checked when you schedule; if the contact unsends that message before it fires, the message goes without the quote. iMessage only: a reply to a message whose `channel` is `sms` (SMS or RCS) is stored without the quote (`reply_to_message_id` `null` in the response), and the target is checked again when it fires. When it goes out as SMS or RCS, it is sent without the quote, and the sent message's `reply_to_message_id` becomes `null`.",
             "examples": [
               "8b3a4e72-1c2d-4e5f-9a0b-2c3d4e5f6a7b"
             ]

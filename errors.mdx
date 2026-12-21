@@ -268,11 +268,11 @@ if not res.ok:
 </ResponseField>
 
 <ResponseField name="reply_target_unsent" type="422">
-  `POST /v1/messages` only: the contact unsent the message `reply_to_message_id` points to, so it can't be quoted. Send without `reply_to_message_id`.
+  `POST /v1/messages` only: the contact unsent the message `reply_to_message_id` points to, so it can't be quoted. Send without `reply_to_message_id`. Not returned for a message that went or came by SMS or RCS: that reply is sent without the quote (`202`).
 </ResponseField>
 
 <ResponseField name="reply_target_partly_unsent" type="422">
-  `POST /v1/messages` only: the contact unsent part of the message `reply_to_message_id` points to, and your line can't quote what's left. Send without `reply_to_message_id`.
+  `POST /v1/messages` only: the contact unsent part of the message `reply_to_message_id` points to, and your line can't quote what's left. Send without `reply_to_message_id`. Not returned for a message that went or came by SMS or RCS: that reply is sent without the quote (`202`).
 </ResponseField>
 
 <ResponseField name="invalid_target" type="422">

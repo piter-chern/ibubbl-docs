@@ -104,6 +104,13 @@ SENDING (POST /v1/messages)
   reply_to_message_id becomes null once it is sent. reply_to_message_id must be a message
   in the same conversation (the same contact, or the same group), else 422
   reply_target_not_found. Neither is allowed with participant_phones.
+- Replies are an iMessage feature: offer Reply only on messages with
+  channel "imessage". A reply to a message with channel "sms" (SMS or RCS),
+  1:1 or in an iMessage group, is 202, sent plain, reply_to_message_id null
+  in the response (scheduled: stored without it, target re-checked at fire).
+  A reply to an iMessage message in a 1:1 chat that has since gone to
+  SMS/RCS is 202 and goes plain; reply_to_message_id null once sent. In a
+  group that goes by text message: 422 group_sms_feature_unsupported.
 
 ATTACHMENTS (POST /v1/messages; https://docs.ibubbl.com/guides/attachments)
 - attachments: 1-10 items, in order, each an https URL or an uploaded file
