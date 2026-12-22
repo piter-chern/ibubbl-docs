@@ -7905,7 +7905,7 @@
               }
             ],
             "title": "Attachments",
-            "description": "Up to 10 files to send, in order: each an `https` URL iBubbl downloads when the request arrives, or the `id` of a file you uploaded with `POST /v1/files` (`file_` and 32 hex characters). Images (JPEG, PNG, WebP, HEIC, HEIF) and GIFs up to 25 MiB each, MP4/MOV video up to 50 MiB, PDF up to 50 MiB, audio (MP3, M4A, AAC) up to 25 MiB on its own; 86 MB in all. With other files, audio must be one MP3 of at most 2 MB. (MB = 1,000,000 bytes; MiB = 1,048,576 bytes.) The type comes from the response's `Content-Type` (or the URL's extension when that is `application/octet-stream`). A URL that can't be downloaded, or a file that breaks these rules, rejects the whole request (`422 attachment_fetch_failed`, `attachment_too_large`, `unsupported_attachment`, `attachment_combination_not_supported`) and nothing is sent. A file ID that isn't yours, or was deleted, is `404 file_not_found`; one past its `expires_at` is `422 file_expired`. Only with `to` or `contact_id`, and not with `effect`. With `reply_to_message_id`, the files go in the message that quotes it. The items, in order, are part of the payload compared for idempotency; a replay never downloads or copies them again.",
+            "description": "Up to 10 files to send, in order: each an `https` URL iBubbl downloads when the request arrives, or the `id` of a file you uploaded with `POST /v1/files` (`file_` and 32 hex characters). Images (JPEG, PNG, WebP, HEIC, HEIF) and GIFs up to 25 MiB each, MP4/MOV video up to 50 MiB, PDF up to 50 MiB, audio (MP3, M4A, AAC) up to 25 MiB on its own; 86 MB in all. With other files, audio must be one MP3 of at most 2 MB. (MB = 1,000,000 bytes; MiB = 1,048,576 bytes.) The type comes from the response's `Content-Type` (or the URL's extension when that is `application/octet-stream`). A URL that can't be downloaded, or a file that breaks these rules, rejects the whole request (`422 attachment_fetch_failed`, `attachment_too_large`, `unsupported_attachment`, `attachment_combination_not_supported`) and nothing is sent. A file ID that isn't yours, or was deleted, is `404 file_not_found`; one past its `expires_at` is `422 file_expired`. Only with `to` or `contact_id`. With `effect`, the effect goes on the message that carries the files (see `effect`). With `reply_to_message_id`, the files go in the message that quotes it. The items, in order, are part of the payload compared for idempotency; a replay never downloads or copies them again.",
             "examples": [
               [
                 "https://example.com/photos/order-1042.jpg",
@@ -7954,7 +7954,7 @@
               }
             ],
             "title": "Effect",
-            "description": "An iMessage send effect. Bubble effects: `slam`, `loud`, `gentle`, `invisible` (Invisible Ink). Screen effects: `echo`, `spotlight`, `balloons`, `confetti`, `love`, `lasers`, `fireworks`, `celebration`, `shooting_star`. iMessage only: when the message goes out as SMS (see `channel`) it is sent without the effect. Not allowed with `participant_phones` or `attachments`.",
+            "description": "An iMessage send effect. Bubble effects: `slam`, `loud`, `gentle`, `invisible` (Invisible Ink). Screen effects: `echo`, `spotlight`, `balloons`, `confetti`, `love`, `lasers`, `fireworks`, `celebration`, `shooting_star`. With `attachments`, the effect goes on the one message that carries the files, or, for a voice memo sent with text, on the text. iMessage only: when the message goes out as SMS or RCS (see `channel`) it is sent without the effect, and so is a voice memo sent alone; the message's `effect` then becomes `null` once it is sent. Neither is refused: the route is chosen when the message is sent. Not allowed with `participant_phones`.",
             "examples": [
               "confetti"
             ]
@@ -8124,7 +8124,7 @@
               }
             ],
             "title": "Attachments",
-            "description": "Up to 10 files, as on `POST /v1/messages`: `https` URLs or the ids of files uploaded with `POST /v1/files`, with the same types, sizes and errors. iBubbl downloads each URL and copies each upload when you schedule, and keeps the copies until the message is sent or cancelled, so an upload can expire, or be deleted, before `send_at` without affecting this message. Not with `effect`. With `reply_to_message_id`, as on `POST /v1/messages`: the files go in the message that quotes it.",
+            "description": "Up to 10 files, as on `POST /v1/messages`: `https` URLs or the ids of files uploaded with `POST /v1/files`, with the same types, sizes and errors. iBubbl downloads each URL and copies each upload when you schedule, and keeps the copies until the message is sent or cancelled, so an upload can expire, or be deleted, before `send_at` without affecting this message. With `effect`, as on `POST /v1/messages`: the effect goes on the message that carries the files. With `reply_to_message_id`, as on `POST /v1/messages`: the files go in the message that quotes it.",
             "examples": [
               [
                 "https://example.com/photos/order-1042.jpg"
@@ -8172,7 +8172,7 @@
               }
             ],
             "title": "Effect",
-            "description": "An iMessage send effect, as on `POST /v1/messages`.",
+            "description": "An iMessage send effect, as on `POST /v1/messages`, also with `attachments`. When the message goes out as SMS or RCS, or is a voice memo alone, it is sent without the effect, and the sent message's `effect` becomes `null`.",
             "examples": [
               "confetti"
             ]
@@ -9107,7 +9107,7 @@
               }
             ],
             "title": "Effect",
-            "description": "The iMessage send effect requested for this message, or null. It shows on the recipient's device only when `channel` is `imessage`."
+            "description": "The iMessage send effect of this message, or null. Until the message is sent, the effect requested; once sent, `null` when it went without it (as SMS or RCS, or a voice memo sent alone). It shows on the recipient's device only when `channel` is `imessage`."
           },
           "link_preview": {
             "type": "boolean",

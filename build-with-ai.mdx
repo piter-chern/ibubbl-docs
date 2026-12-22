@@ -100,8 +100,9 @@ SENDING (POST /v1/messages)
   and on message.inbound for received messages); message.queued does not.
 - Optional reply_to_message_id (an inline quote) and effect (one of 13
   iMessage effects, e.g. "confetti") are iMessage only: on SMS (RCS
-  included) the message goes out as plain text without them, and a reply's
-  reply_to_message_id becomes null once it is sent. reply_to_message_id must be a message
+  included) the message goes out as plain text without them, and its
+  reply_to_message_id and effect become null once it is sent (an effect on a
+  voice memo sent alone, too). Both may go with attachments. reply_to_message_id must be a message
   in the same conversation (the same contact, or the same group), else 422
   reply_target_not_found. Neither is allowed with participant_phones.
 - Replies are an iMessage feature: offer Reply only on messages with
