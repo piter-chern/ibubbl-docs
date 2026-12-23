@@ -24,7 +24,7 @@ openapi: 'POST /v1/messages'
 | `reply_to_message_id` | string (UUID) | No | Send as an inline reply that quotes an earlier message: a message `id`, or the `message_id` of a [`message.inbound`](/webhooks/events) event. It must be in the conversation you're sending to (the same contact, or the same group); otherwise `422 reply_target_not_found`. iMessage only: a reply to a message whose `channel` is `sms` (SMS or RCS) is sent without the quote, with `reply_to_message_id: null` in the `202` ([Replies are an iMessage feature](/guides/send-messages#replies-are-an-imessage-feature)). Not allowed with `participant_phones`. With `attachments`, the quote goes on the message that carries the files ([Send attachments](/guides/attachments#replies-with-files)). See [Reply and send with effects](/guides/send-messages#reply-to-a-message-and-send-with-effects). |
 | `effect` | string | No | An iMessage effect: `slam`, `loud`, `gentle`, `invisible`, `echo`, `spotlight`, `balloons`, `confetti`, `love`, `lasers`, `fireworks`, `celebration` or `shooting_star`. iMessage only. With `attachments`, it goes on the message that carries the files ([Send attachments](/guides/attachments#effects-with-files)). Not allowed with `participant_phones`. |
 | `link_preview` | boolean, default `false` | No | Send the link with a preview card (the page's title and image), as when a person types it on an iPhone. Without it, a link goes out as plain text. `body` must end in exactly one `http` or `https` link, with no other link before it and nothing after it, not even a period or an emoji. One-to-one only (`to` or `contact_id`), and not with `attachments`, `effect` or `reply_to_message_id`. Anything else is refused with `422 validation_error`. See [Link preview cards](#link-preview-cards). |
-| `idempotency_key` | string, 1–128 characters | Yes | Your unique key for this send; a UUIDv4 is recommended. The same key with the same payload replays the original message; the same key with a different payload returns `409`. A key whose message ended `failed` or `expired` is released, and a retry sends a new message. Keys are shared with [Schedule a message](/api-reference/scheduled-messages/create): a key used there is `409 idempotency_conflict` here. Keys starting with `sched:` are refused (`422 validation_error`). See [Idempotency](/idempotency). |
+| `idempotency_key` | string, 1–128 characters | Yes | Your unique key for this send; a UUIDv4 is recommended. The same key with the same payload replays the original message; the same key with a different payload returns `409`. If the first message ended `failed` or `expired` and certainly wasn't sent, a retry sends it as a new message; if it may have reached the contact, the retry returns `409 may_have_been_sent` and sends nothing. Keys are shared with [Schedule a message](/api-reference/scheduled-messages/create): a key used there is `409 idempotency_conflict` here. Keys starting with `sched:` are refused (`422 validation_error`). See [Idempotency](/idempotency). |
 
 Fields not listed above are ignored today: the request still succeeds, and they are not stored. **From 2026-12-13** they are refused with `422 validation_error`, naming the field (see [Versioning](/versioning)). Send only the fields above.
 
@@ -325,6 +325,17 @@ Also returned for a `contact_id` that is malformed, belongs to another account, 
 }
 ```
 The same answer, with `message` naming `POST /v1/scheduled-messages`, when the key was already used to [schedule a message](/api-reference/scheduled-messages/create). Nothing was sent.
+
+```json
+{
+  "detail": {
+    "error": "may_have_been_sent",
+    "message": "The earlier message with this idempotency_key failed, but it may have reached the contact, so nothing was sent. Check it with GET /v1/messages/{message_id}. To send it anyway, use a new idempotency_key.",
+    "message_id": "9f1c2d3e-4b5a-4c6d-8e7f-0a1b2c3d4e5f"
+  }
+}
+```
+The same key and payload as a message that failed but may have reached the contact. `message_id` is that message. See [Idempotency](/idempotency).
 
 **422 Unprocessable Entity**
 ```json

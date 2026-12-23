@@ -91,7 +91,7 @@ Most messages only move forward. The exceptions:
 
 - **`sent`, `delivered` or `read` → `failed`.** Messages.app can report an iMessage error after the message left your line: for example, the number isn't on iMessage. The message becomes `failed` with `failed_reason` `imessage_undeliverable` or `imessage_error:<code>`. This happens only when no delivery receipt was recorded.
 - **`failed` → `delivered` or `read`.** If a message that failed with an `imessage_*` reason is later confirmed by Apple, it moves to `delivered` or `read`.
-- **`failed` → `sent`.** A message failed as `line_inactive` or `line_offline_timeout`, or as `line_send_failed` / `line_unreachable` within 30 minutes, moves to `sent` if your line reports that it did send it after all. `message.sent` fires.
+- **`failed` → `sent`.** A message failed as `line_inactive` or `line_offline_timeout`, or as `line_send_failed` / `line_unreachable` within 30 minutes of being handed to your line, moves to `sent` if your line reports that it did send it after all. `message.sent` fires.
 - **`failed` (`imessage_error:4`) → `sent`.** Messages can fail a send with error 4 and then send it once it can reach the network again, for example when your line's texting connection drops for a few minutes and comes back. For a one-to-one message, or a message in a group that goes by SMS or RCS (not an iMessage group), iBubbl checks for this for 24 hours after the failure; when it sees the message went out, it moves to `sent` and `message.sent` fires, after the `message.failed` you already received. Its `sent_at` stays when your line sent it; if it had none, it becomes when iBubbl saw the message go out. Groups are rolling out line by line. A message with files counts too. When its text and files went out as two messages (to a group, or to a contact on RCS), each can fail and go out on its own: the text as above, and the files move from `failed` back to `sent` with [`message.part_sent`](/webhooks/events#message-part-sent), after the [`message.part_failed`](/webhooks/events#message-part-failed) you received. This part is rolling out line by line too. A voice memo counts like any other file. A message with a link preview goes out as its text and then the link's preview card, and it moves to `sent` when the card goes out; this is rolling out line by line.
 - **`cancelled` → `sent`.** Your line had already sent it when the cancel arrived. `message.sent` fires.
 
@@ -106,11 +106,12 @@ Every send carries a required `idempotency_key`. Keys are scoped to your iBubbl 
 | Earlier message with this key | Same key, same request | Same key, different request |
 | ----------------------------- | ---------------------- | --------------------------- |
 | None | Sent as a new message | — |
-| `failed` or `expired` | The key is released: sent as a **new** message, with a new `id` | `409 idempotency_conflict` |
+| `expired`, or `failed` and certainly not sent | The key is released: sent as a **new** message, with a new `id` | `409 idempotency_conflict` |
+| `failed`, but it may have reached the contact | Nothing is sent. `409 may_have_been_sent`, with the earlier message's `message_id` | `409 idempotency_conflict` |
 | Any other status, **including `cancelled`** | Nothing is sent. `202` with the original message, showing its **current** status | `409 idempotency_conflict` |
 
 <Warning>
-A message that failed with `imessage_error:4` can still go out by itself, up to 24 hours later (see [Statuses that move backwards](#statuses-that-move-backwards)). If you send it again, the contact may get both copies.
+A message that failed with `imessage_error:4` can still go out by itself, up to 24 hours later (see [Statuses that move backwards](#statuses-that-move-backwards)). Its key answers `409 may_have_been_sent`. If you send it again with a new key, the contact may get both copies.
 </Warning>
 
 ### There is no content deduplication
@@ -122,7 +123,7 @@ iBubbl never compares message bodies. Nothing in the API, the queue or your line
 - Generate the key **once per logical message, before the first attempt**, and store it with the message in your system. Never generate it inside the retry loop.
 - Retry only network errors, timeouts and `5xx` responses, with the same key and the identical request body.
 - Cap the attempts (3 to 5 is plenty) and back off between them: 1 s, 2 s, 4 s.
-- Don't retry `4xx` responses. They create no message, and repeating them won't change the answer. See [Errors](/errors).
+- Don't retry `4xx` responses. They create no message, and repeating them won't change the answer. For `409 may_have_been_sent`, check the earlier message first. See [Errors](/errors).
 - If several workers can send the same message, make sure they share the stored key, rather than each generating its own.
 
 ### After a timed-out request

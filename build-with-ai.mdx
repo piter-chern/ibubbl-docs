@@ -181,7 +181,11 @@ LIMITS (per line; https://docs.ibubbl.com/concepts/limits)
   Branch on failed_reason, not status. Its idempotency_key is released.
 - GET /v1/messages/{id} (and the list) carry failed_reason and error
   {code, message, retryable} on a "failed" or "expired" message, the same
-  as message.failed; both are null for every other status.
+  as message.failed; both are null for every other status. retryable is true
+  only when it certainly wasn't sent and sending it again can work.
+- Repeating the key of a failed message: sent again if it certainly wasn't
+  sent, else 409 may_have_been_sent and nothing is sent. Check
+  detail.message_id; a new key sends it anyway and can duplicate it.
 
 LINES (GET /v1/lines, GET /v1/lines/{id}, PUT /v1/lines/{id}/profile)
 - Lists the account's lines (same pagination and rate limit as READING

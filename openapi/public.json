@@ -12,7 +12,7 @@
           "Messages"
         ],
         "summary": "Send a message",
-        "description": "Send a message to one contact (`contact_id`, or `to` \u2014 an E.164 phone number; the contact is created on first use), into an existing group (`chat_guid`), or to a new group (`participant_phones`). Exactly one of the four is required.\n\nThe response returns immediately with `status: \"pending\"` or `\"queued\"`. Delivery progress arrives as [webhook events](/webhooks/events) (`message.sent`, `message.delivered`, `message.read`, `message.failed`), or poll `GET /v1/messages/{id}`.\n\n**Idempotency is required.** Provide a unique `idempotency_key` per logical send (UUIDv4 recommended); a retry with the same key and payload replays the original response, while a reused key with a different payload returns `409 idempotency_conflict`. See the [Idempotency](/idempotency) guide.\n\nA send to an opted-out contact returns `422 contact_opted_out`; see [Suppression](/concepts/suppression).\n\nTo send files, list up to 10 `https` URLs or uploaded file IDs (`POST /v1/files`) in `attachments` (1:1 only); `body`, if set, is their caption. iBubbl downloads URLs before answering, which can take up to about 30 seconds, so allow 60 seconds before your client times out. See [Attachments](/guides/attachments).\n\nOn a `5xx` (including a `502`/`503` from the network edge during a deploy), retry with the same `idempotency_key`.",
+        "description": "Send a message to one contact (`contact_id`, or `to` \u2014 an E.164 phone number; the contact is created on first use), into an existing group (`chat_guid`), or to a new group (`participant_phones`). Exactly one of the four is required.\n\nThe response returns immediately with `status: \"pending\"` or `\"queued\"`. Delivery progress arrives as [webhook events](/webhooks/events) (`message.sent`, `message.delivered`, `message.read`, `message.failed`), or poll `GET /v1/messages/{id}`.\n\n**Idempotency is required.** Provide a unique `idempotency_key` per logical send (UUIDv4 recommended); a retry with the same key and payload never sends the message twice. It returns the original message, or sends it if the first attempt failed and certainly didn't go out. If the first attempt failed but may have reached the contact, it returns `409 may_have_been_sent` and sends nothing. A reused key with a different payload returns `409 idempotency_conflict`. See the [Idempotency](/idempotency) guide.\n\nA send to an opted-out contact returns `422 contact_opted_out`; see [Suppression](/concepts/suppression).\n\nTo send files, list up to 10 `https` URLs or uploaded file IDs (`POST /v1/files`) in `attachments` (1:1 only); `body`, if set, is their caption. iBubbl downloads URLs before answering, which can take up to about 30 seconds, so allow 60 seconds before your client times out. See [Attachments](/guides/attachments).\n\nOn a `5xx` (including a `502`/`503` from the network edge during a deploy), retry with the same `idempotency_key`.",
         "operationId": "sendMessage",
         "requestBody": {
           "required": true,
@@ -56,7 +56,7 @@
             }
           },
           "409": {
-            "description": "`idempotency_conflict`: the `idempotency_key` was used before with a different payload, or to schedule a message with `POST /v1/scheduled-messages`. `group_leave_in_flight`: your line is leaving this group right now (someone chose Leave in the dashboard); nothing was sent.",
+            "description": "`idempotency_conflict`: the `idempotency_key` was used before with a different payload, or to schedule a message with `POST /v1/scheduled-messages`. `may_have_been_sent`: the earlier message with this `idempotency_key` failed, but it may have reached the contact, so nothing was sent. `detail.message_id` is that message; check it with `GET /v1/messages/{id}`, and use a new `idempotency_key` to send it anyway. `group_leave_in_flight`: your line is leaving this group right now (someone chose Leave in the dashboard); nothing was sent.",
             "content": {
               "application/json": {
                 "schema": {
@@ -6909,7 +6909,7 @@
           "retryable": {
             "type": "boolean",
             "title": "Retryable",
-            "description": "`true` when sending the message again can work, `false` when it would fail the same way."
+            "description": "`true` when it certainly wasn't sent and sending it again can work."
           }
         },
         "type": "object",

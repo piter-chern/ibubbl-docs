@@ -13,7 +13,11 @@ When you send with a key that your account has used before:
 
 - **Same key + same payload** → iBubbl returns the original message (HTTP `202`, the same message ID). The response shows the message's **current** state, for example `delivered`, not the state it had when you first sent it. Nothing is sent again — however long ago the original was sent.
 - **Same key + different payload** → `409 idempotency_conflict`, whatever the original message's status. This usually means your code generated one key for two genuinely different messages.
-- **Same key + same payload, and the original message ended `failed` or `expired`** → the key is released and the request is sent as a new message, with a new ID. This is the one case where reusing a key sends again, so retrying a failed send with its original key is safe. A `cancelled` message does **not** release its key: the request returns the cancelled message.
+- **Same key + same payload, and the original message ended `failed` or `expired`** → it depends on whether that message can have reached the contact. Either way, repeating the key never delivers it twice:
+  - **It certainly wasn't sent** (every `expired` message, and failures such as `line_offline_timeout` or `imessage_undeliverable`): the key is released and the request is sent as a new message, with a new ID.
+  - **It may have reached the contact** (for example `line_send_failed`, `line_unreachable` or `imessage_error:4`): `409 may_have_been_sent`, and nothing is sent. `detail.message_id` is the earlier message; check it with [Retrieve a message](/api-reference/messages/retrieve). It can still move to `sent` or `delivered`. To send anyway, use a new key: the contact may then get both.
+
+  A `cancelled` message does **not** release its key: the request returns the cancelled message.
 - **New key** → treated as a fresh request.
 
 <Warning>

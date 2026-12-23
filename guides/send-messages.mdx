@@ -633,6 +633,7 @@ A refused send creates no message, so its `idempotency_key` stays unused and you
 | `not_found` | 404 | The `contact_id` doesn't exist on this account. |
 | `group_not_found` | 404 | No group with that `chat_guid`. It may have changed when someone joined: read it again from `GET /v1/messages/{id}`. |
 | `idempotency_conflict` | 409 | You reused a key with a different payload. Send the original payload, or use a new key for a new message. |
+| `may_have_been_sent` | 409 | The earlier message with this key failed, but it may have reached the contact. Check `detail.message_id`; to send it anyway, use a new key. |
 | `contact_opted_out` | 422 | Final. Never message this contact again. See [Suppression](/concepts/suppression). |
 | `contact_blocked` | 422 | The contact is blocked in your dashboard. |
 | `unresponsive_contact` | 422 | 6 messages in a row without a reply. Wait until the contact replies. |
