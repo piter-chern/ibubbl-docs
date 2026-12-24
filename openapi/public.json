@@ -7979,12 +7979,13 @@
             ]
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "idempotency_key"
         ],
         "title": "MessageCreate",
-        "description": "Fields not listed here are ignored today: the request succeeds and they are not stored. From 2026-12-13 they are refused with `422 validation_error`, naming the field.",
+        "description": "Fields not listed here are refused with `422 validation_error`, naming the field.",
         "example": {
           "to": "+14155551234",
           "body": "Hey Sam \u2014 quick check-in about your order.",
