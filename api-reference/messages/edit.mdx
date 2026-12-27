@@ -198,6 +198,7 @@ Nothing changed. The `error` is one of:
 
 - `edit_in_flight`: your previous edit hasn't reached the recipient yet. Wait for `message.edited` (usually a few seconds), then send this one.
 - `already_unsent`: the message was unsent, so there's nothing left to edit.
+- `group_leave_in_flight`: your line is leaving this group right now, because someone chose Leave in the dashboard. Afterwards the group answers `group_line_left`, so don't retry.
 
 **422 Unprocessable Entity**
 ```json
@@ -221,6 +222,7 @@ Nothing changed. The `error` is one of:
 - `contact_blocked`: a one-to-one conversation with a contact you [blocked](/api-reference/contacts/block).
 - `contact_opted_out`: a one-to-one conversation with a contact who opted out.
 - `no_eligible_line`: the line it was sent from is no longer active on your account (for example, it was moved to another account). Nothing was changed. Don't retry.
+- `group_line_left`: your line is no longer in this message's group: someone removed it, or it left. Editing works again once your line is [back in the group](/errors#error-catalog).
 
 **429 Too Many Requests**
 ```json

@@ -153,6 +153,17 @@ Your iBubbl account is suspended or cancelled (`message` is then `Account is can
 ```
 Also returned for a malformed ID, a contact's reaction, a reaction on a different message than the one in the path, and one that belongs to another account.
 
+**409 Conflict**
+```json
+{
+  "detail": {
+    "error": "group_leave_in_flight",
+    "message": "This number is leaving this group."
+  }
+}
+```
+Your line is leaving this group right now, because someone chose Leave in the dashboard. Nothing was sent. Afterwards the group answers `group_line_left`, so don't retry.
+
 **422 Unprocessable Entity**
 ```json
 {
@@ -162,7 +173,7 @@ Also returned for a malformed ID, a contact's reaction, a reaction on a differen
   }
 }
 ```
-`target_unsent` or `target_partly_unsent`: the contact unsent the message (or part of it) after you reacted, so the tapback can't be changed any more. `no_eligible_line`: the line the message came in on is no longer active on your account; nothing was sent. Don't retry.
+`target_unsent` or `target_partly_unsent`: the contact unsent the message (or part of it) after you reacted, so the tapback can't be changed any more. `no_eligible_line`: the line the message came in on is no longer active on your account; nothing was sent. Don't retry. `group_line_left`: your line is no longer in this message's group; nothing was sent. Removing works again once your line is [back in the group](/errors#error-catalog).
 
 **429 Too Many Requests**
 ```json

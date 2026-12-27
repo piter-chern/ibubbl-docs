@@ -182,7 +182,11 @@ Also returned for a malformed ID and a message that belongs to another account.
   }
 }
 ```
-An edit of this message hasn't reached the recipient yet. Wait for `message.edited` (usually a few seconds), then unsend. Nothing changed.
+Nothing changed. The `error` is one of:
+
+- `edit_in_flight`: an edit of this message hasn't reached the recipient yet. Wait for `message.edited` (usually a few seconds), then unsend.
+- `already_unsent`: another request to unsend this message got there first.
+- `group_leave_in_flight`: your line is leaving this group right now, because someone chose Leave in the dashboard. Afterwards the group answers `group_line_left`, so don't retry.
 
 **422 Unprocessable Entity**
 ```json
@@ -202,6 +206,7 @@ Nothing changed. The `error` is one of:
 - `unsend_window_expired`: more than 110 seconds since `sent_at`.
 - `multi_part`: the message has files and text, or several files. Unsending part of a message is available in the dashboard only.
 - `no_eligible_line`: the line it was sent from is no longer active on your account (for example, it was moved to another account). Nothing was changed. Don't retry.
+- `group_line_left`: your line is no longer in this message's group: someone removed it, or it left. Unsending works again once your line is [back in the group](/errors#error-catalog).
 
 **429 Too Many Requests**
 ```json
