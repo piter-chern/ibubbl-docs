@@ -130,11 +130,15 @@ iBubbl never compares message bodies. Nothing in the API, the queue or your line
 
 If your request timed out, you don't know whether iBubbl accepted it. **Send it again with the same key and the same body.** If the first request was accepted, you get `202` with that message and nothing is sent twice. If it wasn't, this request sends it once. Either way the contact gets one message.
 
-### Two known edge cases
+### Two requests at the same moment
 
-<Warning>
-**Two simultaneous requests with the same key.** If two requests with one key arrive at the same moment (for example, a retry fired while the first request is still running), one of them can return `500 internal_error`. Only one message is created. Retry the failed one with the same key: it returns the `202` replay.
-</Warning>
+If two requests with the same key and the same request body arrive at the same moment (for example, a retry fired while the first request is still running), only one message is created, and both requests get `202` with that message. If the request bodies differ, one request gets `202` and the other `409 idempotency_conflict`.
+
+Rarely, the slower request gets a `422` such as `daily_cap_exhausted` instead, because the first one used the last place in a [send limit](/concepts/limits). The message was still accepted once: the same request with the same key now returns it.
+
+This covers one-to-one sends and sends into an existing group (`chat_guid`). For sends that create a group, see below.
+
+### One known edge case
 
 <Warning>
 **New groups (`participant_phones`).** For a send that creates a new group, the key is attached just after the message is created. If such a request times out, a retry can create a **second group and a second message**. Don't retry a timed-out `participant_phones` send automatically. First wait for its `message.sent` webhook (its `to_number` is the group's first participant), or check the conversation in the dashboard. Sends into an existing group (`chat_guid`) and one-to-one sends are not affected.
