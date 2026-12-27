@@ -177,6 +177,17 @@ Your iBubbl account is suspended or cancelled (`message` is then `Account is can
 ```
 Also returned for a malformed ID and a message that belongs to another account.
 
+**409 Conflict**
+```json
+{
+  "detail": {
+    "error": "group_leave_in_flight",
+    "message": "This number is leaving this group."
+  }
+}
+```
+Your line is leaving this group right now, because someone chose Leave in the dashboard. Nothing was sent. Afterwards the group answers `group_line_left`, so don't retry.
+
 **422 Unprocessable Entity**
 ```json
 {
@@ -195,6 +206,7 @@ Nothing was sent. The `error` is one of:
 - `sms_not_supported`: the message came in by SMS, or the conversation is going out by SMS.
 - `target_unsent` / `target_partly_unsent`: the contact unsent the message, or part of it.
 - `no_eligible_line`: the line the message came in on is no longer active on your account (for example, it was moved to another account). Nothing was sent. Don't retry.
+- `group_line_left`: your line is no longer in this message's group: someone removed it, or it left. Tapbacks work again once your line is [back in the group](/errors#error-catalog).
 
 **429 Too Many Requests**
 ```json

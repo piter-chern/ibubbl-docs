@@ -499,6 +499,16 @@
               }
             }
           },
+          "409": {
+            "description": "`group_leave_in_flight`: your line is leaving this group right now.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "description": "`rate_limited`: more than 300 conversation actions in 60 seconds from your account (all keys, and tapbacks, read, typing, edit, unsend and cancel requests, group renames, and scheduled-message creates, updates, cancels and send-nows, count together; list requests have their own budget). Wait `Retry-After` seconds, then send the same request again.",
             "headers": {
@@ -518,7 +528,7 @@
             }
           },
           "422": {
-            "description": "`validation_error` (bad body, unknown `type`), `invalid_target` (a message you sent), `contact_blocked`, `contact_opted_out`, `sms_not_supported` (the message came in by SMS, or the conversation is going out by SMS), `target_unsent` or `target_partly_unsent` (the contact unsent the message, or part of it), `no_eligible_line` (the line it came in on is no longer active on your account; don't retry), `account_setup_incomplete` (your account has no active manager in the dashboard; add or reactivate one, then retry).",
+            "description": "`validation_error` (bad body, unknown `type`), `invalid_target` (a message you sent), `contact_blocked`, `contact_opted_out`, `sms_not_supported` (the message came in by SMS, or the conversation is going out by SMS), `target_unsent` or `target_partly_unsent` (the contact unsent the message, or part of it), `no_eligible_line` (the line it came in on is no longer active on your account; don't retry), `group_line_left` (your line is no longer in this group; don't retry until it is back), `account_setup_incomplete` (your account has no active manager in the dashboard; add or reactivate one, then retry).",
             "content": {
               "application/json": {
                 "schema": {
@@ -621,6 +631,16 @@
               }
             }
           },
+          "409": {
+            "description": "`group_leave_in_flight`: your line is leaving this group right now.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "description": "`rate_limited`: more than 300 conversation actions in 60 seconds from your account (all keys, and tapbacks, read, typing, edit, unsend and cancel requests, group renames, and scheduled-message creates, updates, cancels and send-nows, count together; list requests have their own budget). Wait `Retry-After` seconds, then send the same request again.",
             "headers": {
@@ -640,7 +660,7 @@
             }
           },
           "422": {
-            "description": "`target_unsent` or `target_partly_unsent`: the contact unsent the message, so the tapback can't be changed. `no_eligible_line`: the line it came in on is no longer active on your account; don't retry.",
+            "description": "`target_unsent` or `target_partly_unsent`: the contact unsent the message, so the tapback can't be changed. `no_eligible_line`: the line it came in on is no longer active on your account; don't retry. `group_line_left`: your line is no longer in this group; don't retry until it is back.",
             "content": {
               "application/json": {
                 "schema": {
@@ -752,7 +772,7 @@
             }
           },
           "409": {
-            "description": "`edit_in_flight` (your previous edit hasn't reached the recipient yet; retry in a few seconds) or `already_unsent`.",
+            "description": "`edit_in_flight` (your previous edit hasn't reached the recipient yet; retry in a few seconds), `group_leave_in_flight` (your line is leaving this group right now) or `already_unsent`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -762,7 +782,7 @@
             }
           },
           "422": {
-            "description": "`validation_error` (bad body), `invalid_target` (a message you received), `sms_not_supported` (it went out by SMS), `not_sent_yet` (still waiting to go out: cancel it instead), `not_editable` (no text to edit, or it failed or never went out), `edit_window_expired`, `edit_limit_reached`, `link_changed`, `contact_blocked`, `contact_opted_out`, `no_eligible_line` (the line it was sent from is no longer active on your account; don't retry).",
+            "description": "`validation_error` (bad body), `invalid_target` (a message you received), `sms_not_supported` (it went out by SMS), `not_sent_yet` (still waiting to go out: cancel it instead), `not_editable` (no text to edit, or it failed or never went out), `edit_window_expired`, `edit_limit_reached`, `link_changed`, `contact_blocked`, `contact_opted_out`, `no_eligible_line` (the line it was sent from is no longer active on your account; don't retry), `group_line_left` (your line is no longer in this group; don't retry until it is back).",
             "content": {
               "application/json": {
                 "schema": {
@@ -874,7 +894,7 @@
             }
           },
           "409": {
-            "description": "`edit_in_flight`: an edit of this message hasn't reached the recipient yet. Retry in a few seconds. `already_unsent`: another Undo Send of this message got there first.",
+            "description": "`edit_in_flight`: an edit of this message hasn't reached the recipient yet. Retry in a few seconds. `already_unsent`: another Undo Send of this message got there first. `group_leave_in_flight`: your line is leaving this group right now.",
             "content": {
               "application/json": {
                 "schema": {
@@ -884,7 +904,7 @@
             }
           },
           "422": {
-            "description": "`invalid_target` (a message you received), `sms_not_supported` (it went out by SMS), `not_sent_yet` (still waiting to go out: cancel it instead), `not_unsendable` (it failed or never went out), `unsend_window_expired`, `multi_part`, `no_eligible_line` (the line it was sent from is no longer active on your account; don't retry).",
+            "description": "`invalid_target` (a message you received), `sms_not_supported` (it went out by SMS), `not_sent_yet` (still waiting to go out: cancel it instead), `not_unsendable` (it failed or never went out), `unsend_window_expired`, `multi_part`, `no_eligible_line` (the line it was sent from is no longer active on your account; don't retry), `group_line_left` (your line is no longer in this group; don't retry until it is back).",
             "content": {
               "application/json": {
                 "schema": {
