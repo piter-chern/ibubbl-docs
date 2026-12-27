@@ -21,7 +21,7 @@ When you send with a key that your account has used before:
 - **New key** → treated as a fresh request.
 
 <Warning>
-**The key is the only duplicate protection.** iBubbl never compares message bodies. A new key with an identical body sends a second, real message, even milliseconds after the first. See [Duplicates and retries](/concepts/message-lifecycle#duplicates-and-retries), including two edge cases: simultaneous requests with one key, and timed-out sends that create a group.
+**The key is the only duplicate protection.** iBubbl never compares message bodies. A new key with an identical body sends a second, real message, even milliseconds after the first. See [Duplicates and retries](/concepts/message-lifecycle#duplicates-and-retries), including two requests at the same moment, and one edge case: timed-out sends that create a group.
 </Warning>
 
 ## Generating keys
